@@ -10,6 +10,7 @@
   }
 
   const urls = Object.freeze({
+    binder: url('pd_homepage_binder', {select:'background_color,background_url,links,version',id:'eq.1'}),
     handbook: url('pd_handbook_sections', {select:'slug,title,sort_order',order:'sort_order.asc'}),
     leadership: url('pd_portal_leadership', {select: 'slot,nickname,avatar_url,vk_url,forum_url,gender'}),
     leadershipOrder: url('pd_leadership_order', {select: 'slots,version', id: 'eq.1'}),
@@ -87,6 +88,11 @@
     }),
     urls,
     prefetch: (address, fetcher) => read(address, AbortSignal.timeout(8000), fetcher),
+    async binder(signal) {
+      const [settings] = await readRows(urls.binder,signal);
+      if (!Array.isArray(settings?.links)) throw Error('Настройки биндера недоступны');
+      return settings;
+    },
     handbook: signal => readRows(urls.handbook, signal),
     async handbookSection(slug, signal) {
       const select = 'slug,title,body_html,version';

@@ -257,11 +257,13 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
+<link rel="stylesheet" href="home-binder.css?v=20261128">
+<script src="home-binder.js?v=20261128" defer></script>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=direct-20261128"></script>
-  <script src="leadership-order.js?v=insignia-20261128"></script>
+  <script src="public-data.js?v=binder-20261128"></script>
+  <script src="leadership-order.js?v=binder-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
@@ -302,6 +304,14 @@ header.top a.brand.pd-unified-brand small {
     </div>
     <div class="hero-shine">LSPD · SFPD · LVPD<b>POLICE DEPARTMENT</b></div>
   </div>
+  <details id="homeBinder" class="shell home-binder">
+    <summary class="binder-trigger">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      СКАЧАТЬ БИНДЕР
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <ul class="binder-options" aria-label="Варианты биндера"><li>Загрузка ссылок…</li></ul>
+  </details>
 </section>
 
 <section id="pdAdminSection" class="shell pd-admin-section hidden" aria-labelledby="pdAdminTitle">
@@ -358,18 +368,23 @@ const ranking={thefts:[['Сотрудник LSPD',142],['Сотрудник SFPD
 const stats={today:[['Сотрудников',247,'users'],['Угонов',58,'car'],['Штрафов',412,'file'],['Арестов',126,'shield']],week:[['Сотрудников',284,'users'],['Угонов',276,'car'],['Штрафов',1520,'file'],['Арестов',531,'shield']],month:[['Сотрудников',316,'users'],['Угонов',987,'car'],['Штрафов',6244,'file'],['Арестов',1879,'shield']]};
 
 function activateTabs(parent,btn){parent.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn))}
-let portalLeadership=[];let portalChiefs=[];
+let portalLeadership=null;let portalChiefs=[];
 const leadershipLabels={responsible:['Ответственный за PD','Ответственная за PD'],curator_lspd:['Куратор LSPD'],curator_sfpd:['Куратор SFPD'],curator_lvpd:['Куратор LVPD'],minister:['Министр внутренних дел'],leader_lspd:['Лидер LSPD'],leader_sfpd:['Лидер SFPD'],leader_lvpd:['Лидер LVPD'],swat_deputy:['Заместитель SWAT'],swat_commander:['Командир SWAT'],swat_deputy_2:['Заместитель SWAT II'],swat_director:['Директор SWAT'],fbi_hrt_director:['Директор FBI & HRT']};
 let publicLeadershipOrder=[];
 const leadershipGroups={watchers:['responsible','curator_lspd','curator_sfpd','curator_lvpd','minister'],leaders:['leader_lspd','leader_sfpd','leader_lvpd','swat_director','swat_commander','swat_deputy','swat_deputy_2','fbi_hrt_director']};
 const leaderFallback='png_police_site/profile.png';
 function renderRoster(kind){
  if(kind==='senior'){$('roster').innerHTML=roster.senior.map(([name,desc,initial,href])=>`<div class="person"><div class="avatar">${initial}</div><div><strong>${name}</strong><small>${desc}</small></div><div class="contact"><a href="${href}" target="_blank" rel="noopener noreferrer" title="VK">VK</a></div></div>`).join('');return;}
- $('roster').innerHTML=window.PoliceLeadershipOrder.sort(leadershipGroups[kind]||[],publicLeadershipOrder).map(slot=>{
-  const x=portalLeadership.find(v=>v.slot===slot)||{},title=slot==='responsible'&&x.gender==='female'?leadershipLabels[slot][1]:leadershipLabels[slot][0];
-  const nick=x.nickname||'Не назначен',href=x.vk_url||'',avatar=x.avatar_url||leaderFallback;
-  return `<div class="person"><div class="avatar"><img loading="lazy" src="${escapeHTML(avatar)}" alt="" onerror="this.src='png_police_site/profile.png'"></div><div><strong>${escapeHTML(nick)}</strong><small>${escapeHTML(title)}</small></div><div class="contact">${href?`<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" title="VK">VK</a>`:''}</div></div>`;
- }).join('');
+ const {sort,profile,httpsUrl}=window.PoliceLeadershipOrder;
+ if(!portalLeadership){$('roster').innerHTML='<p class="pd-empty">Загрузка руководства…</p>';return;}
+ const rows=sort(leadershipGroups[kind]||[],publicLeadershipOrder).flatMap(slot=>{
+  const item=portalLeadership.find(person=>person.slot===slot),links=profile(item);
+  if(!links)return [];
+  const title=slot==='responsible'&&item.gender==='female'?leadershipLabels[slot][1]:leadershipLabels[slot][0];
+  const avatar=httpsUrl(item.avatar_url)||leaderFallback;
+  return `<div class="person"><div class="avatar"><img loading="lazy" src="${escapeHTML(avatar)}" alt="" onerror="this.onerror=null;this.src='png_police_site/profile.png'"></div><div><strong>${escapeHTML(links.nick)}</strong><small>${escapeHTML(title)}</small></div><div class="contact"><a href="${escapeHTML(links.vk)}" target="_blank" rel="noopener noreferrer" title="VK">VK</a></div></div>`;
+ });
+ $('roster').innerHTML=rows.join('')||'<p class="pd-empty">Пока нет назначений.</p>';
 }
 function renderRank(type){$('ranking').innerHTML=ranking[type].map(([name,count],i)=>`<div class="rank-row"><span class="rank-index">${i+1}</span><div><strong>${name}</strong><small>Absolute Platinum</small></div><span class="score">${count.toLocaleString('ru-RU')}</span></div>`).join('')}
 function renderStats(period){$('statsGrid').innerHTML=stats[period].map(([label,value,icon])=>`<div class="stat"><img class="stat-png" src="png_police_site/${({users:'staff',car:'car_thefts',file:'registry',shield:'arrests'}[icon]||'statistics')}.png" alt=""><small>${label}</small><strong>${value.toLocaleString('ru-RU')}</strong><em>Показатель</em></div>`).join('')}
@@ -392,6 +407,7 @@ async function refreshPublicPeople(){
     renderRoster(document.querySelector('[data-staff].active')?.dataset.staff || 'watchers');
     renderChiefs();
   }
+  if (leadership.status === 'rejected' && !portalLeadership) $('roster').innerHTML='<p class="pd-empty">Не удалось загрузить руководство.</p>';
   if (leadership.status === 'rejected' || chiefs.status === 'rejected') {
     console.warn('[Police] Не все публичные блоки загрузились');
   }

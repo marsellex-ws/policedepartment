@@ -285,12 +285,13 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
 <link rel="stylesheet" href="admin-workspace.css?v=dots-20261127">
 <link rel="stylesheet" href="handbook.css?v=20261127">
+<link rel="stylesheet" href="home-binder.css?v=20261128">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=direct-20261128"></script>
+  <script src="public-data.js?v=binder-20261128"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
-  <script src="leadership-order.js?v=insignia-20261128"></script>
+  <script src="leadership-order.js?v=binder-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
@@ -332,6 +333,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="users" role="tab" aria-controls="pdAdminUsers" aria-selected="true"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#users"/></svg></span><span class="pd-admin-sidebar-label"><span>Пользователи</span></span></button>
     <button type="button" data-pd-tab="leadership" role="tab" aria-controls="pdAdminLeadership" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#shield"/></svg></span><span class="pd-admin-sidebar-label"><span>Руководство полиции</span></span></button>
     <button type="button" data-pd-tab="handbook" role="tab" aria-controls="pdAdminHandbook" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Справочник</span></span></button>
+    <button type="button" data-pd-tab="binder" role="tab" aria-controls="pdAdminBinder" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="pd-admin-sidebar-label"><span>Биндер</span></span></button>
     <button type="button" data-pd-tab="roles" role="tab" aria-controls="pdAdminRoles" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#graduation"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача ролей</span></span></button>
     <button type="button" data-pd-tab="range" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#target"/></svg></span><span class="pd-admin-sidebar-label"><span>Настройки тира</span></span></button>
     <button type="button" data-pd-tab="prizes" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Призы</span></span></button>
@@ -350,6 +352,31 @@ header.header a.brand.pd-unified-brand strong{
     </div></section>
   </div>
   <div id="pdAdminLeadership" class="hidden"><div id="pdLeadershipEditor"></div></div>
+  <section id="pdAdminBinder" class="pd-admin-card hidden" aria-label="Биндер">
+    <div class="pd-admin-card-head"><h3>Кнопка биндера на главной</h3></div>
+    <form class="binder-admin-form" id="binderSettings">
+      <fieldset disabled>
+        <div class="binder-background">
+          <label>Цвет кнопки<input name="background_color" type="color" value="#185aab"></label>
+          <label>Ссылка на изображение фона<input name="background_url" type="url" maxlength="700" placeholder="https://… (необязательно)"></label>
+        </div>
+        <div class="binder-links" aria-label="Варианты биндера"></div>
+        <div class="binder-actions">
+          <button type="button" class="pd-admin-btn pd-admin-ghost" data-binder-add>Добавить ссылку</button>
+          <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить</button>
+        </div>
+      </fieldset>
+      <div class="binder-actions"><button type="button" class="pd-admin-btn pd-admin-ghost" data-binder-reload>Загрузить сохранённое</button></div>
+      <p class="binder-status pd-hint" role="status"></p>
+    </form>
+    <template id="binderLinkFields">
+      <div class="binder-link-row">
+        <label>Подпись<input name="label" type="text" required maxlength="80"></label>
+        <label>HTTPS-ссылка<input name="url" type="url" required maxlength="1500" placeholder="https://…"></label>
+        <button type="button" class="pd-admin-btn pd-admin-ghost">Удалить</button>
+      </div>
+    </template>
+  </section>
   <section id="pdAdminHandbook" class="pd-admin-card handbook-admin hidden" aria-label="Справочник">
     <div class="pd-admin-card-head"><h3>Редактор справочника</h3><a href="handbook.html" target="_blank" rel="noopener">Открыть справочник ↗</a></div>
     <div data-handbook-fields hidden>
@@ -540,6 +567,7 @@ restore();
 <script src="range-admin.js?v=admin-20261127"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=20261127"></script>
+<script src="home-binder.js?v=20261128"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
@@ -551,7 +579,7 @@ let users=[],selected=null,leadership=[],chiefs=[],currentTab='users',adminUser=
 let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','roles','range','prizes','cases','quests'];
+const adminTabs=['users','leadership','handbook','binder','roles','range','prizes','cases','quests'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -807,6 +835,7 @@ function setTab(tab){
  $('pdAdminLeadership').classList.toggle('hidden',tab!=='leadership');
  $('pdAdminRoles').classList.toggle('hidden',tab!=='roles');
  $('pdAdminHandbook').classList.toggle('hidden',tab!=='handbook');
+ $('pdAdminBinder').classList.toggle('hidden',tab!=='binder');
  $('pdAdminRange').classList.toggle('hidden',tab!=='range'&&tab!=='prizes');
  $('pdAdminRange').dataset.view=tab==='range'?'settings':'prizes';
  $('pdAdminCases').classList.toggle('hidden',tab!=='cases');
@@ -818,6 +847,7 @@ function setTab(tab){
  if(tab==='leadership'&&adminUser&&!leadershipLayout)loadLeadership().catch(e=>error(e.message));
  if(tab==='roles')window.PoliceRoleManager?.init();
  if(tab==='handbook')window.PoliceHandbookAdmin?.init(req);
+ if(tab==='binder')window.PoliceBinderAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='range'||tab==='prizes')window.PoliceRangeAdmin?.init();
 }

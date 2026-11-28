@@ -170,7 +170,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
   <script src="public-data.js?v=direct-20261128"></script>
-  <script src="leadership-order.js?v=insignia-20261128"></script>
+  <script src="leadership-order.js?v=binder-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 </head>
@@ -204,8 +204,7 @@ const slots=[
  {id:'fbi_hrt_director',label:'Директор FBI & HRT',bg:'12_fbi_hrt_director.webp',color:'blue',badge:'insignia/fbi_hrt_director.png'}
 ];
 function element(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
-function safeImage(u){if(typeof u!=='string'||!u.trim())return '';try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.href:''}catch{return ''}}
-function safeLink(u,vkOnly=false){const url=safeImage(u);if(!url)return '';if(vkOnly&&!['vk.com','m.vk.com','vk.ru'].includes(new URL(url).hostname))return '';return url}
+const {httpsUrl,profile}=window.PoliceLeadershipOrder;
 function title(s,item){return s.id==='responsible'&&item.gender==='female'?'Ответственная за PD':s.label}
 function social(kind,href,color,nick){const a=element(href?'a':'span','social-btn'+(href?'':' unavailable'));const label=kind==='vk'?'ВКонтакте':'Форум';a.title=href?label:'Ссылка не указана';a.setAttribute('aria-label',href?`${label}: ${nick}`:`${label}: ссылка не указана`);if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer'}const ico=element('img');ico.src=ASSET+kind+'_'+color+'.png';ico.alt='';ico.loading='lazy';a.append(ico);return a}
 function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]));const active=new Map();
@@ -213,11 +212,12 @@ function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]
  const groupFor=id=>categories.find(c=>c.ids.includes(id))?.key||'curators';
  slots.forEach((s,i)=>{
  const item=map.get(s.id)||{};
- const nick=String(item.nickname||'').trim(),vk=safeLink(item.vk_url,true),forum=safeLink(item.forum_url);
- if(!nick||!vk||!forum)return;
+ const links=profile(item);
+ if(!links)return;
+ const {nick,vk,forum}=links;
  const card=element('article','person-card');card.dataset.slot=s.id;card.style.setProperty('--scene',`url("${ASSET+s.bg}")`);
  const count=element('div','card-index',String(i+1).padStart(2,'0'));card.append(count);
- const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt='Аватар: '+nick;photo.src=safeImage(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
+ const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt='Аватар: '+nick;photo.src=httpsUrl(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
  const identity=element('div','card-identity');identity.append(element('strong','person-name',nick));const socials=element('div','social-links');socials.append(social('vk',vk,s.color,nick),social('forum',forum,s.color,nick));identity.append(socials);card.append(identity);
  const plaque=element('div','role-tag');const icon=element('img');icon.alt='';icon.src=ASSET+s.badge;icon.loading='lazy';plaque.append(icon,element('span','',title(s,item)));card.append(plaque);
  const key=groupFor(s.id);if(!active.has(key))active.set(key,[]);active.get(key).push(card);
