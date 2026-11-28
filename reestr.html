@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<link rel="preconnect" href="https://police-api-b2y4.onrender.com" crossorigin>
+<link rel="preconnect" href="https://pbwgvyhchpzmgqjyqxzv.supabase.co" crossorigin>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -941,9 +941,9 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=20261126"></script>
+  <script src="public-data.js?v=direct-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=render-20261105"></script>
+  <script src="role-ui.js?v=direct-20261128"></script>
 </head>
 <body>
 
@@ -1511,7 +1511,7 @@ document.querySelectorAll('dialog').forEach(d=>
 
 $('logoutBtn').onclick = async()=>{
   try {
-    await api('/api/auth/logout',{method:'POST',auth:true});
+    await PolicePublicData.logout(state.token);
   } catch {} finally {
     PoliceSession.clear();
     state.token = null;
@@ -1806,7 +1806,7 @@ async function restoreUser(){
   }
 
   try {
-    const data = await api('/api/auth/me',{auth:true});
+    const data = await PolicePublicData.session(state.token);
     state.user = data.user;restoreUser.failures=0;
    } catch(e) {
      if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;}

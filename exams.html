@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
-<link rel="preconnect" href="https://police-api-b2y4.onrender.com" crossorigin>
+<link rel="preconnect" href="https://pbwgvyhchpzmgqjyqxzv.supabase.co" crossorigin>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#061422"><title>Электронные экзамены</title>
   <link rel="icon" type="image/png" href="pd_favicon.png?v=20261107">
 <style>
@@ -110,9 +110,9 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 </style>  <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=20261126"></script>
+  <script src="public-data.js?v=direct-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=render-20261105"></script>
+  <script src="role-ui.js?v=direct-20261128"></script>
 </head>
 <body><header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div class="headright"><div data-police-user-slot class="pd-header-user-slot"></div><button type="button" class="btn ghost hidden" id="manageBtn">⚙ Управление</button></div></div></header>
 <main class="shell page"><section id="landing"><div class="exam-title-block"><h1><span class="exam-title-blue">ЭЛЕКТРОННЫЕ</span><span class="exam-title-red">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
@@ -161,7 +161,7 @@ function refreshExamProfile(){
 async function initAuth(){
  token=readSharedSession();
  if(!token){user=null;refreshExamProfile();return;}
- try{const r=await api('/api/auth/me',{auth:true});user=r.user;initAuth.failures=0;}catch(e){if(e.status===401){user=null;token=null;clearSharedSession();}else{initAuth.failures=(initAuth.failures||0)+1;if(initAuth.failures<=3)setTimeout(()=>{if(token&&!user)initAuth()},2500*initAuth.failures);}}refreshExamProfile();
+ try{const r=await PolicePublicData.session(token);user=r.user;initAuth.failures=0;}catch(e){if(e.status===401){user=null;token=null;clearSharedSession();}else{initAuth.failures=(initAuth.failures||0)+1;if(initAuth.failures<=3)setTimeout(()=>{if(token&&!user)initAuth()},2500*initAuth.failures);}}refreshExamProfile();
 }
 window.addEventListener('pageshow',()=>{if(readSharedSession()!==token)initAuth();});
 window.addEventListener('storage',event=>{if(event.key===KEY||event.key===AUTH_EXPIRES)initAuth();});
@@ -212,7 +212,7 @@ $('allowCustom').onchange=syncMode;
 $('addOption').onclick=()=>{if(optionDraft.length>=12){toast('Максимум 12 вариантов');return;}optionDraft.push({id:'o_'+Math.random().toString(36).slice(2,14),text:'',correct:false});renderOptions();};
 $('addQuestion').onclick=newDraft;$('resetQuestion').onclick=newDraft;
 async function loadAdmin(slug){adminSlug=slug;document.querySelectorAll('[data-adminslug]').forEach(b=>b.classList.toggle('active',b.dataset.adminslug===slug));
- try{const r=await api('/api/exams/admin/'+slug,{auth:true});adminQuestions=r.questions||[];$('adminSubTitle').textContent=r.exam.title;$('examName').value=r.exam.title;$('examDesc').value=r.exam.description;$('examPass').value=r.exam.pass_percent;$('examActive').checked=r.exam.active;newDraft();}catch(e){toast(e.message)}}
+ try{const r=await PolicePublicData.protectedRead('exam-editor',{exam_slug:slug});adminQuestions=r.questions||[];$('adminSubTitle').textContent=r.exam.title;$('examName').value=r.exam.title;$('examDesc').value=r.exam.description;$('examPass').value=r.exam.pass_percent;$('examActive').checked=r.exam.active;newDraft();}catch(e){toast(e.message)}}
 document.querySelectorAll('[data-adminslug]').forEach(b=>b.onclick=()=>loadAdmin(b.dataset.adminslug));
 function renderAdminList(){if(!adminQuestions.length){$('adminQuestionList').innerHTML='<div class="empty">Вопросов пока нет. Нажми «Добавить вопрос».</div>';return;}$('adminQuestionList').innerHTML=adminQuestions.map((q,i)=>`<button type="button" class="${q.id===adminQuestionId?'active':''}" data-edit="${esc(q.id)}"><b>${i+1}. ${esc(q.title)}</b><small>${esc(q.description.slice(0,80))}</small></button>`).join('');$('adminQuestionList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editQuestion(b.dataset.edit));}
 function editQuestion(id){const q=adminQuestions.find(x=>x.id===id);if(!q)return;adminQuestionId=q.id;$('editEyebrow').textContent='Редактирование вопроса';$('qTitle').value=q.title;$('qDesc').value=q.description||'';$('qMode').value=q.answer_mode;$('qOrder').value=q.question_order;$('allowCustom').checked=q.allow_custom;$('qAccepted').value=(q.accepted_text||[]).join('\n');optionDraft=(q.options||[]).map(x=>({...x}));$('deleteQuestion').classList.remove('hidden');syncMode();renderOptions();renderAdminList();}
@@ -252,7 +252,7 @@ async function loadAttempts(){
  if($('attemptExam').value)params.set('exam_slug',$('attemptExam').value);
  if($('attemptStatus').value)params.set('status',$('attemptStatus').value);
  try{
-  const r=await api('/api/exams/admin/attempts?'+params,{auth:true});attemptHasNext=r.has_more;
+  const r=await PolicePublicData.protectedRead('exam-attempts',Object.fromEntries(params));attemptHasNext=r.has_more;
   const items=r.items||[];
   list.innerHTML=items.length?items.map(item=>{
    const status=item.status==='passed'?'passed':item.status==='failed'?'failed':'review';
@@ -283,7 +283,7 @@ function renderAttemptDetails(data){
 }
 async function openAttempt(id){
  const dlg=$('attemptDialog');$('attemptDetail').innerHTML='<div class="empty">Загрузка ответов...</div>';dlg.showModal();
- try{const data=await api('/api/exams/admin/attempts/'+encodeURIComponent(id),{auth:true});$('attemptDetail').innerHTML=renderAttemptDetails(data)}
+ try{const data=await PolicePublicData.protectedRead('exam-attempt',{id});$('attemptDetail').innerHTML=renderAttemptDetails(data)}
  catch(e){$('attemptDetail').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
 }
 $('closeAttemptDialog').onclick=()=>$('attemptDialog').close();

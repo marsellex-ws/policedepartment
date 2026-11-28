@@ -1,6 +1,5 @@
-/* Shared role identity UI for Police Department. Reads only the public auth/me endpoint. */
+/* Shared role identity UI for Police Department. */
 (()=>{'use strict';
- const API='https://police-api-b2y4.onrender.com';
  const IMG='png_police_site/profile.png';
  const CONFIG={developer:['Разработчик','developer.png','#68b9ff'],admin:['Администратор','administrator.png','#ff788c'],minister:['Министр','minister.png','#f9c66b'],leader_lspd:['Лидер LSPD','leader_lspd.png','#70b7ff'],leader_sfpd:['Лидер SFPD','leader_sfpd.png','#67e6c9'],leader_lvpd:['Лидер LVPD','leader_lvpd.png','#cd99ff'],senior:['Старший состав','senior_staff.png','#f4b968'],user:['Пользователь','user.png','#adbed4']};
  function type(user){if(!user)return 'user';const role=user.role||'user',dep=String(user.role_department||user.department||'').toUpperCase();if(role==='leader')return 'leader_'+(dep==='SFPD'?'sfpd':dep==='LVPD'?'lvpd':'lspd');return CONFIG[role]?role:'user';}
@@ -76,7 +75,7 @@
  header .headright:has([data-police-user-slot])>#username,
  header .headright:has([data-police-user-slot])>#loginBtn,
  header .headright:has([data-police-user-slot])>#registerBtn,
- header .headright:has([data-police-user-slot])>#manageBtn,
+ header .headright:has([data-police-user-slot])>a#manageBtn,
  header .headright:has([data-police-user-slot])>#logoutBtn{display:none!important}
  @media(max-width:800px){
    .pd-role-identity,.pd-profile.pd-role-identity{gap:7px}
@@ -139,7 +138,7 @@
    };
    shell.querySelector('[data-logout]').onclick=async()=>{
      const token=window.PoliceSession?.get?.();
-     try{if(token)await fetch(API+'/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+token}});}catch{}
+     try{if(token)await window.PolicePublicData.logout(token);}catch{}
      window.PoliceSession?.clear?.();location.assign('index.html');
    };
    node.append(shell);
@@ -161,7 +160,14 @@
  });
  let lastToken=null;
  async function refresh(){const nodes=document.querySelectorAll('[data-police-user-slot]');if(!nodes.length)return;const token=window.PoliceSession?.get?.();lastToken=token;if(!token){nodes.forEach(x=>buildSlot(x,null));return;}
- try{const res=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store'});if(!res.ok){if(res.status===401){window.PoliceSession?.clear?.();nodes.forEach(x=>buildSlot(x,null));}return;}const data=await res.json();if(lastToken!==token)return;nodes.forEach(x=>buildSlot(x,data.user));}catch(e){console.warn('[Police] Временная ошибка профиля',e?.message||e);}
+ try {
+   const data=await window.PolicePublicData.session(token);
+   if(lastToken===token && window.PoliceSession?.get()===token) nodes.forEach(x=>buildSlot(x,data.user));
+ } catch(e) {
+   if(lastToken!==token || window.PoliceSession?.get()!==token) return;
+   if(e.status===401){window.PoliceSession.clear();nodes.forEach(x=>buildSlot(x,null));}
+   else console.warn('[Police] Временная ошибка профиля',e.message);
+ }
  }
  document.addEventListener('DOMContentLoaded',refresh);
  window.addEventListener('pageshow',()=>{const token=window.PoliceSession?.get?.();if(token!==lastToken)refresh()});

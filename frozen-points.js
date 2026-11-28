@@ -6,9 +6,9 @@ const money=value=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).form
 const date=value=>value?new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeZone:'Europe/Moscow'}).format(new Date(value)):'—';
 let data={items:[],legacy:[],can_manage:false},status='frozen',action=null,busy=false,loading=false,returnFocus=null;
 function notice(text,bad=false){$('frozenNotice').textContent=text;$('frozenNotice').classList.toggle('error',bad);}
-async function api(path='',body){
+async function api(path,body){
  const token=window.PoliceSession?.get();if(!token)throw Error('Войдите в аккаунт для просмотра заморозок.');
- const r=await fetch(API+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(body?20000:100000)});
+ const r=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Error(r.status===503?'Учёт заморозок пока не подключён. Обратитесь к администратору.':j.error||'Не удалось выполнить запрос.');return j;
 }
 function matches(row){const q=$('frozenSearch').value.trim().toLocaleLowerCase('ru'),dept=$('frozenDepartment').value;return (dept==='all'||row.department===dept)&&(!q||String(row.nickname||'').toLocaleLowerCase('ru').includes(q));}
@@ -21,7 +21,7 @@ function render(){
 }
 async function load(){
  if(loading)return;loading=true;$('reloadFrozen').disabled=true;notice('Загрузка…');
- try{data=await api();$('frozenApp').hidden=false;if(!data.can_manage&&['LSPD','SFPD','LVPD'].includes(data.department)){$('frozenDepartment').value=data.department;$('frozenDepartment').disabled=true;}render();notice('');}
+ try{data=await PolicePublicData.protectedRead('quest-frozen');$('frozenApp').hidden=false;if(!data.can_manage&&['LSPD','SFPD','LVPD'].includes(data.department)){$('frozenDepartment').value=data.department;$('frozenDepartment').disabled=true;}render();notice('');}
  catch(e){notice(e.name==='TimeoutError'?'Сервер не ответил. Повторите загрузку.':e.message,true);}
  finally{loading=false;$('reloadFrozen').disabled=false;}
 }

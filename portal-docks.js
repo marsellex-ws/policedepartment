@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const apiBase = 'https://police-api-b2y4.onrender.com';
   const search = byId('headerSearch');
   const overlay = byId('searchOverlay');
   const query = byId('globalSearch');
@@ -130,24 +129,12 @@
     PoliceRoleUI.decorateExisting(user);
   }
 
-  async function api(path,{method = 'GET',data,session} = {}) {
-    const headers = {Accept:'application/json'};
-    if (data) headers['Content-Type'] = 'application/json';
-    if (session) headers.Authorization = 'Bearer ' + session;
-    const response = await fetch(apiBase + path,{method,headers,body:data ? JSON.stringify(data) : undefined});
-    const json = await response.json().catch(() => ({}));
-    if (!response.ok || json.ok === false) {
-      throw Object.assign(new Error(json.error || 'Ошибка сервера (' + response.status + ')'),{status:response.status});
-    }
-    return json;
-  }
-
   let restoreAttempts = 0;
   async function restore() {
     const session = token;
     if (!session) return render();
     try {
-      const reply = await api('/api/auth/me',{session});
+      const reply = await PolicePublicData.session(session);
       if (session !== token) return;
       user = reply.user;
       restoreAttempts = 0;
@@ -179,9 +166,7 @@
     errorMessage.textContent = '';
     submit.disabled = true;
     try {
-      const info = await api('/api/auth/login',{method:'POST',data:{
-        login:byId('pdLoginName').value.trim().toLowerCase(),password:password.value
-      }});
+      const info = await PolicePublicData.login(byId('pdLoginName').value,password.value);
       PoliceSession.save(info.session_token,info.expires_at);
       token = info.session_token;
       password.value = '';
@@ -200,7 +185,7 @@
     location.assign(user?.role === 'minister' ? 'admin.html#roles' : 'admin.html');
   });
   byId('pdLogout').addEventListener('click',async () => {
-    try {await api('/api/auth/logout',{method:'POST',session:token});} catch { /* Still clear the local session. */ }
+    try {await PolicePublicData.logout(token);} catch { /* Still clear the local session. */ }
     PoliceSession.clear();
     token = null;
     user = null;
