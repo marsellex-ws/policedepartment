@@ -59,7 +59,8 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 .leadership-category{--accent:#5adeaa;position:relative;padding-top:34px}
 .leadership-category.leaders{--accent:#5aaeff}
 .leadership-category.swat{--accent:#b687ff}
-.leadership-category.fbi,.person-card[data-slot="fbi_hrt_director"]{--accent:#8ecaff;--c:#8ecaff}
+.leadership-category.swat .category-title{letter-spacing:.06em}
+.person-card[data-slot="fbi_hrt_director"]{--c:#8ecaff}
 .category-heading{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;min-height:28px}
 .category-heading::before{content:"";display:block;width:66px;height:2px;flex-shrink:0;background:var(--accent);box-shadow:0 0 14px var(--accent)}
 .category-title{font-weight:950;font-size:clamp(15px,2vw,21px);letter-spacing:.15em;color:var(--accent);text-shadow:0 0 17px color-mix(in srgb,var(--accent) 65%,transparent)}
@@ -169,7 +170,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
   <script src="public-data.js?v=direct-20261128"></script>
-  <script src="leadership-order.js?v=directors-20261128"></script>
+  <script src="leadership-order.js?v=insignia-20261128"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 </head>
@@ -188,19 +189,19 @@ const ASSET='leadership_police/';
 const groups=document.getElementById('leadershipGroups');
 const status=document.getElementById('loading');
 const slots=[
- {id:'responsible',label:'Ответственный за PD',bg:'01_responsible_city.webp',color:'purple',badge:'badge_responsible_purple.png'},
- {id:'curator_lspd',label:'Куратор LSPD',bg:'02_curator_lspd.webp',color:'green',badge:'badge_curator_green.png'},
- {id:'curator_sfpd',label:'Куратор SFPD',bg:'03_curator_sfpd.webp',color:'green',badge:'badge_curator_green.png'},
- {id:'curator_lvpd',label:'Куратор LVPD',bg:'04_curator_lvpd.webp',color:'green',badge:'badge_curator_green.png'},
- {id:'minister',label:'Министр внутренних дел',bg:'05_minister_briefing.webp',color:'cyan',badge:'badge_minister_cyan.png'},
- {id:'leader_lspd',label:'Лидер LSPD',bg:'06_leader_lspd_station.webp',color:'lime',badge:'badge_leader_lime.png'},
- {id:'leader_sfpd',label:'Лидер SFPD',bg:'07_leader_sfpd_station.webp',color:'blue',badge:'badge_leader_blue.png'},
- {id:'leader_lvpd',label:'Лидер LVPD',bg:'08_leader_lvpd_station.webp',color:'red',badge:'badge_leader_red.png'},
+ {id:'responsible',label:'Ответственный за PD',bg:'01_responsible_city.webp',color:'purple',badge:'insignia/responsible.png'},
+ {id:'curator_lspd',label:'Куратор LSPD',bg:'02_curator_lspd.webp',color:'green',badge:'insignia/curator_lspd.png'},
+ {id:'curator_sfpd',label:'Куратор SFPD',bg:'03_curator_sfpd.webp',color:'green',badge:'insignia/curator_sfpd.png'},
+ {id:'curator_lvpd',label:'Куратор LVPD',bg:'04_curator_lvpd.webp',color:'green',badge:'insignia/curator_lvpd.png'},
+ {id:'minister',label:'Министр внутренних дел',bg:'05_minister_briefing.webp',color:'cyan',badge:'insignia/minister.png'},
+ {id:'leader_lspd',label:'Лидер LSPD',bg:'06_leader_lspd_station.webp',color:'lime',badge:'insignia/leader_lspd.png'},
+ {id:'leader_sfpd',label:'Лидер SFPD',bg:'07_leader_sfpd_station.webp',color:'blue',badge:'insignia/leader_sfpd.png'},
+ {id:'leader_lvpd',label:'Лидер LVPD',bg:'08_leader_lvpd_station.webp',color:'red',badge:'insignia/leader_lvpd.png'},
  {id:'swat_deputy',label:'Заместитель SWAT',bg:'09_swat_deputy.webp',color:'purple',badge:'badge_responsible_purple.png'},
- {id:'swat_commander',label:'Командир SWAT',bg:'10_swat_commander.webp',color:'purple',badge:'badge_responsible_purple.png'},
+ {id:'swat_commander',label:'Командир SWAT',bg:'10_swat_commander.webp',color:'purple',badge:'insignia/swat_commander.png'},
  {id:'swat_deputy_2',label:'Заместитель SWAT II',bg:'09_swat_deputy.webp',color:'purple',badge:'badge_responsible_purple.png'},
- {id:'swat_director',label:'Директор SWAT',bg:'11_swat_director.webp',color:'purple',badge:'badge_responsible_purple.png'},
- {id:'fbi_hrt_director',label:'Директор FBI & HRT',bg:'12_fbi_hrt_director.webp',color:'blue',badge:'badge_leader_blue.png'}
+ {id:'swat_director',label:'Директор SWAT',bg:'11_swat_director.webp',color:'purple',badge:'insignia/swat_director.png'},
+ {id:'fbi_hrt_director',label:'Директор FBI & HRT',bg:'12_fbi_hrt_director.webp',color:'blue',badge:'insignia/fbi_hrt_director.png'}
 ];
 function element(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function safeImage(u){if(typeof u!=='string'||!u.trim())return '';try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.href:''}catch{return ''}}
