@@ -10,6 +10,21 @@
     return [...order.filter(slot => remaining.delete(slot)), ...remaining];
   }
 
+  function httpsUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+    } catch {}
+    return '';
+  }
+
+  function profile(item) {
+    const nick = item?.nickname?.trim(), vk = httpsUrl(item?.vk_url), forum = httpsUrl(item?.forum_url);
+    if (!nick || !vk || !forum || !['vk.com','m.vk.com','vk.ru'].includes(new URL(vk).hostname)) return null;
+    return {nick,vk,forum};
+  }
+
   function groups(items, order) {
     const appointed = new Set(items.filter(item => (
       item.nickname?.trim() && item.vk_url?.trim() && item.forum_url?.trim()
@@ -22,5 +37,5 @@
     ];
   }
 
-  window.PoliceLeadershipOrder = Object.freeze({sort, groups});
+  window.PoliceLeadershipOrder = Object.freeze({sort, groups, profile, httpsUrl});
 })();
