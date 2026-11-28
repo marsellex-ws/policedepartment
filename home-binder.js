@@ -11,15 +11,63 @@
   }
 
   const maxLinks = 12;
+  const palette = ['#174e83','#58417e','#165b58','#723949'];
+  const tutorialHint = 'Как пользоваться биндером?';
+  function optionColor(value,index) {
+    return /^#[a-f0-9]{6}$/i.test(value) ? value : palette[index % palette.length];
+  }
+  function optionInk(color) {
+    const channels = color.slice(1).match(/../g).map(pair=>{
+      const value = parseInt(pair,16) / 255;
+      return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    });
+    const [red,green,blue] = channels;
+    return .2126 * red + .7152 * green + .0722 * blue > .179 ? '#090c12' : '#fff';
+  }
+
   const binder = document.getElementById('homeBinder');
   if (binder) {
-    const trigger = binder.querySelector('summary');
+    const trigger = binder.querySelector('.binder-trigger');
+    const reveal = binder.querySelector('.binder-reveal');
     const options = binder.querySelector('.binder-options');
+    let retry = false;
+
     function message(text) {
       const item = document.createElement('li');
       item.textContent = text;
       options.replaceChildren(item);
     }
+
+    function appendOption(links, link, index) {
+      const href = httpsUrl(link?.url);
+      if (!href || !link.label?.trim()) return;
+      const item = document.createElement('li');
+      item.className = 'binder-option';
+      const color = optionColor(link.background_color,index);
+      item.style.setProperty('--option-bg',color);
+      item.style.setProperty('--option-ink',optionInk(color));
+      const anchor = document.createElement('a');
+      anchor.className = 'binder-download';
+      anchor.textContent = link.label;
+      anchor.href = href;
+      item.append(anchor);
+
+      const tutorial = httpsUrl(link.tutorial_url);
+      if (tutorial) {
+        const help = document.createElement('a');
+        help.className = 'binder-tutorial';
+        help.href = tutorial;
+        help.setAttribute('aria-label','Обучиться биндеру: ' + link.label);
+        help.dataset.hint = tutorialHint;
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden','true');
+        icon.textContent = '?';
+        help.append(icon);
+        item.append(help);
+      }
+      links.push(item);
+    }
+
     async function load() {
       try {
         const settings = await PolicePublicData.binder();
@@ -29,31 +77,29 @@
         const background = httpsUrl(settings.background_url);
         if (background) trigger.style.setProperty('--binder-image','url(' + JSON.stringify(background) + ')');
         const links = [];
-        for (const link of settings.links) {
-          const href = httpsUrl(link?.url);
-          if (!href || !link.label?.trim()) continue;
-          const item = document.createElement('li');
-          const anchor = document.createElement('a');
-          anchor.textContent = link.label;
-          anchor.href = href;
-          item.append(anchor);
-          links.push(item);
-        }
+        settings.links.forEach((link,index)=>appendOption(links,link,index));
         if (links.length) options.replaceChildren(...links);
         else message('Ссылки пока не добавлены.');
       } catch {
+        retry = true;
         message('Ссылки не загрузились. Сверните и откройте список ещё раз.');
-        binder.addEventListener('toggle',function retry() {
-          if (!binder.open) return;
-          binder.removeEventListener('toggle',retry);
-          load();
-        });
       }
     }
+
+    function setOpen(open) {
+      trigger.setAttribute('aria-expanded',String(open));
+      reveal.inert = !open;
+      if (open && retry) {
+        retry = false;
+        message('Загрузка ссылок…');
+        load();
+      }
+    }
+    trigger.addEventListener('click',()=>setOpen(trigger.getAttribute('aria-expanded')!=='true'));
     binder.addEventListener('keydown',event=>{
-      if (event.key === 'Escape' && binder.open) {
-        binder.open = false;
+      if (event.key === 'Escape' && !reveal.inert) {
         trigger.focus();
+        setOpen(false);
       }
     });
     load();
@@ -81,6 +127,8 @@
     const row = template.content.firstElementChild.cloneNode(true);
     row.querySelector('[name=label]').value = item.label || '';
     row.querySelector('[name=url]').value = item.url || '';
+    row.querySelector('[name=tutorial_url]').value = item.tutorial_url || '';
+    row.querySelector('[name=link_background]').value = optionColor(item.background_color,links.childElementCount);
     row.querySelector('button').addEventListener('click',()=>{
       row.remove();
       updateControls();
@@ -122,7 +170,9 @@
     if (busy || !settings) return;
     const rows = Array.from(links.children,row=>({
       label:row.querySelector('[name=label]').value.trim(),
-      url:row.querySelector('[name=url]').value.trim()
+      url:row.querySelector('[name=url]').value.trim(),
+      tutorial_url:row.querySelector('[name=tutorial_url]').value.trim(),
+      background_color:row.querySelector('[name=link_background]').value
     }));
     const payload = {
       background_color:form.elements.background_color.value,

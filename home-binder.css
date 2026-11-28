@@ -31,7 +31,6 @@
   list-style: none;
   text-shadow: 0 2px 8px #031529;
 }
-.binder-trigger::-webkit-details-marker { display: none; }
 .binder-trigger::before {
   content: "";
   position: absolute;
@@ -42,34 +41,93 @@
 .binder-trigger:hover { box-shadow: 0 0 30px #69bfff88, inset 0 0 18px #ffffff25; }
 .binder-trigger svg { width: 20px; height: 20px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; }
 .binder-trigger svg:last-child { width: 16px; transition: transform .2s; }
-.home-binder[open] .binder-trigger svg:last-child { transform: rotate(180deg); }
-.binder-options {
+.binder-trigger[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.binder-reveal {
   width: min(100%, 370px);
-  margin: 9px auto 0;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows .36s cubic-bezier(.2,.7,.25,1), opacity .23s, visibility 0s .36s;
+}
+.binder-trigger[aria-expanded="true"] + .binder-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.binder-reveal-clip { min-height: 0; overflow: hidden; }
+.binder-options {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 0;
   padding: 6px;
   list-style: none;
   border: 1px solid #69b5ef65;
   border-radius: 12px;
   background: #0b1c2ef7;
-  box-shadow: 0 12px 24px #010a1890;
 }
-.home-binder:not([open]) .binder-options { display: none; }
-.home-binder[open] .binder-options { animation: binder-enter .2s ease-out; }
-.binder-options a, .binder-options li:only-child:not(:has(a)) {
-  display: block;
+.binder-options > li:not(.binder-option) { padding: 10px 12px; }
+.binder-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  background: var(--option-bg);
+  color: var(--option-ink);
+  padding-right: 5px;
+}
+.binder-download {
+  flex: 1;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 7px;
   overflow-wrap: anywhere;
 }
-.binder-options a:hover, .binder-options a:focus-visible { background: #1c446c; }
-@keyframes binder-enter { from { opacity: 0; transform: translateY(-6px); } }
+.binder-tutorial {
+  position: relative;
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+}
+.binder-tutorial span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 900;
+  line-height: 1;
+}
+.binder-tutorial::after {
+  content: attr(data-hint);
+  display: none;
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  white-space: nowrap;
+  padding: 5px 7px;
+  border: 1px solid #69b5ef65;
+  border-radius: 5px;
+  background: #071524;
+  color: #fff;
+  font-size: 11px;
+  pointer-events: none;
+}
+.binder-tutorial:hover::after, .binder-tutorial:focus-visible::after { display: block; }
+.binder-option a:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px currentColor; }
 @media(max-width:620px) {
   .home-binder { padding-bottom: 35px; }
   .hero:has(.home-binder) .hero-copy { padding-bottom: 24px; }
   .binder-trigger { min-height: 47px; font-size: 12px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .home-binder[open] .binder-options { animation: none; }
+  .binder-reveal { transition: none; }
   .binder-trigger svg:last-child { transition: none; }
 }
 .binder-admin-form { min-width: 0; }
@@ -79,7 +137,7 @@
 .binder-admin-form label { display: grid; gap: 5px; }
 .binder-admin-form input[type=color] { width: 100%; height: 39px; cursor: pointer; }
 .binder-links { display: grid; gap: 9px; margin: 0 0 10px; }
-.binder-link-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: end; gap: 8px; }
+.binder-link-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(90px, .55fr) auto; align-items: end; gap: 8px; }
 .binder-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .binder-status { margin: 12px 0 0; }
 @media(max-width:800px) {

@@ -285,7 +285,7 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
 <link rel="stylesheet" href="admin-workspace.css?v=dots-20261127">
 <link rel="stylesheet" href="handbook.css?v=20261127">
-<link rel="stylesheet" href="home-binder.css?v=20261128">
+<link rel="stylesheet" href="home-binder.css?v=options-20261128">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
@@ -373,6 +373,8 @@ header.header a.brand.pd-unified-brand strong{
       <div class="binder-link-row">
         <label>Подпись<input name="label" type="text" required maxlength="80"></label>
         <label>HTTPS-ссылка<input name="url" type="url" required maxlength="1500" placeholder="https://…"></label>
+        <label>Ссылка на обучение<input name="tutorial_url" type="url" maxlength="1500" placeholder="https://… (необязательно)"></label>
+        <label>Фон варианта<input name="link_background" type="color"></label>
         <button type="button" class="pd-admin-btn pd-admin-ghost">Удалить</button>
       </div>
     </template>
@@ -567,7 +569,7 @@ restore();
 <script src="range-admin.js?v=admin-20261127"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=20261127"></script>
-<script src="home-binder.js?v=20261128"></script>
+<script src="home-binder.js?v=options-20261128"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
