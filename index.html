@@ -257,8 +257,8 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
-<link rel="stylesheet" href="home-binder.css?v=20261128">
-<script src="home-binder.js?v=20261128" defer></script>
+<link rel="stylesheet" href="home-binder.css?v=options-20261128">
+<script src="home-binder.js?v=options-20261128" defer></script>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
@@ -304,14 +304,18 @@ header.top a.brand.pd-unified-brand small {
     </div>
     <div class="hero-shine">LSPD · SFPD · LVPD<b>POLICE DEPARTMENT</b></div>
   </div>
-  <details id="homeBinder" class="shell home-binder">
-    <summary class="binder-trigger">
+  <div id="homeBinder" class="shell home-binder">
+    <button type="button" class="binder-trigger" aria-expanded="false" aria-controls="binderReveal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
       СКАЧАТЬ БИНДЕР
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </summary>
-    <ul class="binder-options" aria-label="Варианты биндера"><li>Загрузка ссылок…</li></ul>
-  </details>
+    </button>
+    <div class="binder-reveal" id="binderReveal" inert>
+      <div class="binder-reveal-clip">
+        <ul class="binder-options" aria-label="Варианты биндера"><li>Загрузка ссылок…</li></ul>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="pdAdminSection" class="shell pd-admin-section hidden" aria-labelledby="pdAdminTitle">
