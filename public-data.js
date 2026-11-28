@@ -42,20 +42,31 @@
     return rows;
   }
 
-  async function admin(resource, search) {
-    const token = window.PoliceSession?.get();
-    if (!token) throw Object.assign(new Error('Войдите в профиль'), {status: 401});
-    const response = await window.fetch(url('rpc/pd_admin_read'), {
+  async function callRpc(name, body) {
+    const response = await window.fetch(url('rpc/' + name), {
       method: 'POST', headers: {...headers, 'Content-Type': 'application/json'},
       credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({p_session_token: token, p_resource: resource, p_search: search})
+      body: JSON.stringify(body)
     });
-    if (!response.ok) {
-      const message = response.status === 401 ? 'Сессия истекла' :
-        response.status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + response.status + ')';
-      throw Object.assign(new Error(message), {status: response.status});
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || data.ok === false) {
+      const status = response.ok ? (data?.status ?? 502) : response.status;
+      const message = data?.error || (status === 401 ? 'Сессия истекла' :
+        status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
+      throw Object.assign(new Error(message), {status});
     }
-    const data = await response.json();
+    return data;
+  }
+
+  function requireSession(token = window.PoliceSession?.get()) {
+    if (!token) throw Object.assign(new Error('Войдите в профиль'), {status: 401});
+    return token;
+  }
+
+  async function admin(resource, search, token) {
+    const data = await callRpc('pd_admin_read',{
+      p_session_token:requireSession(token),p_resource:resource,p_search:search
+    });
     if (resource === 'users' || resource === 'role-users') {
       const avatarBase = new URL('/storage/v1/object/public/ws-avatars/', rest).href;
       data.items = data.items.map(({avatar_path, ...item}) => ({
@@ -68,6 +79,12 @@
 
   window.PolicePublicData = Object.freeze({
     admin,
+    session: token => admin('me',undefined,token),
+    login: (login,password) => callRpc('pd_portal_login',{p_login:login,p_password:password}),
+    logout: token => callRpc('ws_profile_logout',{p_session_token:requireSession(token)}),
+    protectedRead: (resource,filters = {}) => callRpc('pd_portal_read',{
+      p_session_token:requireSession(),p_resource:resource,p_filters:filters
+    }),
     urls,
     prefetch: (address, fetcher) => read(address, AbortSignal.timeout(8000), fetcher),
     handbook: signal => readRows(urls.handbook, signal),
