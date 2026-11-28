@@ -25,18 +25,18 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 .title-blue{color:transparent;background:linear-gradient(105deg,#dceeff 0%,#84c6ff 36%,#3497f5 84%,#a0d8ff 100%);-webkit-background-clip:text;background-clip:text}.title-red{color:transparent;background:linear-gradient(105deg,#ffdeeb 0%,#fc87a3 38%,#f3537f 85%,#ffb4c8 100%);-webkit-background-clip:text;background-clip:text}
 .title-accent{width:170px;height:2px;margin:21px auto 0;background:linear-gradient(90deg,transparent,#4caeff,#ec648e,transparent);box-shadow:0 0 18px #5fb6ff80}
 #loading{min-height:20px;text-align:center;font-size:12px;color:#a2c5e0;margin:-12px 0 19px}#loading:empty{display:none}
-.leadership-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;align-items:stretch}
-.person-card{--c:#7dbfff;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:335px;padding:24px 15px 19px;border:1px solid color-mix(in srgb,var(--c) 55%,#19334c);border-radius:17px;background:#0a2034;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 15px 38px #0009,inset 0 1px 0 #ffffff1d;transition:transform .25s,border-color .25s,box-shadow .25s}
+.leadership-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:17px}
+.person-card{--c:#7dbfff;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:304px;padding:20px 12px 16px;border:1px solid color-mix(in srgb,var(--c) 55%,#19334c);border-radius:17px;background:#0a2034;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 15px 38px #0009,inset 0 1px 0 #ffffff1d;transition:transform .25s,border-color .25s,box-shadow .25s}
 .person-card::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--scene);background-size:cover;background-position:center;opacity:.77;transition:transform .45s,opacity .35s}
 .person-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#071c294d 0%,#09172663 35%,#071222dc 64%,#07111ff6 100%),linear-gradient(90deg,#050e1c66,transparent 25%,transparent 75%,#060e1a55)}
 .person-card:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 23px 51px #000b,0 0 32px color-mix(in srgb,var(--c) 19%,transparent)}.person-card:hover::before{transform:scale(1.06);opacity:.87}
 .person-card::selection{background:#338fd7}
 .card-index{position:absolute;top:12px;right:14px;font-size:11px;letter-spacing:.16em;font-weight:800;color:#c4ddf4ad}
-.avatar-frame{width:156px;height:156px;position:relative;flex-shrink:0;display:grid;place-items:center;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 28%,transparent))}
-.avatar-photo{position:absolute;inset:17px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 15%,#2f5a76,#0a1726 72%);box-shadow:inset 0 3px 15px #0008}
+.avatar-frame{width:138px;height:138px;position:relative;flex-shrink:0;display:grid;place-items:center;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 28%,transparent))}
+.avatar-photo{position:absolute;inset:11%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 15%,#2f5a76,#0a1726 72%);box-shadow:inset 0 3px 15px #0008}
 .avatar-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar-ring-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.card-identity{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;width:100%;min-height:55px;margin:0 0 14px}
+.card-identity{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:100%;min-height:55px;margin:0 0 11px}
 .person-name{font-size:15.5px;line-height:1.2;letter-spacing:-.01em;font-weight:850;text-shadow:0 2px 10px #000;overflow-wrap:anywhere;flex:1;min-width:0;text-align:center}
 .social-links{display:flex;justify-content:center;gap:8px;align-items:center;flex:0 0 auto;margin-right:0}
 .social-btn{width:36px;height:36px;border:1px solid color-mix(in srgb,var(--c) 45%,#1c3954);background:#071c30d6;border-radius:10px;display:grid;place-items:center;transition:transform .2s,background .2s,border-color .2s;box-shadow:0 6px 14px #0005}
@@ -48,12 +48,12 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 .person-card[data-slot="responsible"]{--c:#b990ff}.person-card[data-slot^="curator_"]{--c:#4ed6a4}.person-card[data-slot="minister"]{--c:#73e1de}.person-card[data-slot="leader_lspd"]{--c:#b2f38b}.person-card[data-slot="leader_sfpd"]{--c:#73baff}.person-card[data-slot="leader_lvpd"]{--c:#fa7385}
 .footer{background:#06121ee5;border-top:1px solid #284863;padding:33px 0}.footinner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:22px}.footinner p{margin:0;font-size:12px;color:#a7c1d5}.links{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px 20px}.links a,.links button{background:transparent;border:none;color:#a7c1d5;text-decoration:none;font-size:11px;padding:0;cursor:pointer}.links a:hover,.links button:hover{color:#fff;text-decoration:underline}
 .privacy-dialog{border:1px solid #37638c;border-radius:15px;color:#deecf7;background:#0b2134;box-shadow:0 30px 90px #000b;max-width:440px;width:calc(100% - 32px)}.privacy-dialog::backdrop{background:#000b}.privacy-inner{padding:20px}.privacy-inner p{font-size:13px;color:#a7c1d5;line-height:1.65}.privacy-inner h3{margin-top:0}.close-privacy{background:linear-gradient(110deg,#1269b4,#1679ca);color:#fff;border:1px solid #4b9ddd;border-radius:9px;padding:10px 18px;font-weight:750}
-@media(max-width:1140px){.leadership-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shell{width:min(1240px,calc(100% - 40px))}}
-@media(max-width:860px){.leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.person-card{min-height:324px}}
-@media(max-width:550px){.shell{width:calc(100% - 26px)}header.top{height:74px;min-height:74px}.topin{gap:10px}.brand{gap:9px}.brand img{width:34px;height:37px}.brand strong{font-size:12px}.brand small{font-size:8px}.top-tag{display:none}main{padding:32px 0 52px}.main-title{margin-bottom:26px}.main-title h1{font-size:clamp(16px,4.85vw,28px);letter-spacing:-.055em}.title-accent{margin-top:16px}.leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.person-card{padding:17px 7px 12px;min-height:270px;border-radius:13px}.avatar-frame{width:clamp(100px,27vw,135px);height:clamp(100px,27vw,135px)}.avatar-photo{inset:11%}.card-identity{display:block;margin:4px 0 9px;min-height:63px}.person-name{display:block;text-align:center;font-size:12px;min-height:27px;padding:0 3px}.social-links{justify-content:center;margin-top:2px}.social-btn{width:29px;height:29px;border-radius:8px}.social-btn img{width:22px;height:22px}.role-tag{font-size:9.5px;min-height:40px;padding:6px 3px;gap:4px}.role-tag img{height:17px;width:17px}.card-index{font-size:9px}.footinner{justify-content:center;text-align:center}.links{justify-content:center}}
+@media(max-width:1140px){.shell{width:min(1240px,calc(100% - 40px))}}
+@media(max-width:860px){.leadership-grid{gap:14px}.person-card{min-height:296px}}
+@media(max-width:550px){.shell{width:calc(100% - 26px)}header.top{height:74px;min-height:74px}.topin{gap:10px}.brand{gap:9px}.brand img{width:34px;height:37px}.brand strong{font-size:12px}.brand small{font-size:8px}.top-tag{display:none}main{padding:32px 0 52px}.main-title{margin-bottom:26px}.main-title h1{font-size:clamp(16px,4.85vw,28px);letter-spacing:-.055em}.title-accent{margin-top:16px}.leadership-grid{gap:10px}.person-card{padding:15px 7px 11px;min-height:255px;border-radius:13px}.avatar-frame{width:clamp(100px,27vw,135px);height:clamp(100px,27vw,135px)}.avatar-photo{inset:11%}.card-identity{display:block;margin:4px 0 9px;min-height:63px}.person-name{display:block;text-align:center;font-size:12px;min-height:27px;padding:0 3px}.social-links{justify-content:center;margin-top:2px}.social-btn{width:29px;height:29px;border-radius:8px}.social-btn img{width:22px;height:22px}.role-tag{font-size:9.5px;min-height:40px;padding:6px 3px;gap:4px}.role-tag img{height:17px;width:17px}.card-index{font-size:9px}.footinner{justify-content:center;text-align:center}.links{justify-content:center}}
 @media(max-width:360px){.main-title h1{font-size:15px}.person-card{padding-inline:4px}.person-name{font-size:11px}.role-tag{font-size:9px;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-.vacant-section{margin-top:58px;padding-top:27px;border-top:1px solid #7a97b74d}.vacant-section h2{font-size:clamp(22px,3vw,35px);letter-spacing:.07em;text-align:center;margin:0 0 27px;color:#c2d2e2}.person-card[data-slot^="swat_"]{--c:#ae75f1}
+.person-card[data-slot^="swat_"]{--c:#ae75f1}
 /* Decorative corners anchor to the left or right edge of each category row. */
 .leadership-groups{display:flex;flex-direction:column;gap:49px}
 .leadership-category{--accent:#5adeaa;position:relative;padding-top:34px}
@@ -71,29 +71,25 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 @media(max-width:550px){.leadership-groups{gap:31px}.leadership-category{padding-top:30px}.category-heading::before{width:30px}.category-heading{gap:7px}.category-title{font-size:13px;letter-spacing:.09em}.leadership-category::before{height:51px}}
 
 /* Center each category row without changing card order or card dimensions. */
-.leadership-category .leadership-grid,
-.vacant-section .leadership-grid{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  align-items:stretch;
-}
-.leadership-category .leadership-grid > .person-card,
-.vacant-section .leadership-grid > .person-card{
+.leadership-grid > .person-card{
   flex:0 0 calc((100% - 3 * 17px) / 4);
   max-width:calc((100% - 3 * 17px) / 4);
 }
-@media(max-width:1140px){
-  .leadership-category .leadership-grid > .person-card,
-  .vacant-section .leadership-grid > .person-card{flex-basis:calc((100% - 2 * 17px) / 3);max-width:calc((100% - 2 * 17px) / 3)}
+@media(min-width:861px){
+  .leadership-grid:has(> .person-card:nth-child(5)) > .person-card{
+    flex-basis:calc((100% - 4 * 17px) / 5);
+    max-width:calc((100% - 4 * 17px) / 5);
+  }
+}
+@media(min-width:861px) and (max-width:1140px){
+  .leadership-category .avatar-frame{width:112px;height:112px}
+  .leadership-category .person-card{min-height:280px}
 }
 @media(max-width:860px){
-  .leadership-category .leadership-grid > .person-card,
-  .vacant-section .leadership-grid > .person-card{flex-basis:calc((100% - 14px) / 2);max-width:calc((100% - 14px) / 2)}
+  .leadership-grid > .person-card{flex-basis:calc((100% - 14px) / 2);max-width:calc((100% - 14px) / 2)}
 }
 @media(max-width:550px){
-  .leadership-category .leadership-grid > .person-card,
-  .vacant-section .leadership-grid > .person-card{flex-basis:calc((100% - 10px) / 2);max-width:calc((100% - 10px) / 2)}
+  .leadership-grid > .person-card{flex-basis:calc((100% - 10px) / 2);max-width:calc((100% - 10px) / 2)}
 }
 
 /* Unified Police Department header: identical badge and title on every page. */
@@ -182,14 +178,14 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 <main class="shell">
 <section class="main-title"><h1><span class="title-blue">РУКОВОДСТВО</span> <span class="title-red">ПОЛИЦИИ</span></h1><div class="title-accent" aria-hidden="true"></div></section>
 <div id="loading" role="status" aria-live="polite"></div>
-<div id="leadershipGroups" class="leadership-groups" aria-label="Действующее руководство"></div><section id="vacantSection" class="vacant-section" hidden><h2>НЕ НАЗНАЧЕНО</h2><div id="vacantGrid" class="leadership-grid"></div></section>
+<div id="leadershipGroups" class="leadership-groups" aria-label="Действующее руководство"></div>
 </main>
 <footer class="footer"><div class="shell footinner"><p>© marsellex · С 2024 по настоящее время</p><nav class="links" aria-label="Полезные ссылки"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a><button type="button" id="privacyBtn">Конфиденциальность</button></nav></div></footer>
 <dialog id="privacyDialog" class="privacy-dialog"><div class="privacy-inner"><h3>Конфиденциальность</h3><p>На странице отображаются игровые имена, должности и изображения руководства полиции. Данные обновляются через Police Department.</p><button class="close-privacy" type="button" id="closePrivacy">Закрыть</button></div></dialog>
 <script>
 (()=>{'use strict';
 const ASSET='leadership_police/';
-const groups=document.getElementById('leadershipGroups');const vacant=document.getElementById('vacantGrid'),vacantSection=document.getElementById('vacantSection');
+const groups=document.getElementById('leadershipGroups');
 const status=document.getElementById('loading');
 const slots=[
  {id:'responsible',label:'Ответственный за PD',bg:'01_responsible_city.webp',color:'purple',badge:'badge_responsible_purple.png'},
@@ -211,18 +207,19 @@ function safeImage(u){if(typeof u!=='string'||!u.trim())return '';try{const x=ne
 function safeLink(u,vkOnly=false){const url=safeImage(u);if(!url)return '';if(vkOnly&&!['vk.com','m.vk.com','vk.ru'].includes(new URL(url).hostname))return '';return url}
 function title(s,item){return s.id==='responsible'&&item.gender==='female'?'Ответственная за PD':s.label}
 function social(kind,href,color,nick){const a=element(href?'a':'span','social-btn'+(href?'':' unavailable'));const label=kind==='vk'?'ВКонтакте':'Форум';a.title=href?label:'Ссылка не указана';a.setAttribute('aria-label',href?`${label}: ${nick}`:`${label}: ссылка не указана`);if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer'}const ico=element('img');ico.src=ASSET+kind+'_'+color+'.png';ico.alt='';ico.loading='lazy';a.append(ico);return a}
-function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]));const active=new Map(),inactive=[];
- const appointed=id=>{const x=map.get(id)||{};return Boolean(String(x.nickname||'').trim()&&String(x.vk_url||'').trim()&&String(x.forum_url||'').trim())};
+function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]));const active=new Map();
  const categories=window.PoliceLeadershipOrder.groups(items,order);
  const groupFor=id=>categories.find(c=>c.ids.includes(id))?.key||'curators';
  slots.forEach((s,i)=>{
- const item=map.get(s.id)||{};const nick=String(item.nickname||'').trim()||'Не назначен';
+ const item=map.get(s.id)||{};
+ const nick=String(item.nickname||'').trim(),vk=safeLink(item.vk_url,true),forum=safeLink(item.forum_url);
+ if(!nick||!vk||!forum)return;
  const card=element('article','person-card');card.dataset.slot=s.id;card.style.setProperty('--scene',`url("${ASSET+s.bg}")`);
  const count=element('div','card-index',String(i+1).padStart(2,'0'));card.append(count);
- const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt=nick==='Не назначен'?'Пустая аватарка':'Аватар: '+nick;photo.src=safeImage(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
- const identity=element('div','card-identity');identity.append(element('strong','person-name',nick));const socials=element('div','social-links');socials.append(social('vk',safeLink(item.vk_url,true),s.color,nick),social('forum',safeLink(item.forum_url),s.color,nick));identity.append(socials);card.append(identity);
+ const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt='Аватар: '+nick;photo.src=safeImage(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
+ const identity=element('div','card-identity');identity.append(element('strong','person-name',nick));const socials=element('div','social-links');socials.append(social('vk',vk,s.color,nick),social('forum',forum,s.color,nick));identity.append(socials);card.append(identity);
  const plaque=element('div','role-tag');const icon=element('img');icon.alt='';icon.src=ASSET+s.badge;icon.loading='lazy';plaque.append(icon,element('span','',title(s,item)));card.append(plaque);
- if(appointed(s.id)){const key=groupFor(s.id);if(!active.has(key))active.set(key,[]);active.get(key).push(card)}else inactive.push(card);
+ const key=groupFor(s.id);if(!active.has(key))active.set(key,[]);active.get(key).push(card);
  });
  groups.replaceChildren(...categories.map(c=>{
    const section=element('section','leadership-category '+c.key);section.setAttribute('aria-label',c.name);
@@ -232,7 +229,7 @@ function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]
    cards.append(...c.ids.map(id=>bySlot.get(id)).filter(Boolean));section.append(cards);
    if(!(active.get(c.key)||[]).length)section.hidden=true;
    return section;
- }));vacant.replaceChildren(...inactive);vacantSection.hidden=!inactive.length;}
+ }));}
 draw([]);status.textContent='Загрузка...';
 async function load(){
   status.textContent='Загрузка руководства...';
