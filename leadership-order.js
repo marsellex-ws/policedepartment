@@ -3,7 +3,7 @@
 
   const curators = ['responsible', 'curator_lspd', 'curator_sfpd', 'curator_lvpd'];
   const leaders = ['leader_lspd', 'leader_sfpd', 'leader_lvpd'];
-  const swat = ['swat_director', 'swat_commander', 'swat_deputy', 'swat_deputy_2'];
+  const specialUnits = ['swat_director', 'swat_commander', 'swat_deputy', 'swat_deputy_2', 'fbi_hrt_director'];
 
   function sort(slots, order = []) {
     const remaining = new Set(slots);
@@ -18,8 +18,7 @@
     return [
       {key: 'curators', name: 'CURATORS', label: 'Кураторы', ids: sort(ministerInLeaders ? curators : [...curators, 'minister'], order)},
       {key: 'leaders', name: 'LEADERS', label: 'Лидеры', ids: sort(ministerInLeaders ? ['minister', ...leaders] : leaders, order)},
-      {key: 'swat', name: 'COMMANDER SWAT', label: 'Командование SWAT', ids: sort(swat, order)},
-      {key: 'fbi', name: 'FBI & HRT', label: 'FBI & HRT', ids: ['fbi_hrt_director']}
+      {key: 'swat', name: 'Commander SWAT | FBI & HRT', label: 'Commander SWAT | FBI & HRT', ids: sort(specialUnits, order)}
     ];
   }
 
