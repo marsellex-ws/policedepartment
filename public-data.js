@@ -10,7 +10,7 @@
   }
 
   const urls = Object.freeze({
-    binder: url('pd_homepage_binder', {select:'background_color,background_url,links,version',id:'eq.1'}),
+    binder: url('pd_homepage_binder', {select:'background_color,background_url,links,version,buttons,tile_order',id:'eq.1'}),
     handbook: url('pd_handbook_sections', {select:'slug,title,sort_order',order:'sort_order.asc'}),
     leadership: url('pd_portal_leadership', {select: 'slot,nickname,avatar_url,vk_url,forum_url,gender'}),
     leadershipOrder: url('pd_leadership_order', {select: 'slots,version', id: 'eq.1'}),
