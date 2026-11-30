@@ -3,6 +3,7 @@
   const root = document.getElementById('pdAdminHandbook');
   const sectionPicker = root.querySelector('[data-handbook-section]');
   const title = root.querySelector('[data-handbook-title]');
+  const important = root.querySelector('[data-handbook-important]');
   const toolbar = root.querySelector('[data-handbook-tools]');
   const editor = root.querySelector('[data-handbook-editor]');
   const status = root.querySelector('[data-handbook-status]');
@@ -24,6 +25,7 @@
   function controls() {
     sectionPicker.disabled = busy || !directory;
     title.disabled = busy || !current;
+    important.disabled = title.disabled;
     toolbar.disabled = busy || !current;
     editor.contentEditable = String(!busy && Boolean(current));
     save.disabled = busy || !current || !dirty;
@@ -40,6 +42,7 @@
     const open = preserveDetails ? [...editor.querySelectorAll('details')].map(node => node.open) : [];
     current = row;
     title.value = row.title;
+    important.checked = row.is_important === true;
     editor.innerHTML = row.body_html;
     if (open.length) editor.querySelectorAll('details').forEach((node, i) => { node.open = Boolean(open[i]); });
     savedRange = null;
@@ -86,7 +89,7 @@
     message('Публикация…');
     try {
       const result = await request('/api/portal/admin/handbook/' + current.slug,'PUT',{
-        title:title.value.trim(),body_html:editor.innerHTML,version:current.version
+        title:title.value.trim(),body_html:editor.innerHTML,version:current.version,is_important:important.checked
       });
       applyRow(result.section, true);
       directory.find(row => row.slug === current.slug).title = current.title;
@@ -250,6 +253,7 @@
   editor.addEventListener('drop',event => event.preventDefault());
   editor.addEventListener('input',markDirty);
   title.addEventListener('input',markDirty);
+  important.addEventListener('change',markDirty);
   sectionPicker.addEventListener('change',() => load(sectionPicker.value));
   save.addEventListener('click',publish);
   reload.addEventListener('click',() => load(current?.slug));
