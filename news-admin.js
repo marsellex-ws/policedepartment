@@ -8,6 +8,12 @@
   const remove = document.getElementById('newsDelete');
   const list = document.getElementById('newsAdminList');
   const preview = document.getElementById('newsImagePreview');
+  const imageError = document.getElementById('newsImageError');
+  const imageBuffer = document.getElementById('newsImageBuffer');
+  const categoryBuffer = document.getElementById('newsCategoryBuffer');
+  const bufferFile = document.getElementById('newsBufferFile');
+  const imageAdd = document.getElementById('newsImageAdd');
+  const categoryAdd = document.getElementById('newsCategoryAdd');
   const status = document.getElementById('newsAdminStatus');
   const create = document.getElementById('newsCreate');
   const previous = document.getElementById('newsPrevious');
@@ -18,6 +24,9 @@
   const contentFields = ['category', 'title', 'image_url', 'body'];
   let request;
   let posts = [];
+  let images = [];
+  let categories = [];
+  let previewRequest = 0;
   let offset = 0;
   let loaded = false;
   let selected;
@@ -30,13 +39,83 @@
     for (const control of [fieldset, create, previous, next, reload, ...list.children]) control.disabled = value;
   }
 
+  function showImageError(message = '') {
+    imageError.textContent = message;
+    imageError.hidden = !message;
+  }
+
   function updatePreview() {
+    const currentRequest = ++previewRequest;
     preview.hidden = true;
     preview.removeAttribute('src');
-    try {
-      const url = new URL(fields.image_url.value);
-      if (url.protocol === 'https:' && !url.username && !url.password) preview.src = url.href;
-    } catch {}
+    fields.image_url.setCustomValidity('');
+    showImageError();
+
+    const value = fields.image_url.value.trim();
+    if (!value) return;
+    let url;
+    try { url = new URL(value); } catch {}
+    if (!url || url.protocol !== 'https:' || url.username || url.password) {
+      const reason = 'Укажите прямую HTTPS-ссылку на изображение';
+      fields.image_url.setCustomValidity(reason);
+      showImageError(reason);
+      return;
+    }
+
+    const probe = new Image();
+    probe.onload = () => {
+      if (currentRequest !== previewRequest) return;
+      preview.src = url.href;
+      preview.hidden = false;
+    };
+    probe.onerror = () => {
+      if (currentRequest !== previewRequest) return;
+      const reason = 'Картинка по ссылке недоступна. Проверьте адрес и публичный доступ.';
+      fields.image_url.setCustomValidity(reason);
+      showImageError(reason);
+    };
+    probe.src = url.href;
+  }
+
+  function bufferButton(action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function renderBuffers() {
+    imageBuffer.replaceChildren(...images.map((url, index) => {
+      const button = bufferButton(() => {
+        fields.image_url.value = url;
+        updatePreview();
+      });
+      const label = 'Выбрать картинку ' + (index + 1);
+      const thumb = document.createElement('img');
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      thumb.src = url;
+      thumb.addEventListener('error', () => {
+        thumb.remove();
+        button.textContent = '×';
+        button.title = 'Картинка недоступна';
+      }, {once:true});
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.append(thumb);
+      return button;
+    }));
+    categoryBuffer.replaceChildren(...categories.map(({name, color}) => {
+      const button = bufferButton(() => {
+        fields.category.value = name;
+        fields.category_color.value = color;
+      });
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = color;
+      button.append(swatch, name);
+      button.title = name;
+      return button;
+    }));
   }
 
   function showPost(post) {
@@ -44,6 +123,7 @@
     if (!post) newId = crypto.randomUUID();
     editor.reset();
     for (const name of contentFields) fields[name].value = post?.[name] || '';
+    fields.category_color.value = post?.category_color || '#155795';
     fields.mirror_to_vk.checked = post?.mirror_to_vk === true;
     save.textContent = post ? 'Сохранить' : 'Опубликовать';
     remove.hidden = !post;
@@ -75,11 +155,14 @@
     setBusy(true);
     status.textContent = notice || 'Загрузка…';
     try {
-      let {items} = await PolicePublicData.adminNews(target);
-      if (!items.length && target > 0) {
+      let data = await PolicePublicData.adminNews(target);
+      if (!data.items.length && target > 0) {
         target -= pageSize;
-        ({items} = await PolicePublicData.adminNews(target));
+        data = await PolicePublicData.adminNews(target);
       }
+      const {items} = data;
+      images = data.images || [];
+      categories = data.categories || [];
       posts = items.slice(0, pageSize);
       hasNext = items.length > pageSize;
       offset = target;
@@ -89,6 +172,7 @@
         if (saved || selectedWasOnPage) showPost(saved);
       }
       renderList();
+      renderBuffers();
       status.textContent = notice;
     } catch (err) {
       status.textContent = notice ? notice + ' Не удалось обновить список.' : err.message;
@@ -97,32 +181,69 @@
     }
   }
 
-  function fileData(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = () => reject(Error('Файл не читается'));
-      reader.readAsDataURL(file);
-    });
+  async function upload(input, selectImage) {
+    const file = input.files[0];
+    if (!file || busy || !request) return;
+    input.value = '';
+    setBusy(true);
+    ++previewRequest;
+    showImageError();
+    status.textContent = 'Подготовка картинки…';
+    try {
+      const base64 = await PoliceNewsCover(file);
+      status.textContent = 'Загрузка картинки…';
+      const result = await request(path + '/image', 'POST', {base64});
+      if (result.buffer_saved !== false) {
+        images = [result.image_url, ...images.filter(url => url !== result.image_url)].slice(0, 10);
+        renderBuffers();
+      }
+      if (selectImage) {
+        fields.image_url.value = result.image_url;
+        updatePreview();
+      }
+      if (result.buffer_saved === false) {
+        if (!selectImage) {
+          fields.image_url.value = result.image_url;
+          updatePreview();
+        }
+        showImageError('Картинка загружена, но буфер недоступен. Ссылка добавлена в поле новости.');
+        status.textContent = '';
+      } else {
+        status.textContent = selectImage ? 'Картинка загружена' : 'Картинка добавлена в буфер';
+      }
+    } catch (err) {
+      showImageError(err instanceof TypeError ? 'Не удалось связаться с сервером. Проверьте подключение.' : err.message);
+      status.textContent = '';
+    } finally {
+      setBusy(false);
+    }
   }
 
-  preview.addEventListener('load', () => { preview.hidden = false; });
+  fields.image_url.addEventListener('input', () => {
+    ++previewRequest;
+    preview.hidden = true;
+    fields.image_url.setCustomValidity('');
+    showImageError();
+  });
   fields.image_url.addEventListener('change', updatePreview);
-  fields.imageFile.addEventListener('change', async () => {
-    const file = fields.imageFile.files[0];
-    if (!file || busy) return;
-    fields.imageFile.value = '';
-    if (file.size > 2 * 1024 * 1024) {
-      status.textContent = 'Максимальный размер картинки — 2 МБ';
+  fields.imageFile.addEventListener('change', () => upload(fields.imageFile, true));
+  bufferFile.addEventListener('change', () => upload(bufferFile, false));
+  imageAdd.addEventListener('click', () => bufferFile.click());
+  categoryAdd.addEventListener('click', async () => {
+    if (busy || !request) return;
+    const name = fields.category.value.trim();
+    if (!name) {
+      status.textContent = 'Укажите тип новости';
+      fields.category.focus();
       return;
     }
     setBusy(true);
-    status.textContent = 'Загрузка картинки…';
     try {
-      const result = await request(path + '/image', 'POST', {base64:await fileData(file)});
-      fields.image_url.value = result.image_url;
-      updatePreview();
-      status.textContent = 'Картинка загружена';
+      const {category} = await request(path + '/categories', 'POST', {name,color:fields.category_color.value});
+      const key = category.name.toLocaleLowerCase('ru');
+      categories = [category, ...categories.filter(item => item.name.toLocaleLowerCase('ru') !== key)].slice(0, 10);
+      renderBuffers();
+      status.textContent = 'Тип добавлен в буфер';
     } catch (err) {
       status.textContent = err.message;
     } finally {
@@ -164,6 +285,7 @@
     if (busy || !request) return;
     const edit = Boolean(selected);
     const payload = Object.fromEntries(contentFields.map(name => [name, fields[name].value.trim()]));
+    payload.category_color = fields.category_color.value;
     payload.id = selected?.id || newId;
     payload.version = selected?.version;
     payload.mirror_to_vk = fields.mirror_to_vk.checked;

@@ -285,13 +285,13 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
 <link rel="stylesheet" href="admin-workspace.css?v=dots-20261127">
 <link rel="stylesheet" href="handbook.css?v=important-20261130">
-<link rel="stylesheet" href="news.css?v=20261130">
-<script src="news.js?v=20261130" defer></script>
+<link rel="stylesheet" href="news.css?v=buffer-20261130">
+<script src="news.js?v=buffer-20261130" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=quick-20261130">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=important-20261130"></script>
+  <script src="public-data.js?v=news-buffer-20261130"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -406,12 +406,31 @@ header.header a.brand.pd-unified-brand strong{
       </div>
       <form id="newsEditor">
         <fieldset>
-          <label>Тип<input name="category" required maxlength="32"></label>
+          <div class="news-buffer">
+            <span>Последние картинки</span>
+            <div class="news-buffer-strip">
+              <div id="newsImageBuffer" class="news-buffer-items"></div>
+              <button type="button" class="pd-admin-btn pd-admin-ghost news-buffer-add" id="newsImageAdd" title="Загрузить картинку в буфер" aria-label="Загрузить картинку в буфер">+</button>
+              <input id="newsBufferFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+          </div>
+          <div class="news-buffer">
+            <span>Последние типы</span>
+            <div class="news-buffer-strip">
+              <div id="newsCategoryBuffer" class="news-buffer-items"></div>
+              <button type="button" class="pd-admin-btn pd-admin-ghost news-buffer-add" id="newsCategoryAdd" title="Сохранить текущий тип и цвет" aria-label="Сохранить текущий тип и цвет">+</button>
+            </div>
+          </div>
+          <div class="news-category-fields">
+            <label>Тип<input name="category" required maxlength="32"></label>
+            <label>Цвет фона<input name="category_color" type="color" value="#155795"></label>
+          </div>
           <label>Краткое название<input name="title" required maxlength="120"></label>
           <div class="news-image-fields">
             <label>Картинка с компьютера<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-            <label>Ссылка на картинку<input name="image_url" type="url" required maxlength="1500"></label>
+            <label>Ссылка на картинку<input name="image_url" type="url" required maxlength="1500" aria-describedby="newsImageError"></label>
           </div>
+          <p id="newsImageError" class="news-image-error" role="status" hidden></p>
           <img id="newsImagePreview" class="news-image-preview" alt="" hidden>
           <label>Описание<textarea name="body" required maxlength="20000" rows="8"></textarea></label>
           <label class="news-vk"><input name="mirror_to_vk" type="checkbox"> Дублировать в группу VK <small>Подключим позже</small></label>
@@ -614,7 +633,8 @@ restore();
 <script src="range-admin.js?v=admin-20261127"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=important-20261130"></script>
-<script src="news-admin.js?v=delete-20261130"></script>
+<script src="news-cover.js?v=20261130"></script>
+<script src="news-admin.js?v=buffer-20261130"></script>
 <script src="home-binder.js?v=quick-20261130"></script>
 <script>
 (()=>{'use strict';
