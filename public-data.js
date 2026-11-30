@@ -3,6 +3,8 @@
 
   const rest = 'https://pbwgvyhchpzmgqjyqxzv.supabase.co/rest/v1/';
   const headers = Object.freeze({Accept: 'application/json', apikey: 'sb_publishable_l6R3hT6T4mygoHEy_-kAaw_ZGNevOhN'});
+  const newsPreview = 'id,category,title,image_url';
+  const newsPost = newsPreview + ',body,created_at';
   const registryColumns = 'id,department,nickname,account_number,punishment_type,article,reason,evidence_url,issued_by,redemption_type,redemption_proof_url,redemption_proof_label,status,issued_at,paid_at,paid_by,created_at,updated_at,version';
 
   function url(resource, query) {
@@ -93,6 +95,19 @@
       if (!Array.isArray(settings?.links)) throw Error('Настройки биндера недоступны');
       return settings;
     },
+    newsPreviews: () => readRows(url('pd_news_posts', {
+      select:newsPreview, order:'created_at.desc,id.desc', limit:3
+    })),
+    newsFeed: (offset, limit) => readRows(url('pd_news_posts', {
+      select:newsPost, order:'created_at.desc,id.desc', offset, limit
+    })),
+    async newsPost(id) {
+      const [post] = await readRows(url('pd_news_posts', {select:newsPost, id:'eq.' + id, limit:1}));
+      return post;
+    },
+    adminNews: offset => callRpc('pd_admin_news', {
+      p_session_token:requireSession(), p_offset:offset
+    }),
     handbook: signal => readRows(urls.handbook, signal),
     async handbookSection(slug, signal) {
       const select = 'slug,title,body_html,version';

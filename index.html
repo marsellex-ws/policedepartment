@@ -257,12 +257,14 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
+<link rel="stylesheet" href="news.css?v=20261130">
+<script src="news.js?v=20261130" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=quick-20261130">
 <script src="home-binder.js?v=quick-20261130" defer></script>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=quick-20261130"></script>
+  <script src="public-data.js?v=news-20261130"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
@@ -276,7 +278,6 @@ header.top a.brand.pd-unified-brand small {
 <symbol id="graduation" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM5 11v6c5 4 9 4 14 0v-6M22 9v8"/></symbol>
 <symbol id="car" viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16l1 3v5h-3v-2H6v2H3v-5zM7 14h2m6 0h2"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-4-2-7-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-1-10 1zM12 6v14"/></symbol>
-<symbol id="news" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h6v6H7zM16 8h2M16 11h2M7 17h11"/></symbol>
 <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-5 14-5 14 0v2zM17 5a3 3 0 0 1 0 6M18 14c3 0 4 2 4 4v2"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M12 16V4M18 16V9"/></symbol>
 <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H4v3a3 3 0 0 0 3 3M17 5h3v3a3 3 0 0 1-3 3M12 15v4M8 21h8"/></symbol>
@@ -333,7 +334,7 @@ header.top a.brand.pd-unified-brand small {
 <a class="feature" data-home-tile="exams" style="--accent:#64baff" href="exams.html"><img class="feature-bg" src="png_police_site/02_exams.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/exams.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Электронные экзамены</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="thefts" style="--accent:#ff637e" href="thefts.html"><img class="feature-bg" src="png_police_site/03_car_thefts.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/car_thefts.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Угонки</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="handbook" style="--accent:#b494ff" href="handbook.html"><img class="feature-bg" src="png_police_site/04_guide.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/guide.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Справочник полиции</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" data-home-tile="news" target="_blank" rel="noopener noreferrer" style="--accent:#56e2bc" href="https://forum.gta-samp.ru/index.php?/topic/887947-police-department-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8-%D0%B8-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%85/"><img class="feature-bg" src="png_police_site/05_news.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/news.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Новости и обновления</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="news" style="--accent:#56e2bc" href="news.html"><img class="feature-bg" src="png_police_site/05_news.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/news.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Новости и обновления</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="leadership" style="--accent:#f1bd67" href="leadership.html"><img class="feature-bg" src="png_police_site/06_staff.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/staff.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Руководство полиции</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="chiefs" style="--accent:#ff9a64" href="chiefs.html"><img class="feature-bg" src="png_police_site/07_chief_activity.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/chief_activity.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Активность шефов</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="employees" style="--accent:#ad8cff" href="employees.html"><img class="feature-bg" src="png_police_site/08_top_employees.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/top_employees.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Топ сотрудников</strong></span><span class="arrow">↗</span></span></a>
@@ -343,7 +344,7 @@ header.top a.brand.pd-unified-brand small {
 <section class="dashboard">
 <div class="panel" id="staff"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/staff.png" alt="" width="21" height="21"> Руководство полиции</h2><a href="leadership.html" class="panel-link">Все руководство ↗</a></div><div class="tabs" id="staffTabs"><button class="active" data-staff="watchers">Руководство</button><button data-staff="leaders">Лидеры</button></div><div class="roster" id="roster"></div></div>
 <div class="panel" id="ratings"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/top_employees.png" alt="" width="21" height="21"> Топ сотрудников</h2><a href="employees.html" class="panel-link">Все показатели ↗</a></div><div class="tabs" id="ratingTabs"><button class="active" data-rating="thefts">Угоны</button><button data-rating="arrests">Ликвы / КПЗ</button><button data-rating="fines">Штрафы</button><button data-rating="points">Баллы</button></div><div class="ranking" id="ranking"></div></div>
-<div class="panel news-panel" id="news"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/news.png" alt="" width="21" height="21"> Новости</h2><a href="#news" class="panel-link">Все новости ↗</a></div><div class="news-list"><div class="news-card" data-article="Новые возможности реестра"><div class="news-thumb"><img src="png_police_site/news_police.webp" alt="" loading="lazy" decoding="async"></div><div><span class="tag">РЕЕСТР</span><strong>Новые возможности реестра</strong><small>Удобное управление взысканиями и доступом.</small></div></div><div class="news-card" data-article="Электронная аттестация"><div class="news-thumb"><img src="png_police_site/news_exams.webp" alt="" loading="lazy" decoding="async"></div><div><span class="tag red">ЭКЗАМЕНЫ</span><strong>Электронная аттестация</strong><small>Проверка знаний сотрудников полиции.</small></div></div><div class="news-card" data-article="Задания для руководящего состава"><div class="news-thumb"><img src="png_police_site/news_staff.webp" alt="" loading="lazy" decoding="async"></div><div><span class="tag green">КВЕСТЫ</span><strong>Задания для руководящего состава</strong><small>Новые форматы активности и достижений.</small></div></div></div></div>
+<div class="panel news-panel" id="news"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/news.png" alt="" width="21" height="21"> Новости</h2><a href="news.html" class="panel-link">Все новости ↗</a></div><div class="news-list" id="homeNews" aria-live="polite"></div></div>
 </section>
 <section class="lower" id="analytics"><div class="panel"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/statistics.png" alt="" width="21" height="21"> Статистика и активность</h2><div class="tabs" style="margin:0"><button class="active" data-period="today">Сегодня</button><button data-period="week">Неделя</button><button data-period="month">Месяц</button></div></div><div class="stats"><div class="stats-grid" id="statsGrid"></div></div></div><div class="panel" id="chiefs"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/chief_activity.png" alt="" width="21" height="21"> Активность шефов</h2><a href="#analytics" class="panel-link">Подробнее ↗</a></div><div class="chiefs" id="chiefsList"></div></div></section>
 
@@ -352,7 +353,7 @@ header.top a.brand.pd-unified-brand small {
 <dialog id="pdLoginDialog" class="pd-login-dialog"><form id="pdLoginForm" method="dialog"><div class="pd-login-heading"><span>POLICE DEPARTMENT</span><button type="button" id="pdLoginClose" aria-label="Закрыть">×</button></div><h2>Вход в профиль</h2><label for="pdLoginName">Логин World Script</label><input id="pdLoginName" autocomplete="username" required maxlength="32" placeholder="Логин"><label for="pdLoginPassword">Пароль</label><input id="pdLoginPassword" type="password" autocomplete="current-password" required placeholder="Пароль"><p id="pdLoginError" role="alert" class="pd-login-error"></p><button type="submit" class="pd-submit-login">Войти</button><div class="pd-login-bottom"><a href="entrance.html#register">Регистрация</a><a href="entrance.html">Открыть кабинет</a></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Поиск по порталу"><div class="search-modal"><input id="globalSearch" placeholder="Найти раздел или материал..." autocomplete="off" aria-label="Поиск по сайту"><div class="search-results" id="searchResults"></div><button class="close-search" id="closeSearch">Закрыть · Esc</button></div></div>
-<script src="portal-docks.js?v=direct-20261128"></script>
+<script src="portal-docks.js?v=news-20261130"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -410,7 +411,6 @@ $('staffTabs').addEventListener('click',e=>{const b=e.target.closest('[data-staf
 $('ratingTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rating]');if(!b)return;activateTabs($('ratingTabs'),b);renderRank(b.dataset.rating)});
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{activateTabs(b.parentElement,b);renderStats(b.dataset.period)});
 document.querySelectorAll('[data-soon]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.soon+': скоро')}));
-document.querySelectorAll('[data-article]').forEach(el=>el.addEventListener('click',()=>window.PoliceDocks.notify(el.dataset.article)));
 const escapeHTML=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 renderRoster('watchers');renderRank('thefts');renderStats('today');renderChiefs();refreshPublicPeople();
 })();
