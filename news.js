@@ -16,6 +16,19 @@
     return 'news.html?post=' + encodeURIComponent(id);
   }
 
+  function category(post, className) {
+    const label = element('span', className, post.category);
+    const color = post.category_color;
+    if (!/^#[a-f0-9]{6}$/i.test(color)) return label;
+    const [red, green, blue] = color.slice(1).match(/../g).map(pair => {
+      const srgb = parseInt(pair, 16) / 255;
+      return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+    });
+    label.style.backgroundColor = color;
+    label.style.color = .2126 * red + .7152 * green + .0722 * blue > .179 ? '#000' : '#fff';
+    return label;
+  }
+
   function image(post, eager = false) {
     const img = element('img');
     img.alt = '';
@@ -34,7 +47,7 @@
     const thumb = element('div', 'news-thumb');
     thumb.append(image(post));
     const copy = element('div');
-    copy.append(element('span', 'tag', post.category), element('strong', '', post.title));
+    copy.append(category(post, 'tag'), element('strong', '', post.title));
     card.append(thumb, copy);
     return card;
   }
@@ -62,7 +75,7 @@
     const link = element('a', '', post.title);
     link.href = permalink(post.id);
     title.append(link);
-    heading.append(element('span', 'news-category', post.category), title);
+    heading.append(category(post, 'news-category'), title);
     article.append(heading, image(post, eager), element('p', 'news-post-body', post.body));
     return article;
   }
