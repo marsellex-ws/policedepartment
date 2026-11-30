@@ -257,6 +257,8 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
+<link rel="stylesheet" href="home-employee-ranks.css?v=20261130">
+<script src="home-employee-ranks.js?v=20261130" defer></script>
 <link rel="stylesheet" href="news.css?v=20261130">
 <script src="news.js?v=20261130" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=quick-20261130">
@@ -264,7 +266,7 @@ header.top a.brand.pd-unified-brand small {
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=news-20261130"></script>
+  <script src="public-data.js?v=ranks-20261130"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
@@ -343,7 +345,11 @@ header.top a.brand.pd-unified-brand small {
 </section>
 <section class="dashboard">
 <div class="panel" id="staff"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/staff.png" alt="" width="21" height="21"> Руководство полиции</h2><a href="leadership.html" class="panel-link">Все руководство ↗</a></div><div class="tabs" id="staffTabs"><button class="active" data-staff="watchers">Руководство</button><button data-staff="leaders">Лидеры</button></div><div class="roster" id="roster"></div></div>
-<div class="panel" id="ratings"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/top_employees.png" alt="" width="21" height="21"> Топ сотрудников</h2><a href="employees.html" class="panel-link">Все показатели ↗</a></div><div class="tabs" id="ratingTabs"><button class="active" data-rating="thefts">Угоны</button><button data-rating="arrests">Ликвы / КПЗ</button><button data-rating="fines">Штрафы</button><button data-rating="points">Баллы</button></div><div class="ranking" id="ranking"></div></div>
+<div class="panel" id="ratings"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/top_employees.png" alt="" width="21" height="21"> Топ сотрудников</h2><a href="employees.html" class="panel-link">Все показатели ↗</a></div><div class="tabs" id="ratingTabs" role="group" aria-label="Реагирования на угоны">
+  <button type="button" data-rating="day" aria-pressed="false">24 часа</button>
+  <button type="button" class="active" data-rating="week" aria-pressed="true">7 дней</button>
+  <button type="button" data-rating="month" aria-pressed="false">30 дней</button>
+</div><div class="ranking" id="ranking" aria-busy="true"><p role="status">Загрузка…</p></div></div>
 <div class="panel news-panel" id="news"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/news.png" alt="" width="21" height="21"> Новости</h2><a href="news.html" class="panel-link">Все новости ↗</a></div><div class="news-list" id="homeNews" aria-live="polite"></div></div>
 </section>
 <section class="lower" id="analytics"><div class="panel"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/statistics.png" alt="" width="21" height="21"> Статистика и активность</h2><div class="tabs" style="margin:0"><button class="active" data-period="today">Сегодня</button><button data-period="week">Неделя</button><button data-period="month">Месяц</button></div></div><div class="stats"><div class="stats-grid" id="statsGrid"></div></div></div><div class="panel" id="chiefs"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/chief_activity.png" alt="" width="21" height="21"> Активность шефов</h2><a href="#analytics" class="panel-link">Подробнее ↗</a></div><div class="chiefs" id="chiefsList"></div></div></section>
@@ -358,7 +364,6 @@ header.top a.brand.pd-unified-brand small {
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const roster={watchers:[['Куратор полиции','Следящий · все PD','КП','https://vk.com/melanie_hanter'],['Министр полиции','Руководство полиции','МП','https://vk.com/police_absone'],['Администрация','Контроль подразделений','АД','https://vk.com/police_absone']],leaders:[['Шеф LSPD','Los Santos Police Department','LS','https://vk.com/police_absone'],['Шеф SFPD','San Fierro Police Department','SF','https://vk.com/police_absone'],['Шеф LVPD','Las Venturas Police Department','LV','https://vk.com/police_absone']],senior:[['Старший состав LSPD','Отдел LSPD','LS','https://vk.com/police_absone'],['Старший состав SFPD','Отдел SFPD','SF','https://vk.com/police_absone'],['Старший состав LVPD','Отдел LVPD','LV','https://vk.com/police_absone']]};
-const ranking={thefts:[['Сотрудник LSPD',142],['Сотрудник SFPD',118],['Сотрудник LVPD',96],['Сотрудник LSPD',84]],arrests:[['Сотрудник SFPD',326],['Сотрудник LSPD',294],['Сотрудник LVPD',255],['Сотрудник SFPD',201]],fines:[['Сотрудник LVPD',412],['Сотрудник LSPD',389],['Сотрудник SFPD',352],['Сотрудник LVPD',290]],points:[['Сотрудник LSPD',2487],['Сотрудник SFPD',1936],['Сотрудник LVPD',1528],['Сотрудник LSPD',982]]};
 const stats={today:[['Сотрудников',247,'users'],['Угонов',58,'car'],['Штрафов',412,'file'],['Арестов',126,'shield']],week:[['Сотрудников',284,'users'],['Угонов',276,'car'],['Штрафов',1520,'file'],['Арестов',531,'shield']],month:[['Сотрудников',316,'users'],['Угонов',987,'car'],['Штрафов',6244,'file'],['Арестов',1879,'shield']]};
 
 function activateTabs(parent,btn){parent.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn))}
@@ -380,8 +385,7 @@ function renderRoster(kind){
  });
  $('roster').innerHTML=rows.join('')||'<p class="pd-empty">Пока нет назначений.</p>';
 }
-function renderRank(type){$('ranking').innerHTML=ranking[type].map(([name,count],i)=>`<div class="rank-row"><span class="rank-index">${i+1}</span><div><strong>${name}</strong><small>Absolute Platinum</small></div><span class="score">${count.toLocaleString('ru-RU')}</span></div>`).join('')}
-function renderStats(period){$('statsGrid').innerHTML=stats[period].map(([label,value,icon])=>`<div class="stat"><img class="stat-png" src="png_police_site/${({users:'staff',car:'car_thefts',file:'registry',shield:'arrests'}[icon]||'statistics')}.png" alt=""><small>${label}</small><strong>${value.toLocaleString('ru-RU')}</strong><em>Показатель</em></div>`).join('')}
+function renderStats(period){$('statsGrid').innerHTML=stats[period].map(([label,value,icon])=>`<div class="stat${icon==='car'?' stat-thefts':''}"><img class="stat-png" src="png_police_site/${({users:'staff',car:'car_thefts',file:'registry',shield:'arrests'}[icon]||'statistics')}.png" alt=""><small>${label}</small><strong>${value.toLocaleString('ru-RU')}</strong><em>Показатель</em></div>`).join('')}
 function renderChiefs(){
  const depts=['LSPD','SFPD','LVPD'];
  $('chiefsList').innerHTML=depts.map(dept=>{
@@ -408,11 +412,10 @@ async function refreshPublicPeople(){
 }
 window.pdRefreshPeople=refreshPublicPeople;
 $('staffTabs').addEventListener('click',e=>{const b=e.target.closest('[data-staff]');if(!b)return;activateTabs($('staffTabs'),b);renderRoster(b.dataset.staff)});
-$('ratingTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rating]');if(!b)return;activateTabs($('ratingTabs'),b);renderRank(b.dataset.rating)});
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{activateTabs(b.parentElement,b);renderStats(b.dataset.period)});
 document.querySelectorAll('[data-soon]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.soon+': скоро')}));
 const escapeHTML=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-renderRoster('watchers');renderRank('thefts');renderStats('today');renderChiefs();refreshPublicPeople();
+renderRoster('watchers');renderStats('today');renderChiefs();refreshPublicPeople();
 })();
 </script>
 <script>
