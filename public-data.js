@@ -105,6 +105,10 @@
       const [post] = await readRows(url('pd_news_posts', {select:newsPost, id:'eq.' + id, limit:1}));
       return post;
     },
+    personnelFiles: (department, archived, offset, id) => callRpc('pd_admin_personnel_files', {
+      p_session_token:requireSession(), p_department:department,
+      p_archived:archived, p_offset:offset, p_id:id
+    }),
     adminNews: offset => callRpc('pd_admin_news', {
       p_session_token:requireSession(), p_offset:offset
     }),
