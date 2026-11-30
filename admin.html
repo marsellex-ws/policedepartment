@@ -415,7 +415,10 @@ header.header a.brand.pd-unified-brand strong{
           <img id="newsImagePreview" class="news-image-preview" alt="" hidden>
           <label>Описание<textarea name="body" required maxlength="20000" rows="8"></textarea></label>
           <label class="news-vk"><input name="mirror_to_vk" type="checkbox"> Дублировать в группу VK <small>Подключим позже</small></label>
-          <button type="submit" class="pd-admin-btn pd-admin-primary">Опубликовать</button>
+          <div class="news-admin-actions">
+            <button type="submit" class="pd-admin-btn pd-admin-primary">Опубликовать</button>
+            <button type="button" class="pd-admin-btn pd-admin-danger" id="newsDelete" hidden>Удалить пост</button>
+          </div>
         </fieldset>
       </form>
     </div>
@@ -610,7 +613,7 @@ restore();
 <script src="range-admin.js?v=admin-20261127"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=20261127"></script>
-<script src="news-admin.js?v=20261130"></script>
+<script src="news-admin.js?v=delete-20261130"></script>
 <script src="home-binder.js?v=quick-20261130"></script>
 <script>
 (()=>{'use strict';
