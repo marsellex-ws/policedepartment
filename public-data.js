@@ -131,6 +131,8 @@
       if (!Array.isArray(snapshot?.entries)) throw new Error('Сроки из таблицы пока недоступны');
       return snapshot;
     },
+    homeEmployeeRanks: (period, signal) =>
+      read(url('rpc/pd_home_employee_ranks', {p_period:period}), signal),
     async thefts(signal) {
       const [snapshot] = await readRows(urls.thefts, signal);
       return snapshot?.payload;

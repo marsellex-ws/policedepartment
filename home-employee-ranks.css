@@ -1,0 +1,93 @@
+.home-rank-podium {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+}
+.home-rank-card {
+  min-width: 0;
+  padding: clamp(6px, .75vw, 11px);
+  border: 1px solid color-mix(in srgb,var(--medal) 52%,transparent);
+  border-radius: 9px;
+  background: linear-gradient(160deg,color-mix(in srgb,var(--medal) 24%,#101e31),#0a1a2c 65%);
+}
+.home-rank-card.place-1 { --medal: #ffce75; }
+.home-rank-card.place-2 { --medal: #afd6f4; }
+.home-rank-card.place-3 { --medal: #f0a481; }
+.home-rank-name { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.home-rank-place {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  min-height: 18px;
+  color: #a4c4de;
+  font-size: 11px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.home-rank-card .home-rank-place {
+  color: #0c1928;
+  border-radius: 5px;
+  background: var(--medal);
+}
+.home-rank-name h3 {
+  margin: 0;
+  min-width: 0;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.home-rank-metrics { display: grid; gap: 5px; margin: 8px 0 0; }
+.home-rank-metrics dt { color: #a4c4de; font-size: 10px; }
+.home-rank-metrics dd {
+  margin: 1px 0 0;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.home-rank-rest { margin: 9px 0 0; padding: 0; list-style: none; }
+.home-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);
+  gap: 6px;
+  align-items: center;
+  min-height: 49px;
+  padding: 5px 2px;
+  border-top: 1px solid #33536b78;
+}
+.home-rank-row .home-rank-metrics {
+  grid-template-columns: minmax(0,.58fr) repeat(2,minmax(0,1fr));
+  gap: 4px;
+  margin: 0;
+}
+.home-rank-status { margin: 0; padding: 8px 0; color: #adc8e0; }
+.home-rank-retry {
+  padding: 5px 9px;
+  color: #ebf5ff;
+  background: #193550;
+  border: 1px solid #527799;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.stat.stat-thefts { position: relative; isolation: isolate; overflow: hidden; background-image: none; }
+.stat-thefts::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -4px;
+  background: url("png_police_site/stat-thefts-night.webp") 72% center / cover no-repeat;
+  filter: blur(1.7px);
+}
+.stat-thefts::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(95deg,#071726f1 0%,#0a1b2cba 44%,#0d213752 100%);
+}
+@media (max-width:380px) {
+  .home-rank-card .home-rank-name { display: grid; justify-items: start; gap: 4px; }
+  .home-rank-place { min-width: 18px; }
+}
