@@ -31,7 +31,6 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 .person-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#071c294d 0%,#09172663 35%,#071222dc 64%,#07111ff6 100%),linear-gradient(90deg,#050e1c66,transparent 25%,transparent 75%,#060e1a55)}
 .person-card:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 23px 51px #000b,0 0 32px color-mix(in srgb,var(--c) 19%,transparent)}.person-card:hover::before{transform:scale(1.06);opacity:.87}
 .person-card::selection{background:#338fd7}
-.card-index{position:absolute;top:12px;right:14px;font-size:11px;letter-spacing:.16em;font-weight:800;color:#c4ddf4ad}
 .avatar-frame{width:138px;height:138px;position:relative;flex-shrink:0;display:grid;place-items:center;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 28%,transparent))}
 .avatar-photo{position:absolute;inset:11%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 15%,#2f5a76,#0a1726 72%);box-shadow:inset 0 3px 15px #0008}
 .avatar-photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -50,7 +49,7 @@ main{padding:47px 0 80px;min-height:calc(100vh - 190px)}
 .privacy-dialog{border:1px solid #37638c;border-radius:15px;color:#deecf7;background:#0b2134;box-shadow:0 30px 90px #000b;max-width:440px;width:calc(100% - 32px)}.privacy-dialog::backdrop{background:#000b}.privacy-inner{padding:20px}.privacy-inner p{font-size:13px;color:#a7c1d5;line-height:1.65}.privacy-inner h3{margin-top:0}.close-privacy{background:linear-gradient(110deg,#1269b4,#1679ca);color:#fff;border:1px solid #4b9ddd;border-radius:9px;padding:10px 18px;font-weight:750}
 @media(max-width:1140px){.shell{width:min(1240px,calc(100% - 40px))}}
 @media(max-width:860px){.leadership-grid{gap:14px}.person-card{min-height:296px}}
-@media(max-width:550px){.shell{width:calc(100% - 26px)}header.top{height:74px;min-height:74px}.topin{gap:10px}.brand{gap:9px}.brand img{width:34px;height:37px}.brand strong{font-size:12px}.brand small{font-size:8px}.top-tag{display:none}main{padding:32px 0 52px}.main-title{margin-bottom:26px}.main-title h1{font-size:clamp(16px,4.85vw,28px);letter-spacing:-.055em}.title-accent{margin-top:16px}.leadership-grid{gap:10px}.person-card{padding:15px 7px 11px;min-height:255px;border-radius:13px}.avatar-frame{width:clamp(100px,27vw,135px);height:clamp(100px,27vw,135px)}.avatar-photo{inset:11%}.card-identity{display:block;margin:4px 0 9px;min-height:63px}.person-name{display:block;text-align:center;font-size:12px;min-height:27px;padding:0 3px}.social-links{justify-content:center;margin-top:2px}.social-btn{width:29px;height:29px;border-radius:8px}.social-btn img{width:22px;height:22px}.role-tag{font-size:9.5px;min-height:40px;padding:6px 3px;gap:4px}.role-tag img{height:17px;width:17px}.card-index{font-size:9px}.footinner{justify-content:center;text-align:center}.links{justify-content:center}}
+@media(max-width:550px){.shell{width:calc(100% - 26px)}header.top{height:74px;min-height:74px}.topin{gap:10px}.brand{gap:9px}.brand img{width:34px;height:37px}.brand strong{font-size:12px}.brand small{font-size:8px}.top-tag{display:none}main{padding:32px 0 52px}.main-title{margin-bottom:26px}.main-title h1{font-size:clamp(16px,4.85vw,28px);letter-spacing:-.055em}.title-accent{margin-top:16px}.leadership-grid{gap:10px}.person-card{padding:15px 7px 11px;min-height:255px;border-radius:13px}.avatar-frame{width:clamp(100px,27vw,135px);height:clamp(100px,27vw,135px)}.avatar-photo{inset:11%}.card-identity{display:block;margin:4px 0 9px;min-height:63px}.person-name{display:block;text-align:center;font-size:12px;min-height:27px;padding:0 3px}.social-links{justify-content:center;margin-top:2px}.social-btn{width:29px;height:29px;border-radius:8px}.social-btn img{width:22px;height:22px}.role-tag{font-size:9.5px;min-height:40px;padding:6px 3px;gap:4px}.role-tag img{height:17px;width:17px}.footinner{justify-content:center;text-align:center}.links{justify-content:center}}
 @media(max-width:360px){.main-title h1{font-size:15px}.person-card{padding-inline:4px}.person-name{font-size:11px}.role-tag{font-size:9px;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .person-card[data-slot^="swat_"]{--c:#ae75f1}
@@ -210,13 +209,12 @@ function social(kind,href,color,nick){const a=element(href?'a':'span','social-bt
 function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]));const active=new Map();
  const categories=window.PoliceLeadershipOrder.groups(items,order);
  const groupFor=id=>categories.find(c=>c.ids.includes(id))?.key||'curators';
- slots.forEach((s,i)=>{
+ slots.forEach(s=>{
  const item=map.get(s.id)||{};
  const links=profile(item);
  if(!links)return;
  const {nick,vk,forum}=links;
  const card=element('article','person-card');card.dataset.slot=s.id;card.style.setProperty('--scene',`url("${ASSET+s.bg}")`);
- const count=element('div','card-index',String(i+1).padStart(2,'0'));card.append(count);
  const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt='Аватар: '+nick;photo.src=httpsUrl(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
  const identity=element('div','card-identity');identity.append(element('strong','person-name',nick));const socials=element('div','social-links');socials.append(social('vk',vk,s.color,nick),social('forum',forum,s.color,nick));identity.append(socials);card.append(identity);
  const plaque=element('div','role-tag');const icon=element('img');icon.alt='';icon.src=ASSET+s.badge;icon.loading='lazy';plaque.append(icon,element('span','',title(s,item)));card.append(plaque);

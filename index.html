@@ -257,13 +257,13 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
-<link rel="stylesheet" href="home-binder.css?v=options-20261128">
-<script src="home-binder.js?v=options-20261128" defer></script>
+<link rel="stylesheet" href="home-binder.css?v=quick-20261130">
+<script src="home-binder.js?v=quick-20261130" defer></script>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=binder-20261128"></script>
-  <script src="leadership-order.js?v=binder-20261128"></script>
+  <script src="public-data.js?v=quick-20261130"></script>
+  <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
@@ -304,18 +304,7 @@ header.top a.brand.pd-unified-brand small {
     </div>
     <div class="hero-shine">LSPD · SFPD · LVPD<b>POLICE DEPARTMENT</b></div>
   </div>
-  <div id="homeBinder" class="shell home-binder">
-    <button type="button" class="binder-trigger" aria-expanded="false" aria-controls="binderReveal">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-      СКАЧАТЬ БИНДЕР
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="binder-reveal" id="binderReveal" inert>
-      <div class="binder-reveal-clip">
-        <ul class="binder-options" aria-label="Варианты биндера"><li>Загрузка ссылок…</li></ul>
-      </div>
-    </div>
-  </div>
+  <nav id="homeBinder" class="shell home-binder" aria-label="Быстрые ссылки"></nav>
 </section>
 
 <section id="pdAdminSection" class="shell pd-admin-section hidden" aria-labelledby="pdAdminTitle">
@@ -340,16 +329,16 @@ header.top a.brand.pd-unified-brand small {
 </section>
 
 <div class="shell"><section class="quick" id="services" aria-label="Разделы">
-<a class="feature" style="--accent:#fc718b" href="reestr.html"><img class="feature-bg" src="png_police_site/01_registry.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/registry.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Реестр наказаний</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#64baff" href="exams.html"><img class="feature-bg" src="png_police_site/02_exams.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/exams.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Электронные экзамены</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#ff637e" href="thefts.html"><img class="feature-bg" src="png_police_site/03_car_thefts.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/car_thefts.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Угонки</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#b494ff" href="handbook.html"><img class="feature-bg" src="png_police_site/04_guide.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/guide.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Справочник полиции</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" target="_blank" rel="noopener noreferrer" style="--accent:#56e2bc" href="https://forum.gta-samp.ru/index.php?/topic/887947-police-department-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8-%D0%B8-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%85/"><img class="feature-bg" src="png_police_site/05_news.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/news.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Новости и обновления</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#f1bd67" href="leadership.html"><img class="feature-bg" src="png_police_site/06_staff.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/staff.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Руководство полиции</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#ff9a64" href="chiefs.html"><img class="feature-bg" src="png_police_site/07_chief_activity.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/chief_activity.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Активность шефов</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" style="--accent:#ad8cff" href="employees.html"><img class="feature-bg" src="png_police_site/08_top_employees.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/top_employees.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Топ сотрудников</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" id="quests" style="--accent:#55ccff" href="quests.html"><img class="feature-bg" src="png_police_site/09_quests.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/quests.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Система квестов для ст. состава</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" id="drawings" style="--accent:#fa83b4" href="bonuses.html"><img class="feature-bg" src="png_police_site/10_giveaways.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/giveaways.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Бонусы</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="registry" style="--accent:#fc718b" href="reestr.html"><img class="feature-bg" src="png_police_site/01_registry.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/registry.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Реестр наказаний</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="exams" style="--accent:#64baff" href="exams.html"><img class="feature-bg" src="png_police_site/02_exams.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/exams.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Электронные экзамены</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="thefts" style="--accent:#ff637e" href="thefts.html"><img class="feature-bg" src="png_police_site/03_car_thefts.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/car_thefts.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Угонки</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="handbook" style="--accent:#b494ff" href="handbook.html"><img class="feature-bg" src="png_police_site/04_guide.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/guide.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Справочник полиции</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="news" target="_blank" rel="noopener noreferrer" style="--accent:#56e2bc" href="https://forum.gta-samp.ru/index.php?/topic/887947-police-department-%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8-%D0%B8-%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B2-%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%D1%85/"><img class="feature-bg" src="png_police_site/05_news.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/news.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Новости и обновления</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="leadership" style="--accent:#f1bd67" href="leadership.html"><img class="feature-bg" src="png_police_site/06_staff.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/staff.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Руководство полиции</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="chiefs" style="--accent:#ff9a64" href="chiefs.html"><img class="feature-bg" src="png_police_site/07_chief_activity.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/chief_activity.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Активность шефов</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="employees" style="--accent:#ad8cff" href="employees.html"><img class="feature-bg" src="png_police_site/08_top_employees.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/top_employees.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Топ сотрудников</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="quests" id="quests" style="--accent:#55ccff" href="quests.html"><img class="feature-bg" src="png_police_site/09_quests.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/quests.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Система квестов для ст. состава</strong></span><span class="arrow">↗</span></span></a>
+<a class="feature" data-home-tile="bonuses" id="drawings" style="--accent:#fa83b4" href="bonuses.html"><img class="feature-bg" src="png_police_site/10_giveaways.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/giveaways.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Бонусы</strong></span><span class="arrow">↗</span></span></a>
 </section>
 <section class="dashboard">
 <div class="panel" id="staff"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/staff.png" alt="" width="21" height="21"> Руководство полиции</h2><a href="leadership.html" class="panel-link">Все руководство ↗</a></div><div class="tabs" id="staffTabs"><button class="active" data-staff="watchers">Руководство</button><button data-staff="leaders">Лидеры</button></div><div class="roster" id="roster"></div></div>
