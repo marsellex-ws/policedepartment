@@ -84,3 +84,20 @@
   .handbook-prose th,.handbook-prose td{padding:4px}
 }
 @media(max-width:620px){.handbook-toolbar{position:static}}
+
+.handbook-important {
+  grid-column: 1 / -1;
+  margin: 12px 0;
+  padding: 6px;
+  border: 1px solid #995264;
+  border-radius: 9px;
+  background: #422237;
+}
+.handbook-sidebar .handbook-important h3 { margin-top: 3px; color: #ffb6c4; }
+.handbook-sidebar .handbook-important a:hover { background: #65334a; }
+.handbook-sidebar .handbook-important a[aria-current=page] {
+  background: #73354b;
+  box-shadow: inset 2px 0 #ff9aaf;
+}
+.handbook-admin .handbook-important-control { display: flex; align-items: center; gap: 7px; }
+.handbook-admin .handbook-important-control input { width: auto; accent-color: #e96784; }

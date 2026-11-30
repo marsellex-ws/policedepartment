@@ -16,31 +16,37 @@
   const groups = [
     ['Кодексы', ['uk','ak','tk']],
     ['Устав и подразделения', ['upd','factions','divisions']],
-    ['Практика службы', ['roleplay','radio-codes','commands','training','checkpoints','operations']],
+    ['Практика службы', ['instructions','roleplay','radio-codes','commands','training','checkpoints','operations']],
     ['Карьерный рост', ['promotions','exams']],
     ['Ссылки', ['resources']]
   ];
   const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё','е');
 
+  function appendNavigationGroup(label, rows, className = '') {
+    if (!rows.length) return;
+    const group = document.createElement('div');
+    if (className) group.className = className;
+    const heading = document.createElement('h3');
+    heading.textContent = label;
+    group.append(heading);
+    for (const row of rows) {
+      const link = document.createElement('a');
+      link.href = '#' + row.slug;
+      link.textContent = row.title;
+      if (row.slug === active) link.setAttribute('aria-current','page');
+      group.append(link);
+    }
+    sidebar.append(group);
+  }
+
   function navigation() {
     const query = normalize(search.value.trim());
+    const matches = directory.filter(row => normalize(row.title + ' ' + row.slug).includes(query));
+    const regular = new Map(matches.filter(row => !row.is_important).map(row => [row.slug,row]));
     sidebar.replaceChildren();
+    appendNavigationGroup('ВАЖНОЕ', matches.filter(row => row.is_important), 'handbook-important');
     for (const [label, slugs] of groups) {
-      const rows = slugs.map(slug => directory.find(row => row.slug === slug))
-        .filter(row => row && normalize(row.title + ' ' + row.slug).includes(query));
-      if (!rows.length) continue;
-      const group = document.createElement('div');
-      const heading = document.createElement('h3');
-      heading.textContent = label;
-      group.append(heading);
-      for (const row of rows) {
-        const link = document.createElement('a');
-        link.href = '#' + row.slug;
-        link.textContent = row.title;
-        if (row.slug === active) link.setAttribute('aria-current','page');
-        group.append(link);
-      }
-      sidebar.append(group);
+      appendNavigationGroup(label, slugs.map(slug => regular.get(slug)).filter(Boolean));
     }
     noResults.hidden = !query || Boolean(sidebar.childElementCount);
   }
