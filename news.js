@@ -43,7 +43,7 @@
 
   function previewCard(post) {
     const card = element('a', 'news-card');
-    card.href = permalink(post.id);
+    card.href = preview.dataset.newsHref || permalink(post.id);
     const thumb = element('div', 'news-thumb');
     thumb.append(image(post));
     const copy = element('div');
@@ -56,7 +56,8 @@
     try {
       const posts = await PolicePublicData.newsPreviews();
       preview.replaceChildren(...posts.map(previewCard));
-      if (!posts.length) preview.append(element('p', 'news-feed-status', 'Новостей пока нет'));
+      if (preview.dataset.newsHref) preview.hidden = !posts.length;
+      else if (!posts.length) preview.append(element('p', 'news-feed-status', 'Новостей пока нет'));
     } catch {
       const retry = element('button', 'news-more', 'Повторить загрузку');
       retry.type = 'button';
@@ -65,6 +66,7 @@
         loadPreviews();
       });
       preview.replaceChildren(retry);
+      preview.hidden = false;
     }
   }
 
