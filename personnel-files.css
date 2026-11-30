@@ -1,0 +1,42 @@
+#pdAdminPersonnel [hidden] { display: none !important; }
+.personnel-rules {
+  margin-bottom: 12px;
+  padding: 8px 11px;
+  border: 1px solid #375b79;
+  border-radius: 8px;
+  background: #10263a;
+  color: #d3e6f7;
+  font-size: 13px;
+}
+.personnel-rules summary { cursor: pointer; font-weight: 750; color: #edf6ff; }
+.personnel-rules .personnel-rules, .personnel-rules details { margin-top: 8px; }
+.personnel-rules li { margin-block: 4px; }
+.personnel-rules a, .personnel-promotion a { color: #99cfff; }
+.personnel-layout { display: grid; grid-template-columns: minmax(0, 290px) minmax(0,1fr); gap: 16px; }
+.personnel-filter, .personnel-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
+.personnel-layout label { display: grid; gap: 4px; }
+.personnel-list { display: grid; gap: 5px; margin: 8px 0; }
+.personnel-list p { color: #b7cde0; font-size: 13px; }
+.personnel-list button {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #375b79;
+  border-radius: 8px;
+  background: #10273d;
+  color: #edf6ff;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.personnel-list button[aria-pressed=true] { border-color: #74baff; background: #194b75; }
+.personnel-list small { color: #b5cce0; }
+.personnel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#personnelEditor fieldset { border: 0; min-inline-size: 0; margin: 0; padding: 0; }
+#personnelTitle { margin: 0 0 8px; overflow-wrap: anywhere; }
+.personnel-promotion { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap: 6px; margin: 10px 0; }
+.personnel-promotion :is(strong,a) { grid-column: 1 / -1; }
+@media (max-width:740px) { .personnel-layout { grid-template-columns: minmax(0,1fr); } }
+@media (max-width:420px) { .personnel-fields, .personnel-promotion { grid-template-columns: minmax(0,1fr); } }

@@ -285,13 +285,14 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
 <link rel="stylesheet" href="admin-workspace.css?v=dots-20261127">
 <link rel="stylesheet" href="handbook.css?v=important-20261130">
+<link rel="stylesheet" href="personnel-files.css?v=20261130">
 <link rel="stylesheet" href="news.css?v=buffer-20261130">
 <script src="news.js?v=buffer-20261130" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=quick-20261130">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=news-buffer-20261130"></script>
+  <script src="public-data.js?v=personnel-20261130"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -342,6 +343,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="prizes" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Призы</span></span></button>
     <button type="button" data-pd-tab="cases" role="tab" aria-controls="pdAdminCases" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#gift"/></svg></span><span class="pd-admin-sidebar-label"><span>Кейсы</span></span></button>
     <button type="button" data-pd-tab="quests" role="tab" aria-controls="pdAdminQuests" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Квесты и баллы</span></span></button>
+    <button type="button" data-pd-tab="personnel" role="tab" aria-controls="pdAdminPersonnel" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>Личные дела сотрудников</span></span></button>
   </nav>
   <div class="pd-admin-content">
   <div class="pd-admin-heading"><div><div class="pd-eyebrow">POLICE DEPARTMENT · ADMINISTRATION</div><h2 id="pdAdminTitle">Панель управления</h2></div><button id="pdAdminClose" class="pd-admin-btn pd-admin-ghost" type="button">← На главную</button></div>
@@ -486,6 +488,74 @@ header.header a.brand.pd-unified-brand strong{
     </div>
   </section>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
+  <section id="pdAdminPersonnel" class="pd-admin-card hidden" aria-label="Личные дела сотрудников">
+    <div class="pd-admin-card-head"><h3>Личные дела сотрудников</h3></div>
+    <details class="personnel-rules">
+      <summary>Правила раздела личных дел</summary>
+      <p>Каждый сотрудник, вступивший на службу в полицейский департамент, создаёт личное дело по форме и своевременно его заполняет. Отчёты на повышение, премии и чистки оформляются в своём личном деле.</p>
+      <ul>
+        <li>Следите за актуальностью данных. Добавляйте скриншоты повышений, обновляйте звание, отдел, ник и номер телефона при изменениях.</li>
+        <li>При увольнении или уходе из департамента личное дело закрывается и отправляется в архив. При возвращении в ПД создаётся новое дело.</li>
+        <li>Отчёты проверяют офицеры начиная со звания Подполковник [8].</li>
+        <li>Если отчёт отклонён, исправьте работу и отправьте исправления цитатой. Исходный отчёт сохраняется в прежнем виде.</li>
+        <li>Флуд, мат, оскорбления и оффтоп удаляются. Форумные аккаунты нарушителей блокируются.</li>
+        <li>Темы, оформленные с нарушением формы, удаляются.</li>
+      </ul>
+      <details>
+        <summary>Форма для оформления личного дела</summary>
+        <p>Оформляйте тему аккуратно и без ошибок. Графическое оформление приветствуется.</p>
+        <p>Заголовок: <strong>[Отдел] Имя_Фамилия [номер аккаунта]</strong><br>Например: <strong>[SWAT] Djonio_Hanter [522501]</strong></p>
+        <ul>
+          <li>Имя и фамилия</li><li>Дата рождения</li>
+          <li><a href="https://gta-samp.ru/index.php?option=com_content&amp;view=article&amp;id=136&amp;Itemid=801" target="_blank" rel="noopener noreferrer">Номер значка (аккаунта) офицера</a></li>
+          <li>Отдел</li><li>Текущее звание</li><li>Контактный номер телефона</li><li>VKontakte или Discord</li>
+        </ul>
+        <p>Для истории повышений укажите дату и ссылку на скриншот с командой <code>/time</code>. Редактирование скриншотов запрещено.</p>
+        <ol id="personnelRulesRanks"></ol>
+      </details>
+    </details>
+
+    <div class="personnel-layout">
+      <div>
+        <div class="personnel-filter">
+          <label>Департамент<select id="personnelDepartment"><option value="LSPD">ЛСПД</option><option value="SFPD">СФПД</option><option value="LVPD">ЛВПД</option></select></label>
+          <label>Список<select id="personnelArchive"><option value="active">Активные дела</option><option value="archive">Архив</option></select></label>
+        </div>
+        <button type="button" class="pd-admin-btn pd-admin-ghost" id="personnelNew">Создать дело</button>
+        <div id="personnelList" class="personnel-list" aria-label="Список личных дел"></div>
+        <div class="personnel-actions">
+          <button type="button" class="pd-admin-btn pd-admin-ghost" id="personnelPrev" hidden>← Назад</button>
+          <button type="button" class="pd-admin-btn pd-admin-ghost" id="personnelNext" hidden>Далее →</button>
+          <button type="button" class="pd-admin-btn pd-admin-ghost" id="personnelReload">Обновить</button>
+        </div>
+      </div>
+      <form id="personnelEditor" hidden autocomplete="off">
+        <h4 id="personnelTitle">Новое личное дело</h4>
+        <fieldset>
+          <div class="personnel-fields">
+            <label>Департамент<select name="department"><option value="LSPD">ЛСПД</option><option value="SFPD">СФПД</option><option value="LVPD">ЛВПД</option></select></label>
+            <label>Отдел<input name="division" required maxlength="32" placeholder="Например, SWAT"></label>
+            <label>Ник<input name="nickname" required maxlength="60" placeholder="Имя_Фамилия"></label>
+            <label>Номер аккаунта<input name="account_number" required inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16"></label>
+            <label>Дата рождения<input name="birth_date" type="date"></label>
+            <label>Текущее звание<select name="rank"></select></label>
+            <label>Контактный номер телефона<input name="phone" type="tel" maxlength="40"></label>
+            <label>VKontakte или Discord<input name="contact" maxlength="300"></label>
+          </div>
+          <details class="personnel-rules" id="personnelHistory">
+            <summary>История повышений</summary>
+            <p>Укажите дату и HTTPS-ссылку на скриншот с <code>/time</code>.</p>
+            <div id="personnelPromotions"></div>
+          </details>
+          <div class="personnel-actions">
+            <button type="submit" class="pd-admin-btn pd-admin-primary" id="personnelSave">Сохранить</button>
+            <button type="button" class="pd-admin-btn pd-admin-danger" id="personnelClose" hidden>Отправить в архив</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+    <p id="personnelStatus" class="pd-hint" role="status"></p>
+  </section>
   <section id="pdAdminRange" data-view="settings" class="hidden" aria-label="Настройки тира и призы"></section>
   <section id="pdAdminCases" class="hidden" aria-label="Кейсы">
     <div class="pd-admin-card pd-cases-placeholder"><h3>Кейсы</h3><p>Тестовый раздел</p></div>
@@ -633,6 +703,7 @@ restore();
 <script src="range-admin.js?v=admin-20261127"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=important-20261130"></script>
+<script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=20261130"></script>
 <script src="news-admin.js?v=buffer-20261130"></script>
 <script src="home-binder.js?v=quick-20261130"></script>
@@ -647,7 +718,7 @@ let users=[],selected=null,leadership=[],chiefs=[],currentTab='users',adminUser=
 let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','quests'];
+const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','quests','personnel'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -909,6 +980,7 @@ function setTab(tab){
  $('pdAdminRange').dataset.view=tab==='range'?'settings':'prizes';
  $('pdAdminCases').classList.toggle('hidden',tab!=='cases');
  $('pdAdminQuests').classList.toggle('hidden',tab!=='quests');
+ $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
    usersLoad=loadUsers().then(()=>{usersReady=true}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
@@ -919,6 +991,7 @@ function setTab(tab){
  if(tab==='binder')window.PoliceBinderAdmin?.init(req);
  if(tab==='news')window.PoliceNewsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
+ if(tab==='personnel')window.PolicePersonnelAdmin?.init(req);
  if(tab==='range'||tab==='prizes')window.PoliceRangeAdmin?.init();
 }
 const sidebar=document.querySelector('.pd-admin-sidebar');
