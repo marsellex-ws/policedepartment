@@ -5,6 +5,7 @@
   const fields = editor.elements;
   const fieldset = editor.querySelector('fieldset');
   const save = editor.querySelector('[type=submit]');
+  const remove = document.getElementById('newsDelete');
   const list = document.getElementById('newsAdminList');
   const preview = document.getElementById('newsImagePreview');
   const status = document.getElementById('newsAdminStatus');
@@ -45,6 +46,7 @@
     for (const name of contentFields) fields[name].value = post?.[name] || '';
     fields.mirror_to_vk.checked = post?.mirror_to_vk === true;
     save.textContent = post ? 'Сохранить' : 'Опубликовать';
+    remove.hidden = !post;
     updatePreview();
     for (const button of list.children) {
       button.setAttribute('aria-pressed', String(button.dataset.post === post?.id));
@@ -69,17 +71,22 @@
   }
 
   async function load(target, notice = '', updateEditor = false) {
+    const selectedWasOnPage = target === offset && posts.some(post => post.id === selected?.id);
     setBusy(true);
     status.textContent = notice || 'Загрузка…';
     try {
-      const {items} = await PolicePublicData.adminNews(target);
+      let {items} = await PolicePublicData.adminNews(target);
+      if (!items.length && target > 0) {
+        target -= pageSize;
+        ({items} = await PolicePublicData.adminNews(target));
+      }
       posts = items.slice(0, pageSize);
       hasNext = items.length > pageSize;
       offset = target;
       loaded = true;
       if (updateEditor && selected) {
         const saved = posts.find(post => post.id === selected.id);
-        if (saved) showPost(saved);
+        if (saved || selectedWasOnPage) showPost(saved);
       }
       renderList();
       status.textContent = notice;
@@ -131,6 +138,27 @@
   previous.addEventListener('click', () => load(offset - pageSize));
   next.addEventListener('click', () => load(offset + pageSize));
   reload.addEventListener('click', () => load(offset, '', true));
+  remove.addEventListener('click', async () => {
+    if (busy || !selected || !request) return;
+    const {id, title, version} = selected;
+    if (!window.confirm('Удалить пост «' + title + '»?')) return;
+
+    setBusy(true);
+    status.textContent = 'Удаление…';
+    try {
+      await request(path, 'DELETE', {id, version});
+      posts = posts.filter(post => post.id !== id);
+      showPost(null);
+      renderList();
+      await load(offset, 'Пост удалён');
+      create.focus();
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      setBusy(false);
+    }
+  });
+
   editor.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !request) return;
