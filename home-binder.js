@@ -111,20 +111,26 @@
       buttonLabel(anchor, link);
       item.append(anchor);
 
+      if (link.id) item.dataset.binderId = link.id;
       const tutorial = httpsUrl(link.tutorial_url);
-      if (tutorial) {
-        const help = create('a', 'binder-tutorial');
-        help.href = tutorial;
-        help.setAttribute('aria-label', 'Как пользоваться биндером? ' + link.label);
-        help.title = 'Как пользоваться биндером?';
-        const icon = create('span', '', '?');
-        icon.setAttribute('aria-hidden', 'true');
-        help.append(icon);
-        item.append(help);
-      }
+      if (tutorial) addTutorial(item,tutorial,link.label);
       list.append(item);
     });
     return list;
+  }
+
+  function addTutorial(item,href,label) {
+    let help = item.querySelector('.binder-tutorial');
+    if (!help) {
+      help = create('a','binder-tutorial');
+      help.setAttribute('aria-label','Как пользоваться биндером? '+label);
+      help.title = 'Как пользоваться биндером?';
+      const icon = create('span','','?');
+      icon.setAttribute('aria-hidden','true');
+      help.append(icon);
+      item.append(help);
+    }
+    help.href = href;
   }
 
   const panel = document.getElementById('homeBinder');
@@ -146,6 +152,14 @@
         const options = optionsList(binder.links || []);
         clip.replaceChildren(options.childElementCount ? options :
           create('p', 'binder-message', 'Нет активных биндеров'));
+        PolicePublicData.binderGuides?.().then(items => {
+          const guides = new Map(items.map(item => [item.slug,item]));
+          for (const option of options.children) {
+            const guide = guides.get(option.dataset.binderId);
+            if (guide) addTutorial(option,'binder-guide.html?id='+encodeURIComponent(guide.slug),guide.label);
+          }
+        }).catch(() => {});
+
 
         const order = savedOrder(settings);
         const services = document.getElementById('services');
@@ -354,6 +368,10 @@
     const row = template.content.firstElementChild.cloneNode(true);
     const input = name => row.querySelector('[name=' + name + ']');
     const summary = row.querySelector('summary');
+    if (item.id) row.dataset.binderId = item.id;
+    const guide = row.querySelector('[data-edit-binder-guide]');
+    guide.hidden = !item.id;
+    guide.onclick = () => window.PoliceBinderGuideAdmin?.open(item.id);
     for (const name of [...appearanceFields, 'url', 'tutorial_url']) input(name).value = item[name] || '';
     const updateTitle = () => {
       summary.textContent = (input('label').value.trim() || 'Новая ссылка') +
@@ -378,7 +396,7 @@
   function readRow(row) {
     const value = name => row.querySelector('[name=' + name + ']').value.trim();
     const item = Object.fromEntries(appearanceFields.map(name => [name, value(name)]));
-    return {...item, url:value('url'), tutorial_url:value('tutorial_url'),
+    return {...item, ...(row.dataset.binderId ? {id:row.dataset.binderId} : {}), url:value('url'), tutorial_url:value('tutorial_url'),
       enabled:row.querySelector('[name=enabled]').checked};
   }
 
@@ -468,7 +486,8 @@
     status.textContent = 'Сохранение…';
     try {
       const result = await request('/api/portal/admin/homepage-panel'+(canEditTiles?'':'/binder'), 'PUT', payload);
-      settings = result.settings;
+      showSettings({...settings,...result.settings});
+      window.PoliceBinderGuideAdmin?.refresh();
       status.textContent = 'Сохранено';
     } catch (error) {
       status.textContent = error.message;

@@ -249,7 +249,8 @@ header.header a.brand.pd-unified-brand strong{
  .pd-leadership-order-controls{display:flex;gap:6px;align-items:center;flex-shrink:0}
  .pd-leadership-order-controls button{width:34px;height:34px;padding:0;font-size:17px}
  .pd-leadership-order-controls button:disabled{opacity:.34;cursor:default}
-#pdChiefVk[hidden]{display:none}
+.binder-guide-admin{margin-top:22px;border-top:1px solid #375474;padding-top:16px}
+#pdChiefVk[hidden],[data-edit-binder-guide][hidden]{display:none}
 .pd-chief-vk-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:8px}
 .pd-chief-vk-fields textarea{width:100%;box-sizing:border-box}
 </style>
@@ -263,7 +264,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=chief-vk-20261201"></script>
+  <script src="public-data.js?v=binder-guide-20261201"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -393,11 +394,15 @@ header.header a.brand.pd-unified-brand strong{
             <label>Ссылка на картинку<input name="image_url" type="url" maxlength="700"></label>
             <label>Картинка фона (URL)<input name="background_url" type="url" maxlength="700"></label>
             <label data-panel-url>Ссылка<input name="url" type="url" required maxlength="1500"></label>
-            <label data-panel-tutorial>Ссылка на обучение<input name="tutorial_url" type="url" maxlength="1500"></label>
+            <label data-panel-tutorial>Внешняя инструкция<input name="tutorial_url" type="url" maxlength="1500"></label>
+            <button type="button" class="pd-admin-btn pd-admin-ghost" data-edit-binder-guide hidden>Редактировать инструкцию</button>
           </div>
         </details>
       </div>
     </template>
+    <section class="handbook-admin binder-guide-admin" id="pdAdminBinderGuides" aria-label="Обучение биндеру">
+      <div class="pd-admin-card-head"><h3>Обучение биндеру</h3><a href="binder-guide.html" target="_blank" rel="noopener">Открыть инструкции ↗</a></div>
+    </section>
   </section>
   <section id="pdAdminNews" class="pd-admin-card hidden" aria-label="Новости">
     <div class="pd-admin-card-head"><h3>Новости</h3><a href="news.html" target="_blank" rel="noopener">Открыть ленту ↗</a></div>
@@ -452,6 +457,8 @@ header.header a.brand.pd-unified-brand strong{
   </section>
   <section id="pdAdminHandbook" class="pd-admin-card handbook-admin hidden" aria-label="Справочник">
     <div class="pd-admin-card-head"><h3>Редактор справочника</h3><a href="handbook.html" target="_blank" rel="noopener">Открыть справочник ↗</a></div>
+  </section>
+  <template id="richDocumentFields">
     <div data-handbook-fields hidden>
       <div class="handbook-admin-fields">
         <label>Раздел<select data-handbook-section></select></label>
@@ -483,15 +490,15 @@ header.header a.brand.pd-unified-brand strong{
         <button type="button" data-command="undo" title="Отменить" aria-label="Отменить">↶</button>
         <button type="button" data-command="redo" title="Повторить" aria-label="Повторить">↷</button>
       </fieldset>
-      <div class="handbook-prose" contenteditable="false" role="textbox" aria-label="Текст раздела" aria-multiline="true" aria-describedby="handbookEditorKeys" data-handbook-editor></div>
-      <p class="handbook-admin-help" id="handbookEditorKeys">Tab — вставить табуляцию. Esc — выйти из поля.</p>
+      <div class="handbook-prose" contenteditable="false" role="textbox" aria-label="Текст раздела" aria-multiline="true" data-handbook-editor></div>
+      <p class="handbook-admin-help" data-handbook-keys>Tab — вставить табуляцию. Esc — выйти из поля.</p>
     </div>
     <div class="handbook-admin-actions">
       <button type="button" class="pd-admin-btn pd-admin-primary" data-handbook-save disabled>Опубликовать раздел</button>
       <button type="button" class="pd-admin-btn pd-admin-ghost" data-handbook-reload>Загрузить заново</button>
       <p data-handbook-status role="status"></p>
     </div>
-  </section>
+  </template>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
   <section id="pdAdminPersonnel" class="pd-admin-card hidden" aria-label="Личные дела сотрудников">
     <div class="pd-admin-card-head"><h3>Личные дела сотрудников</h3></div>
@@ -766,11 +773,11 @@ restore();
 <script src="role-manager.js?v=admin-20261127"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
-<script src="handbook-admin.js?v=important-20261130"></script>
+<script src="handbook-admin.js?v=binder-guide-20261201"></script>
 <script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=20261130"></script>
 <script src="news-admin.js?v=buffer-20261130"></script>
-<script src="home-binder.js?v=catalog-20261201"></script>
+<script src="home-binder.js?v=guide-20261201"></script>
 <script src="bonus-client.js?v=catalog-20261201"></script>
 <script src="bonus-admin.js?v=catalog-20261201"></script>
 <script src="prize-catalog.js?v=20261201"></script>
@@ -1091,7 +1098,10 @@ function setTab(tab){
  }
  if(tab==='roles')window.PoliceRoleManager?.init();
  if(tab==='handbook')window.PoliceHandbookAdmin?.init(req);
- if(tab==='binder')window.PoliceBinderAdmin?.init(req,adminUser?.role);
+ if(tab==='binder'){
+   window.PoliceBinderAdmin?.init(req,adminUser?.role);
+   window.PoliceBinderGuideAdmin?.init(req);
+ }
  if(tab==='news')window.PoliceNewsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='personnel')window.PolicePersonnelAdmin?.init(req);
