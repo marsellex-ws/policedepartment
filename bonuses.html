@@ -9,7 +9,7 @@
   <link rel="icon" href="pd_favicon.png?v=20261107" type="image/png">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=bonus-20261201"></script>
+  <script src="public-data.js?v=catalog-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
   <style>
@@ -118,7 +118,7 @@
 @media(max-width:670px){.bonuses-main-title{font-size:clamp(17px,4.25vw,30px);letter-spacing:-.06em;margin-top:24px}.tabs button{font-size:10.5px;padding:12px 3px}.tabs{gap:3px}.bonus-coming{min-height:320px}}
 @media(max-width:370px){.bonuses-main-title{font-size:16px}.tabs button{font-size:9.5px}}
 </style>
-<link rel="stylesheet" href="bonus-rewards.css?v=20261201">
+<link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 </head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
@@ -155,16 +155,20 @@
     <p id="caseStatus" role="status"></p>
     <div id="caseResult" hidden aria-live="polite"></div>
   </section>
-  <section id="panel-scratch" class="tab-panel bonus-coming" role="tabpanel" aria-labelledby="tab-scratch" hidden>
-    <div class="coming-emblem" aria-hidden="true">✦</div><h2>СКРЕТЧ</h2><p>Раздел в разработке</p>
+  <section id="panel-scratch" class="tab-panel case-panel" role="tabpanel" aria-labelledby="tab-scratch" hidden>
+    <h2>СКРЕТЧ</h2>
+    <div class="scratch-card"><span aria-hidden="true">✦</span><button class="case-open" type="button" disabled>ОТКРЫТЬ СКРЕТЧ</button></div>
+    <p role="status"></p>
+    <div data-scratch-result hidden aria-live="polite"></div>
   </section>
   <section id="panel-contests" class="tab-panel contests" role="tabpanel" aria-labelledby="tab-contests" hidden><span>🏆</span><h2>КОНКУРСЫ</h2><p>Этот раздел подготовлен. Конкурсы и задания для сотрудников полиции добавим позднее.</p></section>
 </main>
 <footer class="footer"><div class="shell footinner"><p>© marsellex · С 2024 по настоящее время</p><nav class="links" aria-label="Полезные ссылки"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a></nav></div></footer>
 <div class="result-layer" id="resultLayer" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card" id="resultCard"><div class="result-badge" id="resultBadge">ТВОИ НАГРАДЫ</div><div class="result-glyph" id="resultGlyph">🏆</div><h2 id="resultTitle">ПОЛУЧЕН ПРИЗ</h2><p id="resultDescription"></p><div class="won-list" id="resultWins"></div><div class="result-mini"><b id="resultTier">КАТЕГОРИЯ: ЛЁГКАЯ</b><b id="resultStats">0 попаданий</b></div><button type="button" class="result-close" id="resultClose">ПОНЯТНО</button></div></div>
 <script src="profile-client.js?v=bonus-20261201"></script>
-<script src="bonus-client.js?v=20261201"></script>
+<script src="bonus-client.js?v=catalog-20261201"></script>
 <script src="bonus-cases.js?v=20261201"></script>
+<script src="bonus-scratch.js?v=20261201"></script>
 <script src="bonus-notices.js?v=20261201"></script>
 <script type="module">
 import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
@@ -195,8 +199,8 @@ import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
  const size=()=>small()?88:122;
  const dims=()=>({w:arena.clientWidth,h:arena.clientHeight,t:size()});
  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const safeImage=v=>/^https:\/\/pbwgvyhchpzmgqjyqxzv\.supabase\.co\/storage\/v1\/object\/public\/ws-avatars\/range-prizes\//i.test(v||'')?v:'';
- function imageMarkup(p){const src=safeImage(p.image_url);return src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" draggable="false">`:`<span>${escapeHtml(p.icon||'🎁')}</span>`}
+ const safeImage=value=>{try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}};
+ function imageMarkup(p){const src=safeImage(p.image_url);return src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer">`:`<span>${escapeHtml(p.icon||'🎁')}</span>`}
  function tone(frequency=500,duration=.07,type='sine',volume=.035){if(!soundOn)return;try{
   audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(frequency,audio.currentTime);
@@ -225,7 +229,7 @@ import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
   velocity(o);positionTarget(o);return o;
  }
  function configureTarget(o,p){o.prize=p;o.hp=o.maxHp=Number(p.hp)||1;o.armor=o.maxArmor=Number(p.armor)||0;o.name.textContent=p.name;
-  const url=safeImage(p.image_url);o.icon.innerHTML=url?`<img src="${escapeHtml(url)}" alt="" draggable="false">`:escapeHtml(p.icon||'🎁');hpBar(o)}
+  const url=safeImage(p.image_url);o.icon.innerHTML=url?`<img src="${escapeHtml(url)}" alt="" draggable="false" referrerpolicy="no-referrer">`:escapeHtml(p.icon||'🎁');hpBar(o)}
  function velocity(o){const base=between(55,115)*Number(settings.speed_multiplier||2.1);let a=between(.25,Math.PI*1.75);o.vx=Math.cos(a)*base*(random()>.5?1:-1);o.vy=Math.sin(a)*base*.62}
  function positionTarget(o){const d=dims(),pad=d.t/2;o.x=clamp(o.x,pad,Math.max(pad,d.w-pad));o.y=clamp(o.y,58,Math.max(58,d.h-130));o.el.style.transform=`translate3d(${o.x-pad}px,${o.y-27}px,0)`}
  function buildTargets(){layer.replaceChildren();targets=[];
@@ -408,6 +412,7 @@ import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
      $('panel-'+item).hidden=!active;
    }
    window.PoliceCases.activate(tab==='cases');
+   window.PoliceScratch.activate(tab==='scratch');
  }
  for(const item of bonusTabs){$('tab-'+item).addEventListener('click',()=>setBonusTab(item));}
  window.addEventListener('resize',()=>{if(!official)targets.forEach(positionTarget);if(bonus)moveBonus(bonus)});

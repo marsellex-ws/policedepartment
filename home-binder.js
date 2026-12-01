@@ -16,6 +16,18 @@
     quests: 'Система квестов для ст. состава',
     bonuses: 'Бонусы'
   };
+  const tileArt = {
+    registry: ["#fc718b", "png_police_site/01_registry.webp", "png_police_site/registry.png"],
+    exams: ["#64baff", "png_police_site/02_exams.webp", "png_police_site/exams.png"],
+    thefts: ["#ff637e", "png_police_site/03_car_thefts.webp", "png_police_site/car_thefts.png"],
+    handbook: ["#b494ff", "png_police_site/04_guide.webp", "png_police_site/guide.png"],
+    news: ["#56e2bc", "png_police_site/05_news.webp", "png_police_site/news.png"],
+    leadership: ["#f1bd67", "png_police_site/06_staff.webp", "png_police_site/staff.png"],
+    chiefs: ["#ff9a64", "png_police_site/07_chief_activity.webp", "png_police_site/chief_activity.png"],
+    employees: ["#ad8cff", "png_police_site/08_top_employees.webp", "png_police_site/top_employees.png"],
+    quests: ["#55ccff", "png_police_site/09_quests.webp", "png_police_site/quests.png"],
+    bonuses: ["#fa83b4", "png_police_site/10_giveaways.webp", "png_police_site/giveaways.png"],
+  };
   const tileIds = Object.keys(tiles);
 
   function create(tag, className, text) {
@@ -138,6 +150,9 @@
         const order = savedOrder(settings);
         const services = document.getElementById('services');
         const cards = new Map(Array.from(services.querySelectorAll('[data-home-tile]'), card => [card.dataset.homeTile, card]));
+        for (const [id,card] of cards) {
+          if (settings.tile_titles?.[id]) card.querySelector('.feature-title strong').textContent = settings.tile_titles[id];
+        }
         if (order.some((id, index) => cards.get(id) !== services.children[index])) {
           order.forEach(id => {
             if (cards.has(id)) services.append(cards.get(id));
@@ -174,6 +189,8 @@
   const links = form.querySelector('[data-panel-links]');
   const tileList = form.querySelector('[data-panel-tiles]');
   const fieldset = form.querySelector('fieldset');
+  const tileEditor = form.querySelector('[data-tile-editor]');
+  const preview = form.querySelector('[data-tile-preview]');
   const status = form.querySelector('.binder-status');
   const add = form.querySelector('[data-panel-add-link]');
   const reload = form.querySelector('[data-binder-reload]');
@@ -181,6 +198,31 @@
   let settings;
   let busy = false;
   let request;
+  let canEditTiles = false;
+
+  function refreshPreview() {
+    if (!canEditTiles) return;
+    preview.replaceChildren(...Array.from(tileList.children,row => {
+      const key = row.dataset.tile;
+      const [accent,background,icon] = tileArt[key];
+      const card = create('div','feature');
+      card.style.setProperty('--accent',accent);
+      const backdrop = create('img','feature-bg');
+      backdrop.src = background;
+      backdrop.alt = '';
+      const caption = create('span','feature-caption');
+      const badge = create('span','feature-ico');
+      const image = create('img');
+      image.src = icon;
+      image.alt = '';
+      badge.append(image);
+      const title = create('span','feature-title');
+      title.append(create('strong','',row.querySelector('input').value.trim() || tiles[key]));
+      caption.append(badge,title,create('span','arrow','↗'));
+      card.append(backdrop,caption);
+      return card;
+    }));
+  }
 
   function control(label, icon) {
     const button = create('button', 'pd-admin-btn pd-admin-ghost binder-control', icon);
@@ -199,10 +241,12 @@
     const down = control('Переместить ниже', '↓');
     up.addEventListener('click', () => {
       row.previousElementSibling?.before(row);
+      if (row.parentElement === tileList) refreshPreview();
       up.focus();
     });
     down.addEventListener('click', () => {
       row.nextElementSibling?.after(row);
+      if (row.parentElement === tileList) refreshPreview();
       down.focus();
     });
     controls.append(grip, up, down);
@@ -261,6 +305,7 @@
       if (marked.dataset.drop === 'before') marked.before(moving);
       else marked.after(moving);
       stopSorting();
+      if (list === tileList) refreshPreview();
     });
     list.addEventListener('dragend', stopSorting);
   }
@@ -349,10 +394,19 @@
       const row = create('div', 'binder-tile-row');
       row.dataset.sortItem = '';
       row.dataset.tile = id;
-      row.append(create('span', '', tiles[id]), create('div', 'binder-sort-controls'));
+      const label = create('label','',tiles[id]);
+      const input = create('input');
+      input.required = true;
+      input.disabled = !canEditTiles;
+      input.maxLength = 80;
+      input.value = value.tile_titles?.[id] || tiles[id];
+      input.addEventListener('input',refreshPreview);
+      label.append(input);
+      row.append(label,create('div','binder-sort-controls'));
       sortControls(row);
       tileList.append(row);
     }
+    refreshPreview();
   }
 
   async function loadSettings() {
@@ -396,21 +450,24 @@
       add.focus();
       return;
     }
-    const payload = {
-      version: settings.version,
-      buttons: [{
-        label:binderName, type:'list',
-        background_color:form.elements.dock_color.value,
-        background_url:form.elements.dock_background.value.trim(),
-        links:Array.from(links.children, readRow)
-      }],
-      tile_order: Array.from(tileList.children, row => row.dataset.tile)
+    const button = {
+      label:binderName, type:'list',
+      background_color:form.elements.dock_color.value,
+      background_url:form.elements.dock_background.value.trim(),
+      links:Array.from(links.children,readRow)
     };
+    const payload = {version:settings.version,button};
+    if (canEditTiles) {
+      delete payload.button;
+      payload.buttons = [button];
+      payload.tile_order = Array.from(tileList.children,row => row.dataset.tile);
+      payload.tile_titles = Object.fromEntries(Array.from(tileList.children,row => [row.dataset.tile,row.querySelector('input').value.trim()]));
+    }
     busy = true;
     updateControls();
     status.textContent = 'Сохранение…';
     try {
-      const result = await request('/api/portal/admin/homepage-panel', 'PUT', payload);
+      const result = await request('/api/portal/admin/homepage-panel'+(canEditTiles?'':'/binder'), 'PUT', payload);
       settings = result.settings;
       status.textContent = 'Сохранено';
     } catch (error) {
@@ -421,8 +478,12 @@
     }
   });
   window.PoliceBinderAdmin = Object.freeze({
-    init(send) {
+    init(send,role) {
       request = send;
+      canEditTiles = ['admin','developer'].includes(role);
+      tileEditor.hidden = !canEditTiles;
+      for (const input of tileList.querySelectorAll('input')) input.disabled = !canEditTiles;
+      if (settings && canEditTiles) refreshPreview();
       if (!settings && !busy) loadSettings();
     }
   });

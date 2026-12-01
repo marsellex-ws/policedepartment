@@ -100,7 +100,7 @@
         const post = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)
           ? await PolicePublicData.newsPost(id) : null;
         if (post) {
-          document.title = post.title + ' · Police Department';
+          document.title = post.title;
           feed.append(postCard(post, true));
         }
         status.textContent = post ? '' : 'Новость не найдена';
