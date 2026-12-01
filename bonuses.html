@@ -156,6 +156,7 @@
 </main>
 <footer class="footer"><div class="shell footinner"><p>© marsellex · С 2024 по настоящее время</p><nav class="links" aria-label="Полезные ссылки"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a></nav></div></footer>
 <div class="result-layer" id="resultLayer" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card" id="resultCard"><div class="result-badge" id="resultBadge">ТВОИ НАГРАДЫ</div><div class="result-glyph" id="resultGlyph">🏆</div><h2 id="resultTitle">ПОЛУЧЕН ПРИЗ</h2><p id="resultDescription"></p><div class="won-list" id="resultWins"></div><div class="result-mini"><b id="resultTier">КАТЕГОРИЯ: ЛЁГКАЯ</b><b id="resultStats">0 попаданий</b></div><button type="button" class="result-close" id="resultClose">ПОНЯТНО</button></div></div>
+<script src="profile-client.js?v=20261201"></script>
 <script>
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -174,6 +175,7 @@
  const arena=$('range'),layer=$('targets'),crosshair=$('crosshair'),start=$('startBtn');
  let settings={...DEFAULTS},catalog=FALLBACK_PRIZES,targets=[],bonus=null,mode='idle',deadline=0,lastFrame=0,lastShot=0,pressed=false;
  let aim={x:200,y:200},shotCount=0,hitCount=0,won=[],kills={easy:0,medium:0,hard:0},soundOn=true,audio=null,loaded=false;
+ let roundToken=null;
  let maxBonusUsed=0,nextBonus=0,bonusSpawnSerial=0,lastActive=null;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function random(){if(crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}return Math.random()}
@@ -279,13 +281,16 @@
   updateCounters();$('timeLeft').textContent=Number(settings.round_seconds).toFixed(1);$('timeMeter').style.width='100%';$('timeLeft').classList.remove('danger');$('rangeShield').classList.remove('hidden');$('resultLayer').hidden=true;
   start.textContent='НАЧАТЬ ТИР';start.disabled=false;crosshair.style.display='none';status('');buildTargets();
  }
- function begin(){if(mode==='running'||!catalog.length)return;resetGame();mode='running';const now=performance.now();deadline=now+Number(settings.round_seconds)*1000;nextBonus=now+Number(settings.bonus_interval)*1000;
+ function begin(){if(mode==='running'||!catalog.length)return;resetGame();mode='running';roundToken=window.PoliceSession?.get();const now=performance.now();deadline=now+Number(settings.round_seconds)*1000;nextBonus=now+Number(settings.bonus_interval)*1000;
   start.textContent='ТИР ЗАПУЩЕН';start.disabled=true;arena.scrollIntoView({behavior:'smooth',block:'center'});$('rangeShield').classList.add('hidden');status('');tone(640,.16,'triangle',.05)
  }
  function finish(){if(mode!=='running')return;mode='finished';pressed=false;removeBonus();start.disabled=false;start.textContent='ИГРАТЬ СНОВА';$('timeLeft').textContent='0.0';$('timeMeter').style.width='0%';
   const fallback=!won.length;
   if(fallback){const p=choosePrize('easy')||pick(FALLBACK_PRIZES.filter(x=>x.tier==='easy'));won.push({...p});updateCounters()}
   const list=$('resultWins');list.innerHTML=won.map((p,i)=>`<div class="won-item ${escapeHtml(p.tier)}"><div class="won-pic">${imageMarkup(p)}</div><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(CATEGORIES[p.tier]?.name||'ПРИЗ')}</small></div><em>#${i+1}</em></div>`).join('');
+  window.PoliceProfile?.rangeRound(won.map(prize=>prize.id),roundToken).catch(()=>{
+    if(mode==='finished')status('Не удалось сохранить историю этого раунда.',false);
+  });
   $('resultBadge').textContent=fallback?'ГАРАНТИРОВАННЫЙ ЛЁГКИЙ ПРИЗ':'ИТОГ ТИРА';$('resultTitle').textContent=fallback?'ВЫПАЛ ПРИЗ':'ТВОИ НАГРАДЫ · '+won.length;
   $('resultDescription').textContent=fallback?'Ты не уничтожил ни одной цели, поэтому получил случайный лёгкий приз. Демонстрационная награда.':'Каждая уничтоженная цель принесла свой приз. Это демо, награды пока не выдаются аккаунтам.';
   $('resultTier').textContent='ПРИЗОВ: '+won.length;$('resultStats').textContent=hitCount+' попаданий · '+shotCount+' выстрелов';

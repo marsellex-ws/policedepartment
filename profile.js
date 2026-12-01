@@ -1,0 +1,188 @@
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+  const date = new Intl.DateTimeFormat('ru-RU', {dateStyle:'long', timeZone:'Europe/Moscow'});
+  const metrics = [
+    ['balance','Баланс WS'],['site','Сессии на сайте'],['binder','Сессии с переходом к биндеру'],
+    ['ws_sessions','Сессии в журнале WS'],['jail','КПЗ'],['thefts','Угонки'],
+    ['liquidations','Ликвидации'],['fines','Штрафы']
+  ];
+  const content = get('personalContent');
+  const status = get('personalStatus');
+  const signIn = get('personalSignIn');
+  const more = get('personalMore');
+  const settingsStatus = get('personalSettingsStatus');
+  const vkForm = get('personalVk');
+  const passwordForm = get('personalPassword');
+  const secret = get('personalNewPassword');
+  const password = secret.querySelector('input');
+  let offset = 0;
+  let generation = 0;
+  let token;
+  let resetting = false;
+
+  function element(tag,text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+  function showDate(value) {
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? date.format(time) : '—';
+  }
+  function showNumber(value) {
+    return value == null ? '—' : number.format(value);
+  }
+  function virts(value) {
+    return showNumber(value) + (value == null ? '' : ' вирт.');
+  }
+  function clearPassword() {
+    password.value = '';
+    secret.hidden = true;
+    passwordForm.reset();
+  }
+
+  function showView() {
+    const personal = location.hash === '#settings-data';
+    const settings = personal || location.hash === '#settings';
+    get('personalOverview').hidden = settings;
+    get('personalSettingsNav').hidden = !settings;
+    get('personalRewards').hidden = personal;
+    get('personalData').hidden = !personal;
+    for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
+      const current = link.hash === (location.hash || '#profile') ||
+        (personal && link.hash === '#settings' && link.closest('.personal-nav'));
+      if (current) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    settingsStatus.textContent = '';
+    if (!personal) clearPassword();
+  }
+
+  function renderProfile({profile,metrics:values,reward_total}) {
+    const image = get('personalAvatar');
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = 'png_police_site/profile.png';
+    };
+    image.src = profile.avatar_url || 'png_police_site/profile.png';
+    get('personalLogin').textContent = '@' + profile.login;
+    get('personalNickname').textContent = profile.nickname || profile.login;
+    get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
+    vkForm.elements.vk_url.value = profile.vk_url || '';
+    get('personalRewardTotal').textContent = 'Подтверждённые награды · ' + virts(reward_total);
+    const stats = get('personalStats');
+    stats.replaceChildren(...metrics.map(([key,label]) => {
+      const card = element('div','');
+      card.append(element('dt',label),element('dd',key === 'balance' ? virts(profile.balance) : showNumber(values[key])));
+      return card;
+    }));
+  }
+
+  async function load(append = false) {
+    const id = ++generation;
+    more.disabled = true;
+    if (!append) {
+      clearPassword();
+      vkForm.reset();
+      content.hidden = true;
+      status.textContent = 'Загрузка профиля…';
+      offset = 0;
+    }
+    const session = window.PoliceSession?.get();
+    token = session;
+    if (!session) {
+      signIn.hidden = false;
+      status.textContent = 'Войдите, чтобы открыть профиль';
+      return;
+    }
+    signIn.hidden = true;
+    try {
+      const data = await PolicePublicData.personalProfile(offset);
+      if (id !== generation || session !== window.PoliceSession.get()) return;
+      const list = get('personalRewardList');
+      if (!append) {
+        renderProfile(data);
+        list.replaceChildren();
+      }
+      const rewards = data.rewards.slice(0,20);
+      for (const reward of rewards) {
+        const row = element('li','');
+        const copy = element('div','');
+        const source = {range:'Тир · демо',quest:'Награды за квесты',ws:'World Script'}[reward.source];
+        copy.append(element('strong',reward.title),element('small',source + ' · ' + showDate(reward.created_at)));
+        row.append(copy);
+        if (reward.amount != null) row.append(element('b',virts(reward.amount)));
+        list.append(row);
+      }
+      offset += rewards.length;
+      if (!offset) list.append(element('li','Наград пока нет'));
+      more.hidden = data.rewards.length <= 20;
+      content.hidden = false;
+      status.textContent = '';
+      if (!append) window.PoliceProfile.visit('site');
+    } catch (error) {
+      if (id !== generation) return;
+      status.textContent = error.message;
+      if (error.status === 401) signIn.hidden = false;
+    } finally {
+      if (id === generation) more.disabled = false;
+    }
+  }
+
+  vkForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      await PoliceProfile.send('vk','PUT',{vk_url:vkForm.elements.vk_url.value});
+      settingsStatus.textContent = 'Привязка VK сохранена';
+    } catch (error) {
+      settingsStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  passwordForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!window.confirm('Сгенерировать новый пароль World Script? Другие сеансы будут завершены.')) return;
+    const button = event.submitter;
+    const current = passwordForm.elements.current_password.value;
+    const session = token;
+    clearPassword();
+    resetting = true;
+    button.disabled = true;
+    try {
+      const data = await PoliceProfile.send('password','POST',{current_password:current});
+      if (session !== token) return;
+      if (location.hash !== '#settings-data') location.hash = '#settings-data';
+      password.value = data.temporary_password;
+      secret.hidden = false;
+      settingsStatus.textContent = 'Пароль изменён. Скопируйте новый пароль.';
+    } catch (error) {
+      settingsStatus.textContent = error.message;
+    } finally {
+      resetting = false;
+      button.disabled = false;
+    }
+  });
+  secret.querySelector('button').addEventListener('click',async () => {
+    try {
+      await navigator.clipboard.writeText(password.value);
+      settingsStatus.textContent = 'Пароль скопирован';
+    } catch {
+      password.select();
+    }
+  });
+  more.addEventListener('click',() => load(true));
+  window.addEventListener('hashchange',showView);
+  window.addEventListener('pd-session-changed',() => load());
+  window.addEventListener('storage',() => {
+    if (window.PoliceSession.get() !== token) load();
+  });
+  window.addEventListener('beforeunload',event => { if (resetting) event.preventDefault(); });
+  window.addEventListener('pagehide',clearPassword);
+  showView();
+  load();
+})();
