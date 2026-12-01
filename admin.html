@@ -333,7 +333,17 @@ header.header a.brand.pd-unified-brand strong{
       <label>Дата<input name="date" type="date" required></label>
       <label>АО<input name="ao" type="number" min="0" max="100000" step="1" required></label>
       <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить АО</button>
-    </form></div>
+    </form>
+    <section class="pd-admin-card" id="pdChiefCollector" hidden>
+      <div class="pd-admin-card-head"><h3>Сборщик госновостей</h3></div>
+      <p class="pd-hint">Положите ключ рядом с программой и запустите её на ПК с SA-MP. Новый ключ заменяет предыдущий.</p>
+      <div class="bonus-tools">
+        <a class="pd-admin-btn pd-admin-ghost" href="downloads/chief-collector.exe" download>Скачать для Windows</a>
+        <button type="button" id="pdChiefCollectorKey" class="pd-admin-btn pd-admin-primary">Скачать новый ключ</button>
+      </div>
+      <p class="pd-hint" id="pdChiefCollectorStatus" role="status"></p>
+    </section>
+  </div>
   <section id="pdAdminBinder" class="pd-admin-card hidden" aria-label="Главная страница">
     <div class="pd-admin-card-head"><h3>Главная страница</h3></div>
     <form class="binder-admin-form" id="binderSettings">
@@ -795,6 +805,7 @@ async function openAdmin(){
      button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
        adminUser.role==='minister'&&!['roles','quests','handbook','leadership','binder'].includes(tab));
    });
+   $('pdChiefCollector').hidden=!['admin','developer'].includes(adminUser.role);
    setTab(linkedTab());
  }catch(e){
    error(e.message||'Ошибка загрузки админки');
@@ -1027,6 +1038,21 @@ async function fillFromSheet(button){
  }catch(e){feedback.textContent=e.message}
  finally{button.disabled=false}
 }
+$('pdChiefCollectorKey').onclick=async()=>{
+ if(!confirm('Выпустить новый ключ сборщика? Предыдущий ключ перестанет работать.'))return;
+ const button=$('pdChiefCollectorKey'),status=$('pdChiefCollectorStatus');
+ button.disabled=true;status.textContent='';
+ try {
+   const {key}=await req('/api/portal/admin/chiefs/collector-key','POST');
+   const url=URL.createObjectURL(new Blob([key+'\n'],{type:'text/plain'}));
+   const link=document.createElement('a');
+   link.href=url;link.download='chief-collector.key';
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   status.textContent='Ключ выпущен';
+ }catch(error){status.textContent=error.message}
+ finally{button.disabled=false}
+};
 $('pdChiefActivityEdit').addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget,button=event.submitter;
