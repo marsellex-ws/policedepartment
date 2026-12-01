@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const api = 'https://police-api-b2y4.onrender.com/api/portal/profile/';
-  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const logged = new Map();
 
   async function send(action, method, data, keepalive = false) {
@@ -26,11 +25,6 @@
       send('visit','POST',{kind},true).catch(() => {
         if (logged.get(kind) === token) logged.delete(kind);
       });
-    },
-    rangeRound(ids, roundToken) {
-      const prizes = ids.filter(id => uuid.test(id)).slice(0,100);
-      if (!roundToken || roundToken !== window.PoliceSession?.get() || !prizes.length) return Promise.resolve();
-      return send('range','POST',{id:crypto.randomUUID(),prizes},true);
     }
   });
 })();

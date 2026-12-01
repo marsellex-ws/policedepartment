@@ -9,7 +9,7 @@
   <link rel="icon" href="pd_favicon.png?v=20261107" type="image/png">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=direct-20261128"></script>
+  <script src="public-data.js?v=bonus-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
   <style>
@@ -118,6 +118,7 @@
 @media(max-width:670px){.bonuses-main-title{font-size:clamp(17px,4.25vw,30px);letter-spacing:-.06em;margin-top:24px}.tabs button{font-size:10.5px;padding:12px 3px}.tabs{gap:3px}.bonus-coming{min-height:320px}}
 @media(max-width:370px){.bonuses-main-title{font-size:16px}.tabs button{font-size:9.5px}}
 </style>
+<link rel="stylesheet" href="bonus-rewards.css?v=20261201">
 </head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
@@ -143,11 +144,16 @@
       </div>
       <div class="action-row"><button type="button" class="sub-btn" id="soundToggle" aria-pressed="true">♫ Звук: ВКЛ</button><button class="start-btn" id="startBtn" type="button">НАЧАТЬ ТИР</button></div>
       <div class="demo-indicators">Выбито призов: <b id="winCount">0</b></div>
-      <div class="status-line" id="statusLine" role="status" aria-live="polite">Демо-режим: выигрыши не начисляются на аккаунт.</div>
+      <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <section id="panel-cases" class="tab-panel bonus-coming" role="tabpanel" aria-labelledby="tab-cases" hidden>
-    <div class="coming-emblem" aria-hidden="true">◇</div><h2>КЕЙСЫ</h2><p>Раздел в разработке</p>
+  <section id="panel-cases" class="tab-panel case-panel" role="tabpanel" aria-labelledby="tab-cases" hidden>
+    <h2>КЕЙСЫ</h2>
+    <p>Один кейс в сутки</p>
+    <div class="case-viewport"><div class="case-track"></div><div class="case-pointer" aria-hidden="true"></div></div>
+    <button type="button" id="caseOpen" class="case-open" disabled>ОТКРЫТЬ КЕЙС</button>
+    <p id="caseStatus" role="status"></p>
+    <div id="caseResult" hidden aria-live="polite"></div>
   </section>
   <section id="panel-scratch" class="tab-panel bonus-coming" role="tabpanel" aria-labelledby="tab-scratch" hidden>
     <div class="coming-emblem" aria-hidden="true">✦</div><h2>СКРЕТЧ</h2><p>Раздел в разработке</p>
@@ -156,8 +162,12 @@
 </main>
 <footer class="footer"><div class="shell footinner"><p>© marsellex · С 2024 по настоящее время</p><nav class="links" aria-label="Полезные ссылки"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a></nav></div></footer>
 <div class="result-layer" id="resultLayer" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card" id="resultCard"><div class="result-badge" id="resultBadge">ТВОИ НАГРАДЫ</div><div class="result-glyph" id="resultGlyph">🏆</div><h2 id="resultTitle">ПОЛУЧЕН ПРИЗ</h2><p id="resultDescription"></p><div class="won-list" id="resultWins"></div><div class="result-mini"><b id="resultTier">КАТЕГОРИЯ: ЛЁГКАЯ</b><b id="resultStats">0 попаданий</b></div><button type="button" class="result-close" id="resultClose">ПОНЯТНО</button></div></div>
-<script src="profile-client.js?v=20261201"></script>
-<script>
+<script src="profile-client.js?v=bonus-20261201"></script>
+<script src="bonus-client.js?v=20261201"></script>
+<script src="bonus-cases.js?v=20261201"></script>
+<script src="bonus-notices.js?v=20261201"></script>
+<script type="module">
+import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
  const FALLBACK_PRIZES=[
@@ -175,7 +185,7 @@
  const arena=$('range'),layer=$('targets'),crosshair=$('crosshair'),start=$('startBtn');
  let settings={...DEFAULTS},catalog=FALLBACK_PRIZES,targets=[],bonus=null,mode='idle',deadline=0,lastFrame=0,lastShot=0,pressed=false;
  let aim={x:200,y:200},shotCount=0,hitCount=0,won=[],kills={easy:0,medium:0,hard:0},soundOn=true,audio=null,loaded=false;
- let roundToken=null;
+ let official=null,roundOrigin=0,shots=[],saving=false;
  let maxBonusUsed=0,nextBonus=0,bonusSpawnSerial=0,lastActive=null;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  function random(){if(crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}return Math.random()}
@@ -202,7 +212,7 @@
  function updateCounters(){$('winCount').textContent=kills.easy+kills.medium+kills.hard}
  function hpBar(o){o.hpEl.textContent=`HP ${Math.ceil(o.hp)}/${o.maxHp}`;o.barFill.style.width=(o.hp/o.maxHp*100)+'%';o.armorEl.textContent=`БРОНЯ ${Math.ceil(o.armor)}/${o.maxArmor}`;o.armorFill.style.width=o.maxArmor?o.armor/o.maxArmor*100+'%':'0%';o.armorBar.classList.toggle('no-armor',o.maxArmor===0)}
  function choosePrize(tier){const list=catalog.filter(p=>p.tier===tier);return list.length?pick(list):null}
- function makeTarget(tier,index,position){const prize=choosePrize(tier);if(!prize)return null;
+ function makeTarget(tier,index,position,chosen){const prize=chosen||choosePrize(tier);if(!prize)return null;
   const el=document.createElement('div');el.className='target '+tier;el.dataset.tier=tier;
   el.innerHTML=`<div class="health"><b class="hp-label"></b><span class="health-bar"><i></i></span></div><div class="armor-health"><b></b><span class="armor-track"><i></i></span></div><div class="orb"><span class="glyph"></span></div><span class="name"></span>`;
   layer.append(el);
@@ -236,10 +246,19 @@
   $('turretSwivel').style.transform=`translateX(-50%) rotate(${angle}deg)`;
   crosshair.style.left=aim.x+'px';crosshair.style.top=aim.y+'px';crosshair.style.display=e.pointerType==='touch'?'none':'block';
  }
- function fire(now){if(mode!=='running'||now-lastShot<65)return;lastShot=now;shotCount++;shotSound();
+ function fire(now){if(mode!=='running'||now>=deadline||now-lastShot<65)return;lastShot=now;shotCount++;shotSound();
   const gun=$('physicalTurret');gun.classList.remove('firing');void gun.offsetWidth;gun.classList.add('firing');setTimeout(()=>gun.classList.remove('firing'),100);
   let best=null,bestDistance=Infinity;
-  for(const o of targets){if(!o.alive)continue;const rect=o.el.querySelector('.orb').getBoundingClientRect(),a=arena.getBoundingClientRect();const cx=rect.left+rect.width*.5-a.left,cy=rect.top+rect.height*.5-a.top;
+  if (official) {
+    const time = Math.max(0,Math.floor(now-roundOrigin));
+    const x = aim.x/arena.clientWidth,y = aim.y/arena.clientHeight;
+    if (time>=official.duration*1000 || x<0 || x>1 || y<0 || y>1) return;
+    if (shots.length && time-shots.at(-1)[0]<65) return;
+    shots.push([time,Number(x.toFixed(5)),Number(y.toFixed(5))]);
+    for (const target of targets) target.health = target.hp+target.armor;
+    best = targetHit(targets,time,official.speed,shots.at(-1)[1],shots.at(-1)[2]);
+  }
+  if (!official) for(const o of targets){if(!o.alive)continue;const rect=o.el.querySelector('.orb').getBoundingClientRect(),a=arena.getBoundingClientRect();const cx=rect.left+rect.width*.5-a.left,cy=rect.top+rect.height*.5-a.top;
     const dist=Math.hypot(aim.x-cx,aim.y-cy);if(dist<(small()?34:47)&&dist<bestDistance){best=o;bestDistance=dist}}
   if(bonus){const r=bonus.el.getBoundingClientRect(),a=arena.getBoundingClientRect(),cx=r.left+r.width*.5-a.left,cy=r.top+r.height*.5-a.top;if(Math.hypot(aim.x-cx,aim.y-cy)<(small()?45:52)){
       takeBonus(bonus);hitPulse(aim.x,aim.y,false);return;
@@ -264,6 +283,18 @@
  function removeBonus(){if(bonus){bonus.el.remove();bonus=null}}
  function takeBonus(b){const room=Math.max(0,Number(settings.max_extra_seconds)-maxBonusUsed),amount=Math.min(room,b.value);if(amount){deadline+=amount*1000;maxBonusUsed+=amount;bonusSound();effect(b.x,b.y,'#ffe77a',13);textAt(b.x,b.y,'+'+amount+' СЕКУНД','time-award');status('Бонус времени: +'+amount+' секунд!',true)}else textAt(b.x,b.y,'ЛИМИТ ВРЕМЕНИ');removeBonus();nextBonus=performance.now()+Number(settings.bonus_interval)*1000}
  function step(now,dt){const d=dims(),pad=d.t*.5;
+  if (official) {
+    const time = Math.max(0,now-roundOrigin);
+    for (const target of targets) {
+      if (!target.alive) continue;
+      const [x,y] = targetPosition(target.slot,time,official.speed);
+      const orb = target.el.querySelector('.orb');
+      target.x = x*d.w;
+      target.y = y*d.h;
+      target.el.style.transform = `translate3d(${target.x-target.el.offsetWidth/2}px,${target.y-orb.offsetTop-orb.offsetHeight/2}px,0)`;
+    }
+    return;
+  }
   for(const o of targets){if(!o.alive){if(mode==='running'&&now>=o.respawnAt)spawnAgain(o);continue}
     const mult=mode==='running'?1:.22;o.x+=o.vx*dt*mult;o.y+=o.vy*dt*mult;
     if(o.x<pad||o.x>d.w-pad){o.x=clamp(o.x,pad,Math.max(pad,d.w-pad));o.vx*=-1}
@@ -272,29 +303,85 @@
   }
   if(bonus){bonus.x+=bonus.vx*dt;bonus.y+=bonus.vy*dt;const d=dims();if(bonus.x<42||bonus.x>d.w-42)bonus.vx*=-1;if(bonus.y<48||bonus.y>d.h-122)bonus.vy*=-1;moveBonus(bonus);if(now>=bonus.expiresAt){removeBonus();nextBonus=now+Number(settings.bonus_interval)*1000}}
  }
- function updateClock(now){const left=Math.max(0,(deadline-now)/1000);$('timeLeft').textContent=left.toFixed(1);$('timeLeft').classList.toggle('danger',left<=10);$('timeMeter').style.width=(Math.min(1,left/Number(settings.round_seconds))*100)+'%';return left}
+ function updateClock(now){const left=Math.max(0,(deadline-now)/1000);$('timeLeft').textContent=left.toFixed(1);$('timeLeft').classList.toggle('danger',left<=10);$('timeMeter').style.width=(Math.min(1,left/(official?.duration || Number(settings.round_seconds)))*100)+'%';return left}
  function tick(now){if(!lastFrame)lastFrame=now;const dt=clamp((now-lastFrame)/1000,0,.075);lastFrame=now;
-  if(mode==='running'){const left=updateClock(now);if(left<=0)finish();else{if(!bonus&&now>=nextBonus&&maxBonusUsed<Number(settings.max_extra_seconds)){timeBonus(now);nextBonus=now+Number(settings.bonus_interval)*1000}if(pressed)fire(now)}}
+  if(mode==='running'){const left=updateClock(now);if(left<=0)finish();else{if(!official&&!bonus&&now>=nextBonus&&maxBonusUsed<Number(settings.max_extra_seconds)){timeBonus(now);nextBonus=now+Number(settings.bonus_interval)*1000}if(pressed)fire(now)}}
   if(!document.hidden)step(now,dt);requestAnimationFrame(tick)
  }
- function resetGame(){mode='idle';pressed=false;lastShot=0;shotCount=hitCount=0;won=[];kills={easy:0,medium:0,hard:0};maxBonusUsed=0;removeBonus();
+ function resetGame(){official=null;shots=[];mode='idle';pressed=false;lastShot=0;shotCount=hitCount=0;won=[];kills={easy:0,medium:0,hard:0};maxBonusUsed=0;removeBonus();
   updateCounters();$('timeLeft').textContent=Number(settings.round_seconds).toFixed(1);$('timeMeter').style.width='100%';$('timeLeft').classList.remove('danger');$('rangeShield').classList.remove('hidden');$('resultLayer').hidden=true;
-  start.textContent='НАЧАТЬ ТИР';start.disabled=false;crosshair.style.display='none';status('');buildTargets();
+  start.textContent='НАЧАТЬ ТИР';start.disabled=false;crosshair.style.display='none';status(window.PoliceSession?.get()?'':'Войдите на сайт, чтобы получить призы за тир.');buildTargets();
  }
- function begin(){if(mode==='running'||!catalog.length)return;resetGame();mode='running';roundToken=window.PoliceSession?.get();const now=performance.now();deadline=now+Number(settings.round_seconds)*1000;nextBonus=now+Number(settings.bonus_interval)*1000;
-  start.textContent='ТИР ЗАПУЩЕН';start.disabled=true;arena.scrollIntoView({behavior:'smooth',block:'center'});$('rangeShield').classList.add('hidden');status('');tone(640,.16,'triangle',.05)
+ async function begin(){
+  if(mode==='running'||mode==='starting'||saving)return;
+  resetGame();
+  mode='starting';
+  start.disabled=true;
+  const session=window.PoliceSession?.get();
+  try {
+    if (session) {
+      const {result}=await PoliceBonus.write('range/start');
+      if(session!==window.PoliceSession.get()) throw Error('Сессия изменилась');
+      official=result;
+      layer.replaceChildren();
+      targets=result.targets.map(p => {
+        const target=makeTarget(p.tier,p.slot,null,p);
+        target.slot=p.slot;
+        return target;
+      });
+    }
+  } catch(error) {
+    resetGame();
+    status(error.message);
+    return;
+  }
+  const now=performance.now();
+  const duration=official?.duration || Number(settings.round_seconds);
+  const remaining=official?Math.max(0,Math.min(duration*1000,official.remaining_ms)):duration*1000;
+  deadline=now+remaining;
+  roundOrigin=deadline-duration*1000;
+  nextBonus=now+Number(settings.bonus_interval)*1000;
+  mode='running';
+  start.textContent='ТИР ЗАПУЩЕН';start.disabled=true;arena.scrollIntoView({behavior:'smooth',block:'center'});
+  $('rangeShield').classList.add('hidden');status('');tone(640,.16,'triangle',.05);
  }
- function finish(){if(mode!=='running')return;mode='finished';pressed=false;removeBonus();start.disabled=false;start.textContent='ИГРАТЬ СНОВА';$('timeLeft').textContent='0.0';$('timeMeter').style.width='0%';
-  const fallback=!won.length;
-  if(fallback){const p=choosePrize('easy')||pick(FALLBACK_PRIZES.filter(x=>x.tier==='easy'));won.push({...p});updateCounters()}
+ async function finish(){
+  if(mode!=='running')return;
+  mode='finished';pressed=false;removeBonus();
+  $('timeLeft').textContent='0.0';$('timeMeter').style.width='0%';
+  const fallback=!official&&!won.length;
+  if(fallback){const p=choosePrize('easy')||pick(FALLBACK_PRIZES.filter(x=>x.tier==='easy'));won.push({...p})}
   const list=$('resultWins');list.innerHTML=won.map((p,i)=>`<div class="won-item ${escapeHtml(p.tier)}"><div class="won-pic">${imageMarkup(p)}</div><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(CATEGORIES[p.tier]?.name||'ПРИЗ')}</small></div><em>#${i+1}</em></div>`).join('');
-  window.PoliceProfile?.rangeRound(won.map(prize=>prize.id),roundToken).catch(()=>{
-    if(mode==='finished')status('Не удалось сохранить историю этого раунда.',false);
-  });
-  $('resultBadge').textContent=fallback?'ГАРАНТИРОВАННЫЙ ЛЁГКИЙ ПРИЗ':'ИТОГ ТИРА';$('resultTitle').textContent=fallback?'ВЫПАЛ ПРИЗ':'ТВОИ НАГРАДЫ · '+won.length;
-  $('resultDescription').textContent=fallback?'Ты не уничтожил ни одной цели, поэтому получил случайный лёгкий приз. Демонстрационная награда.':'Каждая уничтоженная цель принесла свой приз. Это демо, награды пока не выдаются аккаунтам.';
+  $('resultBadge').textContent=official?'ИТОГ ТИРА':'ДЕМО ТИРА';
+  $('resultTitle').textContent=won.length?'ТВОИ НАГРАДЫ · '+won.length:'ПРИЗОВ НЕТ';
+  $('resultDescription').textContent=official?'Подтверждаем результат…':'Войдите на сайт, чтобы играть на призы.';
   $('resultTier').textContent='ПРИЗОВ: '+won.length;$('resultStats').textContent=hitCount+' попаданий · '+shotCount+' выстрелов';
-  $('resultLayer').hidden=false;lastActive=document.activeElement;$('resultClose').focus();status('');tone(970,.24,'triangle',.04)
+  $('resultLayer').hidden=false;lastActive=document.activeElement;$('resultClose').focus();tone(970,.24,'triangle',.04)
+  if (official) {
+    saving=true;
+    const payload={id:official.id,shots};
+    const saveResult=async () => {
+      // Allow time for the server clock to pass the end of the round.
+      await new Promise(resolve => setTimeout(resolve,300));
+      const {result}=await PoliceBonus.write('range/finish',payload);
+      $('resultDescription').textContent=result.length ? 'Призы добавлены в профиль и ожидают выдачи.' : 'В этом раунде призов нет.';
+      if (result.length) status('Призы ожидают выдачи в профиле.',true);
+    };
+    try {
+      await saveResult();
+    } catch (error) {
+      $('resultDescription').textContent=error.message;
+      status(error.message);
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='sub-btn';retry.textContent='Повторить отправку';
+      retry.onclick=async () => {
+        retry.disabled=true;
+        try {await saveResult();retry.remove()} catch (failure) {status(failure.message);retry.disabled=false}
+      };
+      $('statusLine').append(' ',retry);
+    } finally {saving=false}
+  }
+  start.disabled=false;start.textContent='ИГРАТЬ СНОВА';
  }
  function close(){ $('resultLayer').hidden=true;start.focus() }
  async function loadCatalog(){try{
@@ -314,15 +401,17 @@
  $('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'♫ Звук: ВКЛ':'♫ Звук: ВЫКЛ';$('soundToggle').setAttribute('aria-pressed',String(soundOn))});
  const bonusTabs=['roulette','cases','scratch','contests'];
  function setBonusTab(tab){
-   if(!bonusTabs.includes(tab)||(mode==='running'&&tab!=='roulette'))return;
+   if(!bonusTabs.includes(tab)||(['running','starting'].includes(mode)&&tab!=='roulette'))return;
    for(const item of bonusTabs){
      const active=item===tab;
      $('tab-'+item).setAttribute('aria-selected',String(active));
      $('panel-'+item).hidden=!active;
    }
+   window.PoliceCases.activate(tab==='cases');
  }
  for(const item of bonusTabs){$('tab-'+item).addEventListener('click',()=>setBonusTab(item));}
- window.addEventListener('resize',()=>{targets.forEach(positionTarget);if(bonus)moveBonus(bonus)});
+ window.addEventListener('resize',()=>{if(!official)targets.forEach(positionTarget);if(bonus)moveBonus(bonus)});
+ window.addEventListener('pd-session-changed',()=>{if(mode==='idle')resetGame()});
  resetGame();requestAnimationFrame(tick);loadCatalog();
 })();
 </script>

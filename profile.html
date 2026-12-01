@@ -11,11 +11,15 @@
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
   <link rel="stylesheet" href="profile.css?v=20261201">
   <script src="site-session.js" defer></script>
-  <script src="public-data.js?v=profile-20261201" defer></script>
+  <script src="public-data.js?v=bonus-20261201" defer></script>
   <script src="role-ui.js?v=profile-20261201" defer></script>
-  <script src="profile-client.js?v=20261201" defer></script>
-  <script src="portal-docks.js?v=profile-20261201" defer></script>
-  <script src="profile.js?v=20261201" defer></script>
+  <script src="profile-client.js?v=bonus-20261201" defer></script>
+  <script src="portal-docks.js?v=bonus-20261201" defer></script>
+  <script src="bonus-client.js?v=20261201" defer></script>
+  <script src="bonus-profile.js?v=20261201" defer></script>
+  <script src="bonus-notices.js?v=20261201" defer></script>
+  <script src="profile.js?v=bonus-20261201" defer></script>
+<link rel="stylesheet" href="bonus-rewards.css?v=20261201">
 </head>
 <body class="personal-page">
 
@@ -46,6 +50,13 @@
       </aside>
       <section id="personalRewards" class="personal-panel">
         <h2>Награды</h2>
+        <div id="personalBonusRewards">
+          <h3>Кейсы и тир</h3>
+          <p data-case-count></p>
+          <ul class="bonus-reward-list"></ul>
+          <p role="status"></p>
+          <button type="button" class="personal-button" hidden>Ещё призы</button>
+        </div>
         <p id="personalRewardTotal"></p>
         <ol id="personalRewardList"></ol>
         <button id="personalMore" type="button" class="personal-button" hidden>Ещё награды</button>

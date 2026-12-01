@@ -81,7 +81,10 @@
   byId('closeSearch').addEventListener('click',hideSearch);
   results.addEventListener('click',event => {if (event.target.closest('a')) hideSearch();});
   overlay.addEventListener('click',event => {if (event.target === overlay) hideSearch();});
-  byId('bellBtn').addEventListener('click',() => notify('Новых уведомлений нет'));
+  byId('bellBtn').addEventListener('click',() => {
+    if (window.PoliceBonusNotices) window.PoliceBonusNotices.open();
+    else notify('Новых уведомлений нет');
+  });
 
   function setMenu(open) {
     menu.classList.toggle('hidden',!open);
