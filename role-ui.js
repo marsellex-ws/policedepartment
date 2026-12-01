@@ -129,7 +129,7 @@
    const m=meta(user),shell=document.createElement('div');shell.className='pd-role-shell';
    const canAdmin=['developer','admin','minister'].includes(user.role);
    const adminHref=user.role==='minister'?'admin.html#roles':'admin.html';
-   shell.innerHTML=`<div class="pd-role-identity"><button type="button" class="pd-role-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Открыть меню профиля"><img class="pd-role-avatar" alt="Аватар" src="${escape(user.avatar_url||IMG)}"><span class="pd-role-text"><strong class="pd-role-nick">${escape(user.nickname||user.login)}</strong><img class="pd-role-image" alt="${escape(m.title)}" src="${escape(m.src)}"></span></button></div><div class="pd-role-menu" hidden>${canAdmin?`<a href="${adminHref}">⚙ Админка</a>`:''}<button type="button" data-logout>Выйти</button></div>`;
+   shell.innerHTML=`<div class="pd-role-identity"><button type="button" class="pd-role-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Открыть меню профиля"><img class="pd-role-avatar" alt="Аватар" src="${escape(user.avatar_url||IMG)}"><span class="pd-role-text"><strong class="pd-role-nick">${escape(user.nickname||user.login)}</strong><img class="pd-role-image" alt="${escape(m.title)}" src="${escape(m.src)}"></span></button></div><div class="pd-role-menu" hidden><a href="profile.html">Профиль</a><a href="profile.html#settings">Настройки</a>${canAdmin?`<a href="${adminHref}">⚙ Админка</a>`:''}<button type="button" data-logout>Выйти</button></div>`;
    shell.querySelector('.pd-role-avatar').onerror=brokenAvatar;
    const trigger=shell.querySelector('.pd-role-trigger'),menu=shell.querySelector('.pd-role-menu');
    trigger.onclick=()=>{

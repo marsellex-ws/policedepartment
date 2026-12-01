@@ -1,0 +1,54 @@
+.personal-page {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #071321;
+  color: #e7f2fe;
+  font: 15px/1.5 system-ui,sans-serif;
+  color-scheme: dark;
+}
+.personal-page * { box-sizing: border-box; }
+.personal-page [hidden], .personal-page .hidden { display: none !important; }
+.personal-page .shell { width: min(1320px,calc(100% - 34px)); margin-inline: auto; }
+.personal-page a { color: #b7dfff; text-decoration: none; }
+.personal-wrap { flex: 1; width: min(1040px,calc(100% - 30px)); margin: 24px auto 42px; }
+.personal-cover {
+  height: clamp(155px,26vw,300px);
+  border: 1px solid #335875;
+  border-radius: 16px;
+  background: linear-gradient(0deg,#07132191,transparent),url("png_police_site/hero_night.webp") 65% center/cover;
+}
+.personal-identity { display: flex; align-items: flex-start; gap: 14px; padding: 0 18px 14px; margin-top: -28px; position: relative; }
+.personal-identity img { width: 85px; aspect-ratio: 1; object-fit: cover; border: 3px solid #0a1a2c; border-radius: 17px; background: #19304a; }
+.personal-identity h1 { margin: 5px 0 2px; font-size: clamp(22px,4vw,36px); line-height: 1.15; overflow-wrap: anywhere; }
+#personalLogin { width: fit-content; margin: 0; padding: 4px 10px; border: 1px solid #4a81ae; border-radius: 8px; background: #122e49; color: #b9ddff; font-weight: 750; }
+#personalJoined { margin: 5px 0 0; color: #aec8de; }
+.personal-nav { display: flex; gap: 8px; margin: 11px 0; }
+.personal-settings-nav { display: grid; gap: 4px; }
+.personal-nav a,.personal-settings-nav a { padding: 7px 10px; border-radius: 7px; }
+.personal-page a[aria-current=page] { background: #1b436b; color: #fff; }
+.personal-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 12px; }
+.personal-grid:has(#personalSettingsNav:not([hidden])) { grid-template-columns: minmax(145px,220px) minmax(0,1fr); }
+.personal-panel { min-width: 0; padding: 12px 15px; border: 1px solid #305570; border-radius: 12px; background: #102238; }
+.personal-panel h2 { margin: 0 0 8px; font-size: 17px; }
+.personal-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; }
+.personal-stats div { padding: 8px; border: 1px solid #385674; border-radius: 7px; background: #0c192a; }
+.personal-stats dt,#personalRewardList small { color: #abcdde; font-size: 12px; }
+.personal-stats dd { margin: 2px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+#personalRewardTotal { color: #a7dbff; font-weight: 750; }
+#personalRewardList { margin: 7px 0; padding: 0; list-style: none; }
+#personalRewardList li { display: flex; justify-content: space-between; gap: 5px; padding: 6px 0; border-top: 1px solid #34516a; overflow-wrap: anywhere; }
+#personalRewardList small { display: block; }
+.personal-panel form,.personal-password { display: grid; justify-items: start; gap: 6px; margin-bottom: 12px; }
+.personal-panel label { display: grid; gap: 4px; width: min(100%,400px); }
+.personal-panel input,.personal-button { padding: 7px 10px; border: 1px solid #497598; border-radius: 7px; background: #0b1c2d; color: #e8f4ff; font: inherit; }
+.personal-button { background: #1a4871; cursor: pointer; }
+.personal-status { color: #b5cfe5; }
+.personal-status:empty { display: none; }
+@media(max-width:620px) {
+  .personal-grid,.personal-grid:has(#personalSettingsNav:not([hidden])) { grid-template-columns: minmax(0,1fr); }
+  .personal-settings-nav { display: flex; flex-wrap: wrap; }
+  .personal-identity { padding-inline: 8px; }
+  .personal-identity img { width: 64px; }
+}

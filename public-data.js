@@ -109,6 +109,10 @@
       p_session_token:requireSession(), p_department:department,
       p_archived:archived, p_offset:offset, p_id:id
     }),
+    leadershipAccess: () => callRpc('pd_leadership_access', {p_session_token:requireSession()}),
+    personalProfile: (offset = 0) => callRpc('pd_self_profile', {
+      p_session_token:requireSession(), p_offset:offset
+    }),
     adminNews: offset => callRpc('pd_admin_news', {
       p_session_token:requireSession(), p_offset:offset
     }),

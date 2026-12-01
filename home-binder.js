@@ -95,6 +95,7 @@
       appearance(item, link, palette[index % palette.length]);
       const anchor = create('a', 'binder-download');
       anchor.href = href;
+      anchor.addEventListener('click', () => window.PoliceProfile?.visit('binder'));
       buttonLabel(anchor, link);
       item.append(anchor);
 

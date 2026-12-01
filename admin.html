@@ -292,7 +292,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=personnel-20261130"></script>
+  <script src="public-data.js?v=profile-20261201"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -323,7 +323,7 @@ header.header a.brand.pd-unified-brand strong{
 <header class="header"><div class="shell header-inner">
   <a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a>
   <nav class="nav" id="nav"></nav>
-  <div class="head-actions"><button type="button" class="head-search" id="headerSearch" title="Найти раздел" aria-label="Найти раздел" aria-haspopup="dialog" aria-controls="searchOverlay"><img src="png_police_site/search.png" class="button-icon" alt="" width="22" height="22"></button><button class="icon-btn" id="bellBtn" aria-label="Уведомления"><img class="button-icon" src="png_police_site/notifications.png" alt="" width="21" height="21"></button><button class="account" id="openLogin" type="button"><img class="button-icon" src="png_police_site/profile.png" alt="" width="18" height="18">Войти</button><div class="pd-profile hidden" id="pdProfile"><img src="png_police_site/profile.png" id="pdAvatar" alt="Аватар"><button id="pdProfileToggle" class="pd-profile-toggle" type="button" aria-expanded="false"><strong id="pdNick"></strong><small id="pdRole"></small></button><div id="pdProfileMenu" class="pd-profile-menu hidden"><button id="pdAdminOpen" type="button" class="hidden">⚙ Админка</button><button id="pdLogout" type="button">Выйти</button></div></div></div>
+  <div class="head-actions"><button type="button" class="head-search" id="headerSearch" title="Найти раздел" aria-label="Найти раздел" aria-haspopup="dialog" aria-controls="searchOverlay"><img src="png_police_site/search.png" class="button-icon" alt="" width="22" height="22"></button><button class="icon-btn" id="bellBtn" aria-label="Уведомления"><img class="button-icon" src="png_police_site/notifications.png" alt="" width="21" height="21"></button><button class="account" id="openLogin" type="button"><img class="button-icon" src="png_police_site/profile.png" alt="" width="18" height="18">Войти</button><div class="pd-profile hidden" id="pdProfile"><img src="png_police_site/profile.png" id="pdAvatar" alt="Аватар"><button id="pdProfileToggle" class="pd-profile-toggle" type="button" aria-expanded="false"><strong id="pdNick"></strong><small id="pdRole"></small></button><div id="pdProfileMenu" class="pd-profile-menu hidden"><a href="profile.html">Профиль</a><a href="profile.html#settings">Настройки</a><button id="pdAdminOpen" type="button" class="hidden">⚙ Админка</button><button id="pdLogout" type="button">Выйти</button></div></div></div>
 </div></header>
 <main id="top">
 <section class="hero"><div class="hero-art" aria-hidden="true"><span class="emergency blue"></span><span class="emergency red"></span></div>
@@ -356,7 +356,14 @@ header.header a.brand.pd-unified-brand strong{
     <form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form>
     </div></section>
   </div>
-  <div id="pdAdminLeadership" class="hidden"><div id="pdLeadershipEditor"></div></div>
+  <div id="pdAdminLeadership" class="hidden"><div id="pdLeadershipEditor"></div>
+    <form class="pd-admin-card pd-admin-form" id="pdChiefActivityEdit" hidden>
+      <h3>Активность шефов</h3>
+      <label>Департамент<select name="department"><option value="LSPD">ЛСПД</option><option value="SFPD">СФПД</option><option value="LVPD">ЛВПД</option></select></label>
+      <label>Дата<input name="date" type="date" required></label>
+      <label>АО<input name="ao" type="number" min="0" max="100000" step="1" required></label>
+      <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить АО</button>
+    </form></div>
   <section id="pdAdminBinder" class="pd-admin-card hidden" aria-label="Главная страница">
     <div class="pd-admin-card-head"><h3>Главная страница</h3></div>
     <form class="binder-admin-form" id="binderSettings">
@@ -719,6 +726,7 @@ const roleLabels={developer:'Разработчик',admin:'Администра
 const defaultAvatar='png_police_site/profile.png';
 let users=[],selected=null,leadership=[],chiefs=[],currentTab='users',adminUser=null;
 let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
+let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
 const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','quests','personnel'];
@@ -749,7 +757,7 @@ async function openAdmin(){
    document.querySelectorAll('[data-pd-tab]').forEach(button=>{
      const tab=button.dataset.pdTab;
      button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
-       adminUser.role==='minister'&&!['roles','quests'].includes(tab));
+       adminUser.role==='minister'&&!['roles','quests','handbook','leadership'].includes(tab));
    });
    setTab(linkedTab());
  }catch(e){
@@ -793,8 +801,10 @@ function showMessage(text){error('');const toast=$('toast');toast.textContent=te
 function loadLeadership(){
  if(!leadershipLoad){
    leadershipLoad=Promise.all([
-     window.PolicePublicData.leadership(),window.PolicePublicData.leadershipOrder(),window.PolicePublicData.chiefs()
-   ]).then(([items,layout,activity])=>{
+     window.PolicePublicData.leadership(),window.PolicePublicData.leadershipOrder(),window.PolicePublicData.chiefs(),
+     adminUser.role==='minister'?window.PolicePublicData.leadershipAccess():Promise.resolve({slots:[]})
+   ]).then(([items,layout,activity,locked])=>{
+     lockedLeadership=new Set(locked.slots);
      leadership=items;leadershipLayout=layout;chiefs=activity.items;renderLeadershipEditors();
    }).finally(()=>{leadershipLoad=null});
  }
@@ -880,6 +890,7 @@ function renderLeadershipEditors(){
 
  ]});}).join('')}</div></section>`).join('');
  setupEditors(host,async(slot,data)=>{
+   if(lockedLeadership.has(slot))return;
    data.gender=data.gender||leadership.find(x=>x.slot===slot)?.gender||'male';
    if(chiefDepartment[slot]){
      data.appointed_on=data.appointed_on||null;
@@ -891,6 +902,19 @@ function renderLeadershipEditors(){
    if(r.chief)chiefs=chiefs.filter(x=>x.department!==r.chief.department).concat(r.chief);
    applyLeadershipOrder();
  });
+ for(const slot of lockedLeadership){
+   const card=host.querySelector(`[data-pd-editor="${slot}"]`);
+   if(!card)continue;
+   for(const input of card.querySelectorAll('input,select,button'))input.disabled=true;
+   card.querySelector('.pd-edit-avatar span').textContent='Редактирует администрация';
+ }
+ const activityForm=$('pdChiefActivityEdit');
+ activityForm.elements.date.max=window.PoliceChiefTerms.dateForElapsed(0);
+ for(const option of activityForm.elements.department.options)
+   option.disabled=lockedLeadership.has('leader_'+option.value.toLowerCase());
+ activityForm.hidden=[...activityForm.elements.department.options].every(option=>option.disabled);
+ if(!activityForm.hidden&&activityForm.elements.department.selectedOptions[0]?.disabled)
+   activityForm.elements.department.value=[...activityForm.elements.department.options].find(option=>!option.disabled).value;
  applyLeadershipOrder();
 }
 function applyLeadershipOrder(){
@@ -901,8 +925,8 @@ function applyLeadershipOrder(){
    line.ids.forEach((slot,index)=>{
      const card=cards.get(slot);
      if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null);
-     card.querySelector('[data-pd-move="-1"]').disabled=movingLeadership||index===0;
-     card.querySelector('[data-pd-move="1"]').disabled=movingLeadership||index===line.ids.length-1;
+     card.querySelector('[data-pd-move="-1"]').disabled=movingLeadership||index===0||lockedLeadership.has(slot)||lockedLeadership.has(line.ids[index-1]);
+     card.querySelector('[data-pd-move="1"]').disabled=movingLeadership||index===line.ids.length-1||lockedLeadership.has(slot)||lockedLeadership.has(line.ids[index+1]);
    });
  }
 }
@@ -962,9 +986,20 @@ async function fillFromSheet(button){
  }catch(e){feedback.textContent=e.message}
  finally{button.disabled=false}
 }
+$('pdChiefActivityEdit').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=event.submitter;
+ const {department,date,ao}=Object.fromEntries(new FormData(form));
+ button.disabled=true;
+ try{
+   await req('/api/portal/admin/chiefs/'+department+'/activity','PUT',{date,ao:Number(ao)});
+   showMessage('Активность сохранена');
+ }catch(e){error(e.message)}
+ finally{button.disabled=false}
+});
 function setTab(tab){
  if(adminUser?.role==='leader')tab='quests';
- if(adminUser?.role==='minister'&&!['roles','quests'].includes(tab))tab='quests';
+ if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership'].includes(tab))tab='quests';
  if(!adminTabs.includes(tab))return;
  currentTab=tab;
  document.querySelectorAll('[data-pd-tab]').forEach(b=>{

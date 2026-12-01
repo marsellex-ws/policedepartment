@@ -137,6 +137,7 @@
       const reply = await PolicePublicData.session(session);
       if (session !== token) return;
       user = reply.user;
+      window.PoliceProfile?.visit('site');
       restoreAttempts = 0;
     } catch (error) {
       if (session !== token) return;
