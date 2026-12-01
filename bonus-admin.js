@@ -9,96 +9,31 @@
   const list = queue.querySelector('ul');
   const more = queue.querySelector('button');
   const message = queue.querySelector('[role=status]');
-  const types = {item:'Предмет',money:'Деньги',pardon:'Снятие наказания',perk:'Бонус'};
   queue.querySelector('.bonus-tools').prepend(filter);
   let saveRequest;
   let savedVersion;
   let cursor;
   let request = 0;
 
-  function input(name,value,type,limits = {}) {
-    const el = node(type === 'textarea' ? 'textarea' : 'input');
-    if (type !== 'textarea') el.type = type;
-    el.name = name;
-    Object.assign(el,limits);
-    el.value = value ?? '';
-    return el;
-  }
-  function field(name,value) {
-    const label = node('label',name);
-    label.append(value);
-    return label;
-  }
-  function addPrize(container,key,record = {}) {
-    const row = node('div',null,'bonus-case-fields');
-    const choices = key === 'money' ? {money:types.money} : key === 'loyal' ? {pardon:types.pardon,perk:types.perk} : types;
-    const kind = select(choices,record.kind || Object.keys(choices)[0],'Тип приза');
-    kind.name = 'kind';
-    const title = input('title',record.title,'text',{maxLength:120});
-    const money = input('amount',record.amount,'number',{min:1,max:1000000000});
-    const titleField = field('Название',title);
-    const moneyField = field('Сумма в виртах',money);
-    const description = field('Описание',input('description',record.description,'textarea',{maxLength:1000,rows:2}));
-    const image = field('Картинка (HTTPS-ссылка)',input('image_url',record.image_url,'url',{maxLength:1000}));
-    const remove = node('button','Убрать приз','pd-admin-btn pd-admin-ghost');
-    remove.type = 'button';
-    remove.onclick = () => row.remove();
-    function sync(){
-      const cash = kind.value === 'money';
-      titleField.hidden = cash;
-      moneyField.hidden = !cash;
-      title.disabled = cash;
-      title.required = !cash;
-      money.disabled = !cash;
-      money.required = cash;
-      description.hidden = key === 'money';
-      image.hidden = key === 'money';
-    }
-    kind.onchange = sync;
-    sync();
-    row.append(field('Тип приза',kind),titleField,moneyField,description,image,remove);
-    container.append(row);
-  }
   function renderConfig(data) {
     savedVersion = data.version;
     entries.replaceChildren(...data.cases.map(item => {
-      const panel = node('details');
-      panel.dataset.key = item.key;
-      const label = node('summary');
-      const chance = input('chance',item.chance,'number',{min:1,max:90,required:true});
-      const refreshLabel = () => label.textContent = cases[item.key]+' · '+chance.value+'%';
-      chance.oninput = refreshLabel;
-      refreshLabel();
-      const prizes = node('div');
-      for (const prize of item.prizes) addPrize(prizes,item.key,prize);
-      const add = node('button','+ Добавить приз','pd-admin-btn pd-admin-ghost');
-      add.type = 'button';
-      add.onclick = () => {
-        if (prizes.childElementCount < 20) addPrize(prizes,item.key);
-      };
-      panel.append(label,field('Шанс, %',chance),prizes,add);
-      return panel;
+      const label = node('label',cases[item.key]);
+      const chance = node('input');
+      Object.assign(chance,{name:item.key, type:'number', min:1, max:90, required:true, value:item.chance});
+      chance.setAttribute('aria-label',cases[item.key]+' — шанс, %');
+      label.append(chance);
+      return label;
     }));
   }
-  config.addEventListener('invalid',event => {
-    const panel = event.target.closest('details');
-    if (panel) panel.open = true;
-  },true);
   config.addEventListener('submit',async event => {
     event.preventDefault();
-    const rows = [...entries.querySelectorAll('details')].map(panel => {
-      const prizes = [...panel.querySelectorAll('.bonus-case-fields')].map(row => {
-        const data = Object.fromEntries([...row.querySelectorAll('[name]:not(:disabled)')].map(el => [el.name,el.value]));
-        if (data.kind === 'money') data.amount = Number(data.amount);
-        return data;
-      });
-      return {key:panel.dataset.key,chance:Number(panel.querySelector('[name=chance]').value),prizes};
-    });
+    const rows = [...entries.querySelectorAll('input')].map(input => ({key:input.name,chance:input.valueAsNumber}));
     event.submitter.disabled = true;
     try {
       const {result} = await saveRequest('/api/portal/admin/bonus/config','PUT',{cases:rows,version:savedVersion});
       savedVersion = result.version;
-      configMessage.textContent = 'Настройки сохранены';
+      configMessage.textContent = 'Шансы сохранены';
     } catch (error) {
       configMessage.textContent = error.message;
     } finally {
