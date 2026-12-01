@@ -95,6 +95,16 @@
       if (!Array.isArray(settings?.links)) throw Error('Настройки биндера недоступны');
       return settings;
     },
+    async binderGuides(edit = false) {
+      const data = await callRpc('pd_binder_guide_read',edit ? {p_session_token:requireSession()} : {});
+      return data.items;
+    },
+    async binderGuide(id,edit = false) {
+      const data = await callRpc('pd_binder_guide_read',{
+        p_id:id,...(edit ? {p_session_token:requireSession()} : {})
+      });
+      return data.section;
+    },
     newsPreviews: () => readRows(url('pd_news_posts', {
       select:newsPreview, order:'created_at.desc,id.desc', limit:3
     })),

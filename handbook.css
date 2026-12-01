@@ -101,3 +101,13 @@
 }
 .handbook-admin .handbook-important-control { display: flex; align-items: center; gap: 7px; }
 .handbook-admin .handbook-important-control input { width: auto; accent-color: #e96784; }
+
+.binder-guide-page [hidden]{display:none}
+.binder-guide-page .handbook-sidebar h2{margin:0 0 14px;font-size:1.05rem}
+.binder-guide-links{display:grid;gap:4px}
+.binder-guide-links h3{margin:10px 0 0;padding:4px 8px;color:#a6bfd8;font-size:.81rem;text-transform:uppercase}
+.binder-guide-links .binder-guide-important{color:#ffd2d4;background:#592838;border-radius:6px}
+.binder-guide-links a{padding:7px 8px;border-radius:7px;color:#d4e4f7;overflow-wrap:anywhere}
+.binder-guide-links a:is(:hover,[aria-current=page]){background:#23496d;color:#fff}
+.handbook-section .binder-guide-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.binder-guide-download{display:inline-block;padding:8px 12px;border:1px solid #6aa1ca;border-radius:8px;background:#1a4770;color:#e4f4ff;font-weight:700}
