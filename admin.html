@@ -249,6 +249,9 @@ header.header a.brand.pd-unified-brand strong{
  .pd-leadership-order-controls{display:flex;gap:6px;align-items:center;flex-shrink:0}
  .pd-leadership-order-controls button{width:34px;height:34px;padding:0;font-size:17px}
  .pd-leadership-order-controls button:disabled{opacity:.34;cursor:default}
+#pdChiefVk[hidden]{display:none}
+.pd-chief-vk-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:8px}
+.pd-chief-vk-fields textarea{width:100%;box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
 <link rel="stylesheet" href="admin-workspace.css?v=catalog-20261201">
@@ -260,7 +263,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=catalog-20261201"></script>
+  <script src="public-data.js?v=chief-vk-20261201"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -335,6 +338,21 @@ header.header a.brand.pd-unified-brand strong{
         <button type="button" id="pdChiefCollectorKey" class="pd-admin-btn pd-admin-primary">Скачать новый ключ</button>
       </div>
       <p class="pd-hint" id="pdChiefCollectorStatus" role="status"></p>
+    </section>
+    <section class="pd-admin-card" id="pdChiefVk" hidden>
+      <div class="pd-admin-card-head"><h3>Уведомления об АШ в ВК</h3></div>
+      <p class="pd-hint">Укажите ключ сообщества с доступом к сообщениям. Получатели должны разрешить сообществу писать им.</p>
+      <p class="pd-hint" data-vk-state></p>
+      <form class="pd-admin-form">
+        <fieldset class="pd-chief-vk-fields" disabled>
+          <label><input name="enabled" type="checkbox"> Отправлять уведомления</label>
+          <label>Ключ сообщества<input name="token" type="password" maxlength="512" autocomplete="new-password"></label>
+          <label>Получатели<textarea name="recipients" rows="4" maxlength="2600" placeholder="ID или https://vk.ru/id123456 · по одному в строке"></textarea></label>
+          <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить</button>
+        </fieldset>
+        <button type="button" class="pd-admin-btn pd-admin-ghost" data-chief-vk-reload>Обновить статус</button>
+        <p class="pd-hint" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </div>
   <section id="pdAdminBinder" class="pd-admin-card hidden" aria-label="Главная страница">
@@ -756,6 +774,7 @@ restore();
 <script src="bonus-client.js?v=catalog-20261201"></script>
 <script src="bonus-admin.js?v=catalog-20261201"></script>
 <script src="prize-catalog.js?v=20261201"></script>
+<script src="chief-vk-admin.js?v=20261201"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
@@ -1066,7 +1085,10 @@ function setTab(tab){
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
    usersLoad=loadUsers().then(()=>{usersReady=true}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
  }
- if(tab==='leadership'&&adminUser&&!leadershipLayout)loadLeadership().catch(e=>error(e.message));
+ if(tab==='leadership'&&adminUser){
+   if(!leadershipLayout)loadLeadership().catch(e=>error(e.message));
+   window.PoliceChiefVkAdmin?.init(req,adminUser.role);
+ }
  if(tab==='roles')window.PoliceRoleManager?.init();
  if(tab==='handbook')window.PoliceHandbookAdmin?.init(req);
  if(tab==='binder')window.PoliceBinderAdmin?.init(req,adminUser?.role);
