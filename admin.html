@@ -288,7 +288,7 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="personnel-files.css?v=20261130">
 <link rel="stylesheet" href="news.css?v=buffer-20261130">
 <script src="news.js?v=buffer-20261130" defer></script>
-<link rel="stylesheet" href="home-binder.css?v=quick-20261130">
+<link rel="stylesheet" href="home-binder.css?v=dock-20261201">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
@@ -361,9 +361,16 @@ header.header a.brand.pd-unified-brand strong{
     <div class="pd-admin-card-head"><h3>Главная страница</h3></div>
     <form class="binder-admin-form" id="binderSettings">
       <fieldset disabled>
-        <h4>Кнопки панели</h4>
-        <div class="binder-editor-list" data-panel-buttons></div>
-        <button type="button" class="pd-admin-btn pd-admin-ghost" data-binder-add>Добавить кнопку</button>
+        <h4>Скачать биндер</h4>
+        <div class="binder-edit-fields" data-binder-decoration>
+          <label>Цвет фона значка<input name="dock_color" type="color"></label>
+          <label>Картинка фона с компьютера<input name="dock_file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <label>Ссылка на фон<input name="dock_background" type="url" maxlength="700"></label>
+        </div>
+        <div class="binder-edit-options">
+          <div class="binder-editor-list" data-panel-links></div>
+          <button type="button" class="pd-admin-btn pd-admin-ghost" data-panel-add-link>Добавить биндер</button>
+        </div>
         <h4>Порядок плашек</h4>
         <div class="binder-editor-list binder-tile-list" data-panel-tiles></div>
         <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить</button>
@@ -378,17 +385,13 @@ header.header a.brand.pd-unified-brand strong{
           <summary></summary>
           <div class="binder-edit-fields">
             <label>Подпись<input name="label" type="text" required maxlength="80"></label>
-            <label data-panel-type>Тип<select name="type"><option value="link">Простая кнопка</option><option value="list">Список</option></select></label>
+            <label class="binder-enabled"><input name="enabled" type="checkbox" checked> Активен</label>
             <label>Цвет фона<input name="background_color" type="color"></label>
             <label>Картинка<input name="image_file" type="file" accept="image/png,image/jpeg,image/webp"></label>
             <label>Ссылка на картинку<input name="image_url" type="url" maxlength="700"></label>
             <label>Картинка фона (URL)<input name="background_url" type="url" maxlength="700"></label>
             <label data-panel-url>Ссылка<input name="url" type="url" required maxlength="1500"></label>
             <label data-panel-tutorial>Ссылка на обучение<input name="tutorial_url" type="url" maxlength="1500"></label>
-          </div>
-          <div class="binder-edit-options" data-panel-options hidden>
-            <div class="binder-editor-list" data-panel-links></div>
-            <button type="button" class="pd-admin-btn pd-admin-ghost" data-panel-add-link>Добавить ссылку</button>
           </div>
         </details>
       </div>
@@ -706,7 +709,7 @@ restore();
 <script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=20261130"></script>
 <script src="news-admin.js?v=buffer-20261130"></script>
-<script src="home-binder.js?v=quick-20261130"></script>
+<script src="home-binder.js?v=dock-20261201"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';

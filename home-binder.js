@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const maxButtons = 8;
+  const binderName = 'Скачать биндер';
   const maxLinks = 12;
   const palette = ['#174e83', '#58417e', '#165b58', '#723949'];
   const tiles = {
@@ -45,13 +45,14 @@
     return .2126 * red + .7152 * green + .0722 * blue > .179 ? '#090c12' : '#fff';
   }
 
-  function savedButtons(settings) {
-    if (Array.isArray(settings.buttons)) return settings.buttons;
-    return [{
-      label: 'Скачать биндер', type: 'list',
+  function savedBinder(settings) {
+    const current = settings.buttons?.find(button => button.type === 'list' &&
+      button.label.toLocaleLowerCase('ru').includes('биндер'));
+    return current || {
+      label: binderName, type: 'list',
       background_color: settings.background_color, background_url: settings.background_url,
       links: settings.links
-    }];
+    };
   }
 
   function savedOrder(settings) {
@@ -87,6 +88,7 @@
   function optionsList(links) {
     const list = create('ul', 'binder-options');
     links.forEach((link, index) => {
+      if (link.enabled === false) return;
       const href = httpsUrl(link.url);
       if (!href || !link.label) return;
       const item = create('li', 'binder-option');
@@ -112,59 +114,26 @@
     return list;
   }
 
-  function panelButton(item, index) {
-    if (!item.label) return null;
-    const block = create('div', 'binder-entry');
-    if (item.type === 'link') {
-      const href = httpsUrl(item.url);
-      if (!href) return null;
-      const anchor = create('a', 'binder-trigger');
-      anchor.href = href;
-      appearance(anchor, item, '#185aab');
-      buttonLabel(anchor, item);
-      block.append(anchor);
-      return block;
-    }
-
-    const list = optionsList(item.links || []);
-    if (!list.childElementCount) return null;
-    const trigger = create('button', 'binder-trigger');
-    trigger.type = 'button';
-    appearance(trigger, item, '#185aab');
-    buttonLabel(trigger, item);
-    const chevron = create('span', 'binder-chevron');
-    chevron.setAttribute('aria-hidden', 'true');
-    trigger.append(chevron);
-
-    const reveal = create('div', 'binder-reveal');
-    const clip = create('div', 'binder-reveal-clip');
-    reveal.id = 'binderReveal-' + index;
-    trigger.setAttribute('aria-controls', reveal.id);
-    clip.append(list);
-    reveal.append(clip);
-    block.append(trigger, reveal);
+  const panel = document.getElementById('homeBinder');
+  if (panel) {
+    const trigger = panel.querySelector('.binder-trigger');
+    const reveal = panel.querySelector('.binder-reveal');
+    const clip = panel.querySelector('.binder-reveal-clip');
 
     function setOpen(open) {
       trigger.setAttribute('aria-expanded', String(open));
       reveal.inert = !open;
     }
-    setOpen(false);
-    trigger.addEventListener('click', () => setOpen(reveal.inert));
-    block.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || reveal.inert) return;
-      setOpen(false);
-      trigger.focus();
-      event.stopPropagation();
-    });
-    return block;
-  }
 
-  const panel = document.getElementById('homeBinder');
-  if (panel) {
     async function loadPanel() {
       try {
         const settings = await PolicePublicData.binder();
-        panel.replaceChildren(...savedButtons(settings).map(panelButton).filter(Boolean));
+        const binder = savedBinder(settings);
+        appearance(trigger, {...binder, background_url:binder.background_url || binder.image_url}, '#185aab');
+        const options = optionsList(binder.links || []);
+        clip.replaceChildren(options.childElementCount ? options :
+          create('p', 'binder-message', 'Нет активных биндеров'));
+
         const order = savedOrder(settings);
         const services = document.getElementById('services');
         const cards = new Map(Array.from(services.querySelectorAll('[data-home-tile]'), card => [card.dataset.homeTile, card]));
@@ -174,25 +143,38 @@
           });
         }
       } catch {
-        const retry = create('button', 'binder-trigger', 'Повторить загрузку');
+        const retry = create('button', 'binder-message binder-retry', 'Повторить загрузку');
         retry.type = 'button';
         retry.addEventListener('click', () => {
           retry.disabled = true;
           loadPanel();
         });
-        panel.replaceChildren(retry);
+        clip.replaceChildren(retry);
       }
     }
+    trigger.addEventListener('click', () => setOpen(reveal.inert));
+    panel.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || reveal.inert) return;
+      setOpen(false);
+      trigger.focus();
+      event.stopPropagation();
+    });
+    panel.addEventListener('focusout', event => {
+      if (event.relatedTarget && !panel.contains(event.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!panel.contains(event.target)) setOpen(false);
+    });
     loadPanel();
   }
 
   const form = document.getElementById('binderSettings');
   if (!form) return;
-  const buttons = form.querySelector('[data-panel-buttons]');
+  const links = form.querySelector('[data-panel-links]');
   const tileList = form.querySelector('[data-panel-tiles]');
   const fieldset = form.querySelector('fieldset');
   const status = form.querySelector('.binder-status');
-  const add = form.querySelector('[data-binder-add]');
+  const add = form.querySelector('[data-panel-add-link]');
   const reload = form.querySelector('[data-binder-reload]');
   const template = document.getElementById('panelEditFields');
   let settings;
@@ -285,7 +267,7 @@
   function updateControls() {
     reload.disabled = busy;
     fieldset.disabled = busy || !settings;
-    add.disabled = buttons.childElementCount >= maxButtons;
+    add.disabled = links.childElementCount >= maxLinks;
   }
 
   function fileData(file) {
@@ -322,72 +304,45 @@
 
   const appearanceFields = ['label', 'background_color', 'image_url', 'background_url'];
 
-  function addRow(list, item, isOption, onChange) {
+  function addRow(item = {}) {
     const row = template.content.firstElementChild.cloneNode(true);
-    const fields = row.querySelector('.binder-edit-fields');
+    const input = name => row.querySelector('[name=' + name + ']');
     const summary = row.querySelector('summary');
-    const input = name => fields.querySelector('[name=' + name + ']');
     for (const name of [...appearanceFields, 'url', 'tutorial_url']) input(name).value = item[name] || '';
-    const updateTitle = () => { summary.textContent = input('label').value.trim() || (isOption ? 'Новая ссылка' : 'Новая кнопка'); };
+    const updateTitle = () => {
+      summary.textContent = (input('label').value.trim() || 'Новая ссылка') +
+        (input('enabled').checked ? '' : ' · Неактивен');
+    };
+    input('enabled').checked = item.enabled !== false;
+    input('enabled').addEventListener('change', updateTitle);
     input('label').addEventListener('input', updateTitle);
     updateTitle();
-    input('background_color').value = color(item.background_color, isOption ? palette[list.childElementCount % palette.length] : '#185aab');
+    input('background_color').value = color(item.background_color, palette[links.childElementCount % palette.length]);
     input('image_file').addEventListener('change', () => upload(input('image_file'), input('image_url')));
     sortControls(row, () => {
       row.remove();
-      onChange();
+      updateControls();
+      add.focus();
     });
-
-    if (isOption) {
-      fields.querySelector('[data-panel-type]').remove();
-      row.querySelector('[data-panel-options]').remove();
-    } else {
-      fields.querySelector('[data-panel-tutorial]').remove();
-      const options = row.querySelector('[data-panel-options]');
-      const links = options.querySelector('[data-panel-links]');
-      const addLink = options.querySelector('[data-panel-add-link]');
-      const updateLinkLimit = () => { addLink.disabled = links.childElementCount >= maxLinks; };
-      sortable(links);
-      for (const link of item.links || []) addRow(links, link, true, updateLinkLimit);
-      addLink.addEventListener('click', () => editRow(addRow(links, {}, true, updateLinkLimit)));
-      input('type').value = item.type || 'link';
-
-      function showType() {
-        const isList = input('type').value === 'list';
-        input('url').disabled = isList;
-        fields.querySelector('[data-panel-url]').hidden = isList;
-        options.hidden = !isList;
-        links.querySelectorAll('input').forEach(field => { field.disabled = !isList; });
-      }
-      input('type').addEventListener('change', showType);
-      showType();
-      updateLinkLimit();
-    }
-    list.append(row);
-    onChange();
+    links.append(row);
+    updateControls();
     return row;
   }
 
-  function editRow(row) {
-    row.querySelector('details').open = true;
-    row.querySelector('[name=label]').focus();
-  }
-
-  function readRow(row, isOption) {
-    const fields = row.querySelector('.binder-edit-fields');
-    const value = name => fields.querySelector('[name=' + name + ']').value.trim();
+  function readRow(row) {
+    const value = name => row.querySelector('[name=' + name + ']').value.trim();
     const item = Object.fromEntries(appearanceFields.map(name => [name, value(name)]));
-    if (isOption) return {...item, url: value('url'), tutorial_url: value('tutorial_url')};
-    const type = value('type');
-    if (type === 'link') return {...item, type, url: value('url')};
-    const links = Array.from(row.querySelector('[data-panel-links]').children, link => readRow(link, true));
-    return {...item, type, links};
+    return {...item, url:value('url'), tutorial_url:value('tutorial_url'),
+      enabled:row.querySelector('[name=enabled]').checked};
   }
 
   function showSettings(value) {
     settings = value;
-    buttons.replaceChildren();
-    savedButtons(value).forEach(item => addRow(buttons, item, false, updateControls));
+    const binder = savedBinder(value);
+    form.elements.dock_color.value = color(binder.background_color, '#185aab');
+    form.elements.dock_background.value = binder.background_url || binder.image_url || '';
+    links.replaceChildren();
+    (binder.links || []).forEach(addRow);
     tileList.replaceChildren();
     for (const id of savedOrder(value)) {
       const row = create('div', 'binder-tile-row');
@@ -415,9 +370,15 @@
     }
   }
 
-  sortable(buttons);
+  sortable(links);
   sortable(tileList);
-  add.addEventListener('click', () => editRow(addRow(buttons, {}, false, updateControls)));
+  add.addEventListener('click', () => {
+    const row = addRow();
+    row.querySelector('details').open = true;
+    row.querySelector('[name=label]').focus();
+  });
+  form.elements.dock_file.addEventListener('change', () =>
+    upload(form.elements.dock_file, form.elements.dock_background));
   reload.addEventListener('click', loadSettings);
   form.addEventListener('invalid', event => {
     let details = event.target.closest('details');
@@ -429,9 +390,19 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !settings) return;
+    if (!links.childElementCount) {
+      status.textContent = 'Добавьте хотя бы один биндер';
+      add.focus();
+      return;
+    }
     const payload = {
       version: settings.version,
-      buttons: Array.from(buttons.children, row => readRow(row, false)),
+      buttons: [{
+        label:binderName, type:'list',
+        background_color:form.elements.dock_color.value,
+        background_url:form.elements.dock_background.value.trim(),
+        links:Array.from(links.children, readRow)
+      }],
       tile_order: Array.from(tileList.children, row => row.dataset.tile)
     };
     busy = true;
