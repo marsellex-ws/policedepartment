@@ -109,6 +109,7 @@
       p_session_token:requireSession(), p_department:department,
       p_archived:archived, p_offset:offset, p_id:id
     }),
+    chiefVkSettings: () => callRpc('pd_chief_vk_settings',{p_session_token:requireSession()}),
     leadershipAccess: () => callRpc('pd_leadership_access', {p_session_token:requireSession()}),
     bonus: (view,status,before) => callRpc('pd_bonus_read',{
       p_token:['cases','scratch'].includes(view) ? (window.PoliceSession?.get() || '') : requireSession(),
