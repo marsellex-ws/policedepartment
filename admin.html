@@ -327,16 +327,9 @@ header.header a.brand.pd-unified-brand strong{
     </div></section>
   </div>
   <div id="pdAdminLeadership" class="hidden"><div id="pdLeadershipEditor"></div>
-    <form class="pd-admin-card pd-admin-form" id="pdChiefActivityEdit" hidden>
-      <h3>Активность шефов</h3>
-      <label>Департамент<select name="department"><option value="LSPD">ЛСПД</option><option value="SFPD">СФПД</option><option value="LVPD">ЛВПД</option></select></label>
-      <label>Дата<input name="date" type="date" required></label>
-      <label>АО<input name="ao" type="number" min="0" max="100000" step="1" required></label>
-      <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить АО</button>
-    </form>
     <section class="pd-admin-card" id="pdChiefCollector" hidden>
       <div class="pd-admin-card-head"><h3>Сборщик госновостей</h3></div>
-      <p class="pd-hint">Положите ключ рядом с программой и запустите её на ПК с SA-MP. Новый ключ заменяет предыдущий.</p>
+      <p class="pd-hint">Сборщик передаёт госновости для начисления АШ. Положите ключ рядом с программой и запустите её на ПК с SA-MP. Новый ключ заменяет предыдущий.</p>
       <div class="bonus-tools">
         <a class="pd-admin-btn pd-admin-ghost" href="downloads/chief-collector.exe" download>Скачать для Windows</a>
         <button type="button" id="pdChiefCollectorKey" class="pd-admin-btn pd-admin-primary">Скачать новый ключ</button>
@@ -926,7 +919,7 @@ function renderLeadershipEditors(){
  return editor({id:slot,name:label,avatar_url:x.avatar_url||chief.avatar_url,extra:'Руководство полиции',controls,fields:[
  {key:'nickname',label:'Ник',value:x.nickname||chief.nickname||'',max:64,sheet:Boolean(department)},
  ...(department?[
-   {key:'account_number',label:'Номер аккаунта для АО',value:chief.account_number||'',max:20,attributes:'inputmode="numeric" pattern="[0-9]{1,20}"'},
+   {key:'account_number',label:'Номер аккаунта для АШ',value:chief.account_number||'',max:20,attributes:'inputmode="numeric" pattern="[0-9]{1,20}"'},
    {key:'appointed_on',label:'Дата назначения',value:chief.appointed_on||'',type:'date',attributes:'max="'+maxDate+'"',sheet:true},
    {key:'elapsed_days',label:'Дней на посту',value:term?.elapsed??'',type:'number',attributes:'min="0" step="1"',sheet:true}
  ]:[]),
@@ -960,13 +953,6 @@ function renderLeadershipEditors(){
    overlay.textContent='Недоступно';
    card.append(overlay);
  }
- const activityForm=$('pdChiefActivityEdit');
- activityForm.elements.date.max=window.PoliceChiefTerms.dateForElapsed(0);
- for(const option of activityForm.elements.department.options)
-   option.disabled=lockedLeadership.has('leader_'+option.value.toLowerCase());
- activityForm.hidden=[...activityForm.elements.department.options].every(option=>option.disabled);
- if(!activityForm.hidden&&activityForm.elements.department.selectedOptions[0]?.disabled)
-   activityForm.elements.department.value=[...activityForm.elements.department.options].find(option=>!option.disabled).value;
  applyLeadershipOrder();
 }
 function applyLeadershipOrder(){
@@ -1053,17 +1039,6 @@ $('pdChiefCollectorKey').onclick=async()=>{
  }catch(error){status.textContent=error.message}
  finally{button.disabled=false}
 };
-$('pdChiefActivityEdit').addEventListener('submit',async event=>{
- event.preventDefault();
- const form=event.currentTarget,button=event.submitter;
- const {department,date,ao}=Object.fromEntries(new FormData(form));
- button.disabled=true;
- try{
-   await req('/api/portal/admin/chiefs/'+department+'/activity','PUT',{date,ao:Number(ao)});
-   showMessage('Активность сохранена');
- }catch(e){error(e.message)}
- finally{button.disabled=false}
-});
 function setTab(tab){
  if(adminUser?.role==='leader')tab='quests';
  if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership','binder'].includes(tab))tab='quests';
