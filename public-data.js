@@ -110,6 +110,10 @@
       p_archived:archived, p_offset:offset, p_id:id
     }),
     leadershipAccess: () => callRpc('pd_leadership_access', {p_session_token:requireSession()}),
+    bonus: (view,status,before) => callRpc('pd_bonus_read',{
+      p_token:view === 'cases' ? (window.PoliceSession?.get() || '') : requireSession(),
+      p_view:view, p_status:status, p_before:before
+    }),
     personalProfile: (offset = 0) => callRpc('pd_self_profile', {
       p_session_token:requireSession(), p_offset:offset
     }),

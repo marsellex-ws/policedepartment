@@ -283,7 +283,7 @@ header.header a.brand.pd-unified-brand strong{
  .pd-leadership-order-controls button:disabled{opacity:.34;cursor:default}
 </style>
 <link rel="stylesheet" href="ambient-dots.css?v=20261127">
-<link rel="stylesheet" href="admin-workspace.css?v=dots-20261127">
+<link rel="stylesheet" href="admin-workspace.css?v=bonus-20261201">
 <link rel="stylesheet" href="handbook.css?v=important-20261130">
 <link rel="stylesheet" href="personnel-files.css?v=20261130">
 <link rel="stylesheet" href="news.css?v=buffer-20261130">
@@ -292,12 +292,13 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=profile-20261201"></script>
+  <script src="public-data.js?v=bonus-20261201"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
+<link rel="stylesheet" href="bonus-rewards.css?v=20261201">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -342,6 +343,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="range" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#target"/></svg></span><span class="pd-admin-sidebar-label"><span>Настройки тира</span></span></button>
     <button type="button" data-pd-tab="prizes" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Призы</span></span></button>
     <button type="button" data-pd-tab="cases" role="tab" aria-controls="pdAdminCases" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#gift"/></svg></span><span class="pd-admin-sidebar-label"><span>Кейсы</span></span></button>
+    <button type="button" data-pd-tab="reward-queue" role="tab" aria-controls="pdAdminRewardQueue" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача призов</span></span></button>
     <button type="button" data-pd-tab="quests" role="tab" aria-controls="pdAdminQuests" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Квесты и баллы</span></span></button>
     <button type="button" data-pd-tab="personnel" role="tab" aria-controls="pdAdminPersonnel" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>Личные дела сотрудников</span></span></button>
   </nav>
@@ -568,7 +570,20 @@ header.header a.brand.pd-unified-brand strong{
   </section>
   <section id="pdAdminRange" data-view="settings" class="hidden" aria-label="Настройки тира и призы"></section>
   <section id="pdAdminCases" class="hidden" aria-label="Кейсы">
-    <div class="pd-admin-card pd-cases-placeholder"><h3>Кейсы</h3><p>Тестовый раздел</p></div>
+    <form class="pd-admin-card" id="bonusCaseConfig">
+      <div class="pd-admin-card-head"><h3>Кейсы</h3></div>
+      <p class="pd-hint">Общий шанс — 100%. Для запуска добавьте хотя бы один приз в каждый кейс.</p>
+      <div class="bonus-admin-cases"></div>
+      <button type="submit" class="pd-admin-btn pd-admin-primary" disabled>Сохранить</button>
+      <p role="status" class="pd-hint"></p>
+    </form>
+  </section>
+  <section id="pdAdminRewardQueue" class="pd-admin-card hidden" aria-label="Выдача призов" >
+    <div class="pd-admin-card-head"><h3>Выдача призов</h3></div>
+    <div id="bonusQueue">
+      <div class="bonus-tools"></div><ul class="bonus-reward-list"></ul><p role="status" class="pd-hint"></p>
+      <button type="button" class="pd-admin-btn pd-admin-ghost" hidden>Ещё призы</button>
+    </div>
   </section>
   <section id="pdAdminRoles" class="pd-roles-layout hidden" aria-label="Выдача ролей">
     <div class="pd-admin-card pd-roles-search-card">
@@ -670,7 +685,7 @@ $('staffTabs').addEventListener('click',e=>{const b=e.target.closest('[data-staf
 $('ratingTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rating]');if(!b)return;activateTabs($('ratingTabs'),b);renderRank(b.dataset.rating)});
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{activateTabs(b.parentElement,b);renderStats(b.dataset.period)});
 document.querySelectorAll('[data-soon]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.soon+': скоро')}));
-$('bellBtn').onclick=()=>toast('Новых уведомлений нет');
+$('bellBtn').onclick=()=>window.PoliceBonusNotices?.open();
 $('nav').addEventListener('click',()=> $('nav').classList.remove('open'));
 const searchable=[['Реестр наказаний','reestr.html'],['Электронные экзамены','#services'],['Угонки','thefts.html'],['Справочник полиции','handbook.html'],['Новости и обновления','news.html'],['Руководство полиции','leadership.html'],['Активность шефов','chiefs.html'],['Топ сотрудников','#ratings'],['Квесты','quests.html'],['Бонусы','bonuses.html'],['Личный кабинет','https://police-department.ru/entrance.html']];
 const escapeHTML=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -729,7 +744,7 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','quests','personnel'];
+const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','reward-queue','quests','personnel'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -1017,6 +1032,7 @@ function setTab(tab){
  $('pdAdminRange').classList.toggle('hidden',tab!=='range'&&tab!=='prizes');
  $('pdAdminRange').dataset.view=tab==='range'?'settings':'prizes';
  $('pdAdminCases').classList.toggle('hidden',tab!=='cases');
+ $('pdAdminRewardQueue').classList.toggle('hidden',tab!=='reward-queue');
  $('pdAdminQuests').classList.toggle('hidden',tab!=='quests');
  $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
@@ -1030,6 +1046,7 @@ function setTab(tab){
  if(tab==='news')window.PoliceNewsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='personnel')window.PolicePersonnelAdmin?.init(req);
+ if(tab==='cases'||tab==='reward-queue')window.PoliceBonusAdmin?.init(tab,req);
  if(tab==='range'||tab==='prizes')window.PoliceRangeAdmin?.init();
 }
 const sidebar=document.querySelector('.pd-admin-sidebar');
@@ -1054,5 +1071,9 @@ if(location.pathname.endsWith('/admin.html'))openAdmin();
 window.addEventListener('storage',e=>{if(e.key==='pd_site_token'&&!e.newValue){selected=null;$('pdAdminSection').classList.add('hidden')}});
 })();
 </script>
+<script src="profile-client.js?v=bonus-20261201" defer></script>
+<script src="bonus-client.js?v=20261201" defer></script>
+<script src="bonus-notices.js?v=20261201" defer></script>
+<script src="bonus-admin.js?v=20261201" defer></script>
 </body>
 </html>

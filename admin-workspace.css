@@ -61,6 +61,9 @@ body.pd-admin-only #pdAdminSection.hidden{display:none!important}
   .pd-admin-sidebar-icon{width:32px;height:35px;flex-basis:32px}
   .pd-admin-sidebar-icon .icon{width:17px;height:17px}
   .pd-admin-sidebar-label > span{font-size:9px;line-height:1.24;overflow-wrap:anywhere}
+  .pd-admin-sidebar [role="tab"]:not([aria-selected="true"]):not(:focus-visible):hover .pd-admin-sidebar-label{grid-template-columns:0fr}
+  .pd-admin-sidebar [role="tab"]:not([aria-selected="true"]):not(:focus-visible):hover .pd-admin-sidebar-label > span{padding-right:0}
+
   .pd-admin-sidebar [role="tab"]:is(:hover,:focus-visible,[aria-selected="true"]) .pd-admin-sidebar-label > span{padding-right:5px}
   .pd-admin-content .pd-admin-heading{padding:11px}
   .pd-admin-content .pd-admin-heading h2{font-size:21px}

@@ -85,6 +85,7 @@
     more.disabled = true;
     if (!append) {
       clearPassword();
+      window.PoliceBonusProfile?.load();
       vkForm.reset();
       content.hidden = true;
       status.textContent = 'Загрузка профиля…';
