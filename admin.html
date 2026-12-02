@@ -264,13 +264,14 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=binder-guide-20261201"></script>
+  <script src="public-data.js?v=site-versions-20261202"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
+<link rel="stylesheet" href="site-versions-admin.css?v=20261202">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -310,6 +311,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="leadership" role="tab" aria-controls="pdAdminLeadership" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#shield"/></svg></span><span class="pd-admin-sidebar-label"><span>Руководство полиции</span></span></button>
     <button type="button" data-pd-tab="handbook" role="tab" aria-controls="pdAdminHandbook" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Справочник</span></span></button>
     <button type="button" data-pd-tab="binder" role="tab" aria-controls="pdAdminBinder" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="pd-admin-sidebar-label"><span>Главная</span></span></button>
+    <button type="button" data-pd-tab="site-versions" role="tab" aria-controls="pdAdminSiteVersions" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="pd-admin-sidebar-label"><span>Версии сайта</span></span></button>
     <button type="button" data-pd-tab="news" role="tab" aria-controls="pdAdminNews" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#news"/></svg></span><span class="pd-admin-sidebar-label"><span>Новости</span></span></button>
     <button type="button" data-pd-tab="roles" role="tab" aria-controls="pdAdminRoles" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#graduation"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача ролей</span></span></button>
     <button type="button" data-pd-tab="range" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#target"/></svg></span><span class="pd-admin-sidebar-label"><span>Настройки тира</span></span></button>
@@ -403,6 +405,33 @@ header.header a.brand.pd-unified-brand strong{
     <section class="handbook-admin binder-guide-admin" id="pdAdminBinderGuides" aria-label="Обучение биндеру">
       <div class="pd-admin-card-head"><h3>Обучение биндеру</h3><a href="binder-guide.html" target="_blank" rel="noopener">Открыть инструкции ↗</a></div>
     </section>
+  </section>
+  <section id="pdAdminSiteVersions" class="pd-admin-card hidden" aria-label="Версии сайта">
+    <div class="pd-admin-card-head"><h3>Версии сайта</h3></div>
+    <dl class="site-version-overview">
+      <div><dt>Всего изменено</dt><dd data-version-added>—</dd></div>
+      <div><dt>Ожидают изменения</dt><dd data-version-waiting>—</dd></div>
+    </dl>
+    <div class="site-version-tools">
+      <button type="button" class="pd-admin-btn pd-admin-primary" data-version-add>Добавить запись</button>
+      <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-refresh>Обновить</button>
+    </div>
+    <section class="site-version-editor" aria-labelledby="siteVersionEditorTitle" hidden>
+      <h3 id="siteVersionEditorTitle">Добавить запись</h3>
+      <form>
+        <label>Текст проблемы или изменения<textarea name="body" rows="6" maxlength="4000" required></textarea></label>
+        <div class="site-version-tools">
+          <button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить</button>
+          <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-cancel>Отмена</button>
+        </div>
+        <p class="pd-hint" role="status"></p>
+      </form>
+    </section>
+    <p class="pd-hint" data-version-status role="status"></p>
+    <p class="pd-hint" data-version-empty hidden>Записей пока нет</p>
+    <ul class="site-version-list" data-version-list></ul>
+    <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-more hidden>Ещё записи</button>
+
   </section>
   <section id="pdAdminNews" class="pd-admin-card hidden" aria-label="Новости">
     <div class="pd-admin-card-head"><h3>Новости</h3><a href="news.html" target="_blank" rel="noopener">Открыть ленту ↗</a></div>
@@ -782,6 +811,7 @@ restore();
 <script src="bonus-admin.js?v=catalog-20261201"></script>
 <script src="prize-catalog.js?v=20261201"></script>
 <script src="chief-vk-admin.js?v=20261201"></script>
+<script src="site-versions-admin.js?v=20261202"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
@@ -794,7 +824,7 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','binder','news','roles','range','prizes','cases','reward-queue','quests','personnel'];
+const adminTabs=['users','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','personnel'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -1082,6 +1112,7 @@ function setTab(tab){
  $('pdAdminHandbook').classList.toggle('hidden',tab!=='handbook');
  $('pdAdminBinder').classList.toggle('hidden',tab!=='binder');
  $('pdAdminNews').classList.toggle('hidden',tab!=='news');
+ $('pdAdminSiteVersions').classList.toggle('hidden',tab!=='site-versions');
  $('pdAdminRange').classList.toggle('hidden',tab!=='range');
  $('pdAdminPrizeCatalog').classList.toggle('hidden',tab!=='prizes');
  $('pdAdminCases').classList.toggle('hidden',tab!=='cases');
@@ -1103,6 +1134,7 @@ function setTab(tab){
    window.PoliceBinderGuideAdmin?.init(req);
  }
  if(tab==='news')window.PoliceNewsAdmin?.init(req);
+ if(tab==='site-versions')window.PoliceSiteVersionsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='personnel')window.PolicePersonnelAdmin?.init(req);
  if(tab==='cases'||tab==='reward-queue')window.PoliceBonusAdmin?.init(tab,req);

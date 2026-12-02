@@ -66,17 +66,19 @@
     return token;
   }
 
+  function avatarItem({avatar_path, ...item}) {
+    const avatarBase = new URL('/storage/v1/object/public/ws-avatars/', rest).href;
+    return {
+      ...item,
+      avatar_url: item.avatar_url || (avatar_path ? avatarBase + avatar_path.split('/').map(encodeURIComponent).join('/') : null)
+    };
+  }
+
   async function admin(resource, search, token) {
     const data = await callRpc('pd_admin_read',{
       p_session_token:requireSession(token),p_resource:resource,p_search:search
     });
-    if (resource === 'users' || resource === 'role-users') {
-      const avatarBase = new URL('/storage/v1/object/public/ws-avatars/', rest).href;
-      data.items = data.items.map(({avatar_path, ...item}) => ({
-        ...item,
-        avatar_url: item.avatar_url || (avatar_path ? avatarBase + avatar_path.split('/').map(encodeURIComponent).join('/') : null)
-      }));
-    }
+    if (resource === 'users' || resource === 'role-users') data.items = data.items.map(avatarItem);
     return data;
   }
 
@@ -128,6 +130,12 @@
     personalProfile: (offset = 0) => callRpc('pd_self_profile', {
       p_session_token:requireSession(), p_offset:offset
     }),
+    async siteVersions(before) {
+      const data = await callRpc('pd_site_versions_read',{
+        p_session_token:requireSession(),p_before:before
+      });
+      return {...data,items:data.items.map(avatarItem)};
+    },
     adminNews: offset => callRpc('pd_admin_news', {
       p_session_token:requireSession(), p_offset:offset
     }),
