@@ -799,7 +799,7 @@ restore();
 })();
 </script>
 
-<script src="role-manager.js?v=admin-20261127"></script>
+<script src="role-manager.js?v=admin-parity-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>
@@ -878,7 +878,7 @@ function selectUser(login){
  $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=selected.login+' · '+(roleLabels[selected.role]||'Пользователь')+' · '+selected.department;
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
- $('pdResetPassword').disabled=selected.role==='developer'||(selected.role==='admin'&&$('pdRole').textContent!=='Разработчик');
+ $('pdResetPassword').disabled=selected.role==='developer'||selected.login===adminUser?.login;
  renderUsers();
 }
 $('pdResetPassword').onclick=async()=>{
@@ -887,7 +887,7 @@ $('pdResetPassword').onclick=async()=>{
  const btn=$('pdResetPassword');btn.disabled=true;error('');
  try{const r=await req('/api/portal/admin/users/'+encodeURIComponent(login)+'/password','POST',{confirm:true});
  if(selected?.login===login){$('pdPasswordValue').textContent=r.temporary_password;$('pdPasswordResult').classList.remove('hidden');}}
- catch(e){error(e.message)}finally{btn.disabled=false}
+ catch(e){error(e.message)}finally{btn.disabled=!selected||selected.role==='developer'||selected.login===adminUser?.login}
 };
 $('pdCopyPassword').onclick=async()=>{const text=$('pdPasswordValue').textContent;try{await navigator.clipboard.writeText(text);$('pdCopyPassword').textContent='Скопировано';setTimeout(()=>$('pdCopyPassword').textContent='Копировать',1800)}catch{error('Скопируйте пароль вручную')}};
 $('pdVkForm').onsubmit=async e=>{e.preventDefault();if(!selected)return;
