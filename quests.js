@@ -31,24 +31,38 @@ function setView(view){
  document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=panel.dataset.panel!==view);
  announce('');
  if(view==='requests'&&token())loadRequests();
+ if(view==='jobs'&&!state.boot)loadPublicJobs();
  workspace.load(view);
 }
 
 function renderRules(){
  $('rulesContent').innerHTML=window.PoliceQuestGuide.sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
 }
+async function loadPublicJobs(){
+ if(state.publicJobs){renderJobs();return;}
+ if(state.publicJobsLoading)return;
+ state.publicJobsLoading=true;
+ $('jobsCards').innerHTML='<p class="empty-state loading">Загружаем задания</p>';
+ try{
+  const catalog=await PolicePublicData.questWorkspace('jobs');
+  state.publicJobs=catalog.items||[];
+  renderJobs();
+ }catch(error){
+  if(!state.boot)$('jobsCards').innerHTML='<p class="empty-state">'+h(error.message)+'</p>';
+ }finally{state.publicJobsLoading=false;}
+}
 function renderJobs(){
- const source=state.boot?.jobs||window.PoliceQuestGuide.jobs;
+ const source=state.boot?.jobs||state.publicJobs;
+ if(!source)return;
+ const reference=!state.boot;
  const query=$('jobSearch').value.trim().toLocaleLowerCase('ru');
- let rows=source.filter(x=>x.active!==false&&!(x.reference&&x.title.startsWith('Фокус недели'))&&!/временно неактуально/i.test(x.title+' '+(x.requirements||''))).filter(x=>(state.jobFilter==='all'||x.audience===(state.jobFilter==='leader'?'leader':'all'))&&(!query||(x.title+' '+(x.requirements||'')).toLocaleLowerCase('ru').includes(query)));
+ let rows=source.filter(x=>x.active!==false&&!/временно неактуально/i.test(x.title+' '+(x.requirements||''))).filter(x=>(state.jobFilter==='all'||x.audience===(state.jobFilter==='leader'?'leader':'all'))&&(!query||(x.title+' '+(x.requirements||'')).toLocaleLowerCase('ru').includes(query)));
  if($('jobSort').value==='title')rows.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
  $('jobsCards').innerHTML=rows.length?rows.map(j=>{
   const limits=[j.daily_limit?'Не более '+fmt(j.daily_limit)+' в день':'',j.weekly_limit?'Не более '+fmt(j.weekly_limit)+' в неделю':''].filter(Boolean);
-  const referenceReward=j.reference?j.title.match(/\[([^\]]+)\]\s*$/)?.[1]:null;
-  const title=referenceReward?j.title.replace(/\s*\[[^\]]+\]\s*$/,''):j.title;
-  const points=j.reference?(referenceReward||''):j.calc_type==='online'?'Онлайн × 0,20':j.calc_type==='premium'?'4 балла / 50 000$':price(j)+' балл.';
+  const points=j.calc_type==='online'?'Онлайн × 0,20':j.calc_type==='premium'?'4 балла / 50 000$':price(j)+' балл.';
   const eligible=canApply()&&(j.audience!=='leader'||me().role==='leader');
-  return `<article class="quest-row"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'СС и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(title)}</h3>${points?`<div class="points-chip">${j.reference?'':'+ '}${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите полные правила во вкладке «Правила».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}<div class="card-action">${j.reference?'<a class="row-cta" href="entrance.html#login">Войти для подачи отчёта ↗</a>':`<button type="button" data-job="${h(j.id)}" class="row-cta" ${eligible?'':'disabled'}>${eligible?'Отправить отчёт':'Недоступно для вашей роли'}</button>`}</div></article>`;
+  return `<article class="quest-row"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'СС и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите полные правила во вкладке «Правила».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}<div class="card-action">${reference&&!token()?'<a class="row-cta" href="entrance.html#login">Войти для подачи отчёта ↗</a>':`<button type="button" data-job="${h(j.id)}" class="row-cta" ${eligible?'':'disabled'}>${eligible?'Отправить отчёт':'Недоступно для вашей роли'}</button>`}</div></article>`;
  }).join(''):'<div class="empty-state">Задания не найдены. Попробуйте другой запрос или категорию.</div>';
  $('jobsCount').textContent='Найдено: '+rows.length+' · Постоянные задания, доступные для повторного выполнения по правилам';
 }
