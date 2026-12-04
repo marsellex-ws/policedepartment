@@ -71,16 +71,25 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.stat.stat-thefts { position: relative; isolation: isolate; overflow: hidden; background-image: none; }
-.stat-thefts::before {
+.stat-online { --stat-art: url("png_police_site/stat-online-night.webp"); --stat-art-position: 84%; }
+.stat-thefts { --stat-art: url("png_police_site/stat-thefts-night.webp"); }
+.stat-fines { --stat-art: url("png_police_site/stat-fines-night.webp"); --stat-art-position: 91%; }
+.stat-arrests { --stat-art: url("png_police_site/stat-arrests-night.webp"); --stat-art-position: 92%; }
+.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: none;
+}
+.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests)::before {
   content: "";
   position: absolute;
   z-index: -2;
   inset: -4px;
-  background: url("png_police_site/stat-thefts-night.webp") 72% center / cover no-repeat;
+  background: var(--stat-art) var(--stat-art-position, 72%) center / cover no-repeat;
   filter: blur(1.7px);
 }
-.stat-thefts::after {
+.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests)::after {
   content: "";
   position: absolute;
   z-index: -1;

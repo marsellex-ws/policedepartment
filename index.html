@@ -34,7 +34,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .hero:before{opacity:.15}.hero-content{min-height:410px}.hero-copy{padding:57px 0 68px;max-width:705px}.hero h1{font-size:clamp(43px,4.3vw,70px);letter-spacing:-.04em}.hero-copy p{font-size:14px;max-width:530px;color:#c8dbed;text-shadow:0 1px 9px #06101f}.hero-shine{top:auto;right:4%;bottom:15px;color:#9bc9fa88}.hero-shine b{font-size:11px;color:#8dbff5a8}
 .hero .emergency{opacity:.16;filter:blur(70px)}
 .quick{gap:13px;margin-top:-23px;margin-bottom:21px}
-.stat-online{position:relative;overflow:hidden;isolation:isolate}
 .stat-online > :not(.staff-chart){position:relative;z-index:1}
 .staff-chart{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));align-items:end;gap:2px;height:53%;padding:0 6px;z-index:0;pointer-events:none}
 .staff-chart i{display:block;height:var(--bar-height);border-radius:3px 3px 0 0;background:linear-gradient(180deg,#74c5ff8c,#2379b812);pointer-events:auto}
@@ -266,7 +265,7 @@ header.top a.brand.pd-unified-brand small {
 }
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
-<link rel="stylesheet" href="home-employee-ranks.css?v=20261130">
+<link rel="stylesheet" href="home-employee-ranks.css?v=stat-art-20261204">
 <script src="home-employee-ranks.js?v=20261130" defer></script>
 <link rel="stylesheet" href="news.css?v=strip-20261130">
 <script src="news.js?v=strip-20261130" defer></script>
@@ -432,7 +431,8 @@ function renderStats(period){
     const online=icon==='users';
     const current=online?onlineStaff?.count:value;
     const iconName={users:'staff',car:'car_thefts',file:'registry',shield:'arrests'}[icon]||'statistics';
-    return `<div class="stat${online?' stat-online':icon==='car'?' stat-thefts':''}"><img class="stat-png" src="png_police_site/${iconName}.png" alt=""><small>${label}</small><strong>${current?.toLocaleString('ru-RU')??'—'}</strong>${online?(current==null&&onlineStaff!==undefined?'<span class="online-empty">Нет свежего замера</span>':'')+staffHistory(period):''}</div>`;
+    const metric={users:'online',car:'thefts',file:'fines',shield:'arrests'}[icon];
+    return `<div class="stat stat-${metric}"><img class="stat-png" src="png_police_site/${iconName}.png" alt=""><small>${label}</small><strong>${current?.toLocaleString('ru-RU')??'—'}</strong>${online?(current==null&&onlineStaff!==undefined?'<span class="online-empty">Нет свежего замера</span>':'')+staffHistory(period):''}</div>`;
   }).join('');
 }
 
