@@ -5,13 +5,14 @@
  const box=$('pdAdminRoles');if(!box)return;
  function notify(text,bad=false){const el=$('pdRolesStatus');el.textContent=text||'';el.classList.toggle('error',!!bad);}
  async function request(path, method='GET',body){const token=PoliceSession.get();if(!token)throw new Error('Необходимо войти в аккаунт');const headers={Authorization:'Bearer '+token,Accept:'application/json'};if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw Object.assign(new Error(d.error||`Ошибка ${r.status}`),{status:r.status});return d;}
- function allowedRoles(){if(actor?.role==='developer')return ['developer','admin','minister','leader','senior'];if(actor?.role==='admin')return ['minister','leader','senior'];if(actor?.role==='minister')return ['leader','senior'];return [];}
+ const hasFullAccess=()=>['admin','developer'].includes(actor?.role);
+ function allowedRoles(){return hasFullAccess()?['developer','admin','minister','leader','senior']:actor?.role==='minister'?['leader','senior']:[];}
  function label(role){return {developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'}[role]||'Пользователь';}
  function row(p){const m=PoliceRoleUI.meta(p);return `<button class="pd-role-result" data-role-user="${esc(p.id)}" type="button"><img class="pd-role-person-img" alt="" src="${esc(p.avatar_url||'png_police_site/profile.png')}"><span><strong>${esc(p.nickname||p.login)}</strong><small>@${esc(p.login)} · ${esc(m.title)}</small><img src="${esc(m.src)}" alt="Плашка роли"></span></button>`;}
  function list(){const host=$('pdRolesResults');host.innerHTML=records.length?records.map(row).join(''):'<div class="pd-roles-empty">Совпадений не найдено</div>';host.querySelectorAll('img.pd-role-person-img').forEach(i=>i.onerror=()=>{i.onerror=null;i.src='png_police_site/profile.png';});host.querySelectorAll('button[data-role-user]').forEach(b=>b.onclick=()=>pick(b.dataset.roleUser));}
- function canRevoke(){return selected?.role && selected.login.toLowerCase()!==actor.login.toLowerCase() && (actor.role==='developer'||(actor.role==='admin'&&['minister','leader','senior'].includes(selected.role))||(actor.role==='minister'&&['leader','senior'].includes(selected.role)));}
+ function canRevoke(){return selected?.role&&selected.login.toLowerCase()!==actor?.login?.toLowerCase()&&allowedRoles().includes(selected.role);}
  function preview(){const role=$('pdAssignRole').value,dep=$('pdAssignDept').value, m=PoliceRoleUI.meta({role,role_department:dep});$('pdRolePreviewName').textContent=role==='leader'?`Лидер ${dep}`:label(role);$('pdRolePreviewImage').src=m.src;$('pdAssignDept').disabled=['developer','admin','minister'].includes(role);
-  const usable=!!selected&&selected.login.toLowerCase()!==actor?.login?.toLowerCase()&&(actor?.role==='developer'||!selected.role);
+  const usable=!!selected&&selected.login.toLowerCase()!==actor?.login?.toLowerCase()&&(hasFullAccess()||!selected.role);
   $('pdRoleApply').disabled=!usable||busy;
   $('pdRoleRevoke').disabled=!canRevoke()||busy;
  }

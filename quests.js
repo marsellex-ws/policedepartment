@@ -19,8 +19,10 @@ const niceDate=v=>{if(!v)return '—';const raw=String(v).trim();return /^\d{4}-
 const price=x=>Number(x.points_min)===Number(x.points_max)?fmt(x.points_min):fmt(x.points_min)+'–'+fmt(x.points_max);
 const views=['shop','chiefs','seniors','senior-exchange','chief-work','leader-exchange','jobs','requests','rules'];
 const workspace=PoliceQuestWorkspace({me,auth,announce,h,fmt,niceDate,canApply});
+const managementViews=['chief-work','leader-exchange'];
+const canManageChiefs=()=>me().permissions==='all';
 function setView(view){
- if(!views.includes(view)||(['chief-work','leader-exchange'].includes(view)&&me().role!=='minister'))return;
+ if(!views.includes(view)||(managementViews.includes(view)&&!canManageChiefs()))return;
  state.view=view;
  document.querySelectorAll('.side-nav button[data-tab]').forEach(button=>{
   const active=button.dataset.tab===view;
@@ -106,7 +108,7 @@ async function init(){
  bind();renderRules();renderJobs();
  const urlTab=new URLSearchParams(location.search).get('tab');
  const requested=({history:'senior-exchange',roster:'seniors'})[urlTab]||urlTab;
- setView(views.includes(requested)&&!['chief-work','leader-exchange'].includes(requested)?requested:'shop');
+ setView(views.includes(requested)&&!managementViews.includes(requested)?requested:'shop');
  if(!token()){
   $('refreshRequests').disabled=true;
   $('requestList').innerHTML='<p class="empty-state"><a href="entrance.html#login">Войдите</a>, чтобы увидеть свои заявки.</p>';
@@ -116,9 +118,9 @@ async function init(){
   state.boot=await PolicePublicData.protectedRead('quest-bootstrap');
   $('balance').textContent=state.boot.member?fmt(state.boot.member.balance):'—';
   $('myDept').textContent=me().department||'Все PD';
-  document.querySelectorAll('[data-minister]').forEach(button=>button.hidden=me().role!=='minister');
+  document.querySelectorAll('[data-chief-management]').forEach(button=>button.hidden=!canManageChiefs());
   renderJobs();
-  if(me().role==='minister'&&['chief-work','leader-exchange'].includes(requested))setView(requested);
+  if(canManageChiefs()&&managementViews.includes(requested))setView(requested);
   else workspace.refreshView(state.view);
   await loadRequests();
  }catch(e){announce(e.message,true)}

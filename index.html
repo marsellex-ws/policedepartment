@@ -535,7 +535,7 @@ function selectUser(login){
  $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=selected.login+' · '+(roleLabels[selected.role]||'Пользователь')+' · '+selected.department;
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
- $('pdResetPassword').disabled=selected.role==='developer'||(selected.role==='admin'&&$('pdRole').textContent!=='Разработчик');
+ $('pdResetPassword').disabled=selected.role==='developer';
  renderUsers();
 }
 $('pdResetPassword').onclick=async()=>{
