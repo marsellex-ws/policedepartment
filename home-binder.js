@@ -138,15 +138,35 @@
     const trigger = panel.querySelector('.binder-trigger');
     const reveal = panel.querySelector('.binder-reveal');
     const clip = panel.querySelector('.binder-reveal-clip');
+    const services = document.getElementById('services');
+    const retryLayout = services.querySelector('[data-layout-retry]');
+    let loading = false;
 
     function setOpen(open) {
       trigger.setAttribute('aria-expanded', String(open));
       reveal.inert = !open;
     }
 
-    async function loadPanel() {
+    function showTiles(settings) {
+      const current = Array.from(services.querySelectorAll('[data-home-tile]'));
+      const cards = new Map(current.map(card => [card.dataset.homeTile, card]));
+      const ordered = savedOrder(settings).map(id => cards.get(id)).filter(Boolean);
+      for (const [id,card] of cards) {
+        if (settings.tile_titles?.[id]) card.querySelector('.feature-title strong').textContent = settings.tile_titles[id];
+      }
+      if (ordered.some((card,index) => card !== current[index])) services.append(...ordered);
+      services.removeAttribute('data-layout-pending');
+    }
+
+    async function loadPanel(initialSettings) {
+      if (loading) return;
+      loading = true;
+      retryLayout.hidden = true;
+      if (services.hasAttribute('data-layout-pending')) services.setAttribute('aria-busy','true');
       try {
-        const settings = await PolicePublicData.binder();
+        const settings = await (initialSettings || PolicePublicData.binder());
+        if (!settings) throw new Error('Настройки главной недоступны');
+        showTiles(settings);
         const binder = savedBinder(settings);
         appearance(trigger, {...binder, background_url:binder.background_url || binder.image_url}, '#185aab');
         const options = optionsList(binder.links || []);
@@ -159,20 +179,8 @@
             if (guide) addTutorial(option,'binder-guide.html?id='+encodeURIComponent(guide.slug),guide.label);
           }
         }).catch(() => {});
-
-
-        const order = savedOrder(settings);
-        const services = document.getElementById('services');
-        const cards = new Map(Array.from(services.querySelectorAll('[data-home-tile]'), card => [card.dataset.homeTile, card]));
-        for (const [id,card] of cards) {
-          if (settings.tile_titles?.[id]) card.querySelector('.feature-title strong').textContent = settings.tile_titles[id];
-        }
-        if (order.some((id, index) => cards.get(id) !== services.children[index])) {
-          order.forEach(id => {
-            if (cards.has(id)) services.append(cards.get(id));
-          });
-        }
       } catch {
+        retryLayout.hidden = !services.hasAttribute('data-layout-pending');
         const retry = create('button', 'binder-message binder-retry', 'Повторить загрузку');
         retry.type = 'button';
         retry.addEventListener('click', () => {
@@ -180,8 +188,12 @@
           loadPanel();
         });
         clip.replaceChildren(retry);
+      } finally {
+        loading = false;
+        services.removeAttribute('aria-busy');
       }
     }
+    retryLayout.addEventListener('click', () => loadPanel());
     trigger.addEventListener('click', () => setOpen(reveal.inert));
     panel.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || reveal.inert) return;
@@ -195,7 +207,7 @@
     document.addEventListener('pointerdown', event => {
       if (!panel.contains(event.target)) setOpen(false);
     });
-    loadPanel();
+    loadPanel(window.pdHomePanelSettings);
   }
 
   const form = document.getElementById('binderSettings');
