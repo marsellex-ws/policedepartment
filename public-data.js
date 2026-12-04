@@ -91,6 +91,9 @@
     protectedRead: (resource,filters = {}) => callRpc('pd_portal_read',{
       p_session_token:requireSession(),p_resource:resource,p_filters:filters
     }),
+    questWorkspace: resource => callRpc('pd_quest_workspace',{
+      p_resource:resource,...(resource==='rewards'?{}:{p_session_token:requireSession()})
+    }),
     urls,
     prefetch: (address, fetcher) => read(address, AbortSignal.timeout(8000), fetcher),
     async binder(signal) {

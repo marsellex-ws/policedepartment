@@ -1,0 +1,77 @@
+.quest-hero-description{max-width:620px;margin:12px 0 0;color:#a8c6df;font-size:clamp(.9rem,1.4vw,1.05rem)}
+.quest-primary-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible}
+.quest-primary-nav button{display:flex;align-items:center;gap:12px;min-width:0;white-space:normal;text-align:left;background:#102338;border:1px solid #284965;border-radius:12px;padding:12px 14px;min-height:60px;transition:background .22s,border-color .22s,box-shadow .22s,color .22s,transform .22s}
+.quest-primary-nav button:hover,.quest-primary-nav button.active{background:#173651;border-color:#64b8ec;box-shadow:0 6px 24px #348ad326}
+.quest-primary-nav button:hover{transform:translateY(-2px)}
+.quest-primary-nav .nav-icon{display:block;width:27px;height:27px;object-fit:contain;flex:none}
+.quest-secondary-nav{display:flex;margin-top:8px;gap:16px;flex-wrap:wrap}
+.quest-secondary-nav button{min-height:43px;padding:9px 5px}
+.main-panel:not([hidden]){animation:quest-enter .3s ease-out both}
+@keyframes quest-enter{from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:translateY(0)}}
+.quest-exchange-grid,.quest-chief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.quest-chief-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quest-subpanel,.quest-blacklist,.quest-chief{min-width:0;border:1px solid #2a4968;background:linear-gradient(145deg,#132c44,#0b2031);border-radius:16px;padding:16px}
+.quest-subpanel[data-track=leader]{border-color:#5a466f;background:linear-gradient(145deg,#22273f,#0b2031)}
+.quest-section-title{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.quest-section-title h3,.quest-chief h3{margin:0;font-size:1.04rem}
+.quest-blacklist{margin-top:20px}
+.quest-table-wrap{overflow:auto;scrollbar-width:thin;margin:0}
+.quest-table-wrap table{margin:0;width:100%;min-width:550px}
+.quest-subpanel .quest-exchange-table{min-width:0}
+.quest-exchange-table .reason{min-width:0;width:100%;overflow-wrap:anywhere}
+.quest-table-wrap tr{transition:background .2s}
+.quest-table-wrap tbody tr:hover{background:#73bdef12}
+.quest-table-wrap th,.quest-table-wrap td{padding:10px 12px}
+.quest-table-wrap small{display:block;color:#a9bdd1;font-size:.75rem;line-height:1.4;margin-top:4px}
+.quest-table-wrap .who{min-width:115px;white-space:normal}
+.quest-table-wrap .btn-secondary{font-size:.76rem;padding:5px 8px;white-space:nowrap}
+.quest-score{font-variant-numeric:tabular-nums;font-weight:800;color:#9be0ff;white-space:nowrap}
+.quest-muted{color:#a7bfd5;font-size:.81rem}
+.quest-tag{display:inline-block;padding:3px 8px;border-radius:8px;font-size:.75rem;line-height:1.25}
+.quest-tag-clear{color:#a5edd2;background:#21483f}
+.quest-tag-alert{color:#ffd2d9;background:#592f47}
+.quest-chief{position:relative;align-self:start;transition:border-color .22s,transform .22s,box-shadow .22s;overflow-wrap:anywhere}
+.quest-chief:hover{border-color:#528ec7;transform:translateY(-2px);box-shadow:0 14px 28px #0004}
+.quest-chief header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.quest-chief.quest-dept-sfpd{background:linear-gradient(150deg,#242944,#0b2031)}
+.quest-chief.quest-dept-lvpd{background:linear-gradient(150deg,#183949,#0b2031)}
+.quest-rank{min-width:35px;height:32px;display:grid;place-items:center;background:#6fb8f029;color:#c5e8ff;border-radius:9px;font-weight:800}
+.quest-chief-score{font-size:clamp(1.45rem,3vw,2.2rem);font-weight:850;margin:3px 0 9px;color:#a1dbff}
+.quest-chief-score small{font-size:.75rem;font-weight:600;color:#b1c8da}
+.quest-chief dl{display:grid;gap:8px;margin:0}
+.quest-chief dl div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.quest-chief dt{color:#a7bfd5;font-size:.86rem}
+.quest-chief dd{margin:0;text-align:right}
+.quest-dept-switch,.quest-log-tools{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin-bottom:16px}
+.quest-dept-switch [aria-pressed=true]{border-color:#6ecbff;background:#173651}
+.quest-log-tools .field{margin:0 0 8px}
+.quest-log-tools .field:last-child{flex:1;min-width:min(100%,210px)}
+.quest-edit{margin-top:10px}
+.quest-edit summary{cursor:pointer;color:#a1dbff;font-size:.8rem;font-weight:750}
+.quest-edit[open]>*:not(summary){animation:quest-enter .23s ease-out both}
+.quest-editor{display:grid;gap:7px;min-width:170px;padding:9px 1px 5px}
+.quest-editor .field{margin:0}
+.quest-editor input,.quest-editor select,.quest-log-tools input,.quest-log-tools select{width:100%;background:#081a2b;color:#e3f2ff;border:1px solid #375773;border-radius:8px;padding:7px 9px}
+.quest-editor button{justify-self:start}
+.quest-work-form{margin:0 0 18px}
+.quest-work-form .quest-editor{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px}
+.quest-log-table{min-width:590px!important}
+.quest-thawed-row{background:#52324d52}
+.quest-thaw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;font-size:.82rem}
+.quest-thaw input{accent-color:#77d4ff}
+.quest-toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;max-width:calc(100% - 24px);width:max-content;margin:0;padding:10px 15px;border:1px solid #436984;border-radius:10px;background:#102739;box-shadow:0 10px 50px #0009}
+@media(max-width:950px){.quest-exchange-grid{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .quest-primary-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .quest-primary-nav button{gap:7px;font-size:.78rem;padding:8px;min-height:55px}
+  .quest-primary-nav .nav-icon{width:20px;height:20px}
+  .quest-chief-grid{grid-template-columns:1fr}
+  .quest-subpanel{padding:10px}
+  .quest-subpanel .quest-exchange-table td,.quest-subpanel .quest-exchange-table th{padding:8px 5px;font-size:.76rem}
+  .quest-table-wrap .btn-secondary{white-space:normal}
+  .quest-log-tools .field:last-child{min-width:180px}
+}
+@media(prefers-reduced-motion:reduce){
+  .main-panel:not([hidden]),.quest-edit[open]>*:not(summary){animation:none}
+  .quest-primary-nav button:hover,.quest-chief:hover{transform:none}
+}

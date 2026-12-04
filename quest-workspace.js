@@ -1,0 +1,289 @@
+'use strict';
+
+/* Quests workspace. Reads use the Supabase session RPC and every change goes through Police API. */
+window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canApply}) {
+  const base='/api/portal/quests/';
+  const departments=['LSPD','SFPD','LVPD'];
+  const panels={shop:'shopCards',chiefs:'questChiefs',seniors:'questSeniors',
+    'senior-exchange':'questSeniorExchange','chief-work':'questChiefWork','leader-exchange':'questLeaderExchange'};
+  const resources={shop:'rewards',chiefs:'rankings',seniors:'rankings'};
+  const reads=new Map();
+  const values=new Map();
+  const filters=new Map();
+  let active;
+  let seniorDept;
+
+  const panel=view=>document.getElementById(panels[view]);
+  const empty=message=>`<p class="empty-state">${h(message)}</p>`;
+  const score=value=>value==null?'—':fmt(value);
+  const leadership=()=> (values.get('rankings')||[]).filter(row=>row.track==='leader');
+  const managing=()=>me().permissions==='all';
+  const seniorEditor=dept=>managing()||(me().role==='leader'&&me().department===dept);
+  const selectedDepartment=()=>seniorDept||(departments.includes(me().department)?me().department:departments[0]);
+  const field=(title,name,value='',attributes='')=>
+    `<label class="field">${title}<input name="${name}" value="${h(value)}" ${attributes}></label>`;
+  const save=(title='Сохранить')=>`<button class="btn-primary" type="submit">${title}</button>`;
+  const table=(headers,rows,kind='')=>`<div class="table-wrap quest-table-wrap" tabindex="0"><table class="history-table ${kind}"><thead><tr>${headers.map(title=>`<th scope="col">${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  const ranked=rows=>[...rows].sort((a,b)=>Number(b.balance)-Number(a.balance)||a.nickname.localeCompare(b.nickname,'ru'));
+  const timeKey=row=>row.event_date||row.created_at||'';
+
+  function proof(value) {
+    if(!value)return '—';
+    try{
+      const url=new URL(value);
+      if(url.protocol==='https:'&&!url.username&&!url.password)
+        return `<a class="text-link" href="${h(url.href)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>`;
+    }catch{}
+    return h(value);
+  }
+
+  function punishment(value) {
+    const label=String(value||'').trim();
+    if(!label)return '<span class="quest-muted">Не указано</span>';
+    return /^(?:0(?:[.,]0)?(?:\s*\/\s*\d+)?|нет)$/i.test(label)
+      ? '<span class="quest-tag quest-tag-clear">Нет</span>'
+      : `<span class="quest-tag quest-tag-alert">${h(label)}</span>`;
+  }
+
+  async function load(view) {
+    active=view;
+    if(!panel(view))return;
+    if(view!=='shop'&&!window.PoliceSession?.get()){
+      panel(view).innerHTML='<p class="empty-state"><a href="entrance.html#login">Войдите</a>, чтобы открыть раздел.</p>';
+      return;
+    }
+    const resource=resources[view]||view;
+    if(values.has(resource)){render(view);return;}
+    panel(view).innerHTML='<p class="empty-state loading">Загружаем данные</p>';
+    try{
+      await Promise.all([read(resource),...(view==='chief-work'?[read('rankings')]:[])]);
+      if(active===view)render(view);
+    }catch(error){
+      if(active===view)panel(view).innerHTML=`${empty(error.message)}<button class="btn-secondary" data-reload type="button">Повторить</button>`;
+    }
+  }
+
+  function read(resource) {
+    if(values.has(resource))return Promise.resolve();
+    if(!reads.has(resource)){
+      const pending=PolicePublicData.questWorkspace(resource)
+        .then(data=>values.set(resource,data.items||[]))
+        .finally(()=>reads.delete(resource));
+      reads.set(resource,pending);
+    }
+    return reads.get(resource);
+  }
+
+  function exchange(rows) {
+    return `<div class="quest-exchange-grid">${[['senior','Старший состав'],['leader','Шефы']].map(([track,title])=>{
+      const list=rows.filter(row=>row.audience===track);
+      const eligible=canApply()&&me().track===track;
+      const body=list.map(row=>`<tr><td class="reason">${h(row.title)}${row.conditions?`<small>${h(row.conditions)}</small>`:''}</td><td class="quest-score">${h(row.cost_label|| (row.cost==null?'По согласованию':fmt(row.cost)))}</td>
+      ${eligible?`<td>${row.cost==null||row.active===false?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
+      return `<section class="quest-subpanel" data-track="${track}"><div class="quest-section-title"><h3>${title}</h3><span class="tiny-tag">${list.length}</span></div>
+        ${body.length?table(['Вариант обмена','Баллы',...(eligible?['Действие']:[])],body,'quest-exchange-table'):empty('Вариантов обмена пока нет.')}</section>`;
+    }).join('')}</div>`;
+  }
+
+  function edit(row) {
+    if(!row.editable)return '';
+    const chief=row.track==='leader',black=row.track==='blacklist';
+    return `<details class="quest-edit"><summary>Редактировать</summary>
+      ${chief?'':`<p class="quest-muted">${h(row.nickname)}</p>`}
+      <form class="quest-editor" data-action="member" data-id="${h(row.id)}">
+        ${field('Номер аккаунта','account_number',row.account_number,'maxlength="30"')}
+        ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
+          field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
+        ${chief?field('Предупреждения','warnings',row.warnings,'maxlength="180"'):''}
+        ${!chief&&!black?field('Доказательства','proof',row.proof,'maxlength="300"'):''}
+        ${field('Примечание','note',row.note,'maxlength="500"')}
+        ${save()}
+      </form>
+      ${black?`<form class="quest-editor" data-action="remove-blacklist" data-id="${h(row.id)}">
+        <button type="submit" class="btn-secondary">Снять с ЧС</button></form>`:chief?'':`
+        <form class="quest-editor" data-action="adjust" data-id="${h(row.id)}">
+          ${field('Изменение баллов','amount','','type="number" step="0.01" min="-100000" max="100000" required')}
+          ${field('Причина','reason','','required maxlength="500"')}
+          ${save('Изменить баллы')}
+        </form>`}
+    </details>`;
+  }
+
+  function chiefs() {
+    const rows=ranked(leadership());
+    return rows.length?`<div class="quest-chief-grid">${rows.map((row,index)=>`<article class="quest-chief quest-dept-${h(row.department.toLowerCase())}">
+      <header><span class="quest-rank">${index+1}</span><span class="tiny-tag">${h(row.department)}</span></header>
+      <h3>${h(row.nickname)}</h3><p class="quest-chief-score">${fmt(row.balance)} <small>баллов</small></p>
+      <dl><div><dt>Выговоры</dt><dd>${punishment(row.reprimands)}</dd></div><div><dt>Предупреждения</dt><dd>${punishment(row.warnings)}</dd></div></dl>
+      ${edit(row)}</article>`).join('')}</div>`:empty('Шефы пока не назначены.');
+  }
+
+  function departmentButtons(selected) {
+    return `<div class="quest-dept-switch" aria-label="Департамент">${departments.map(dept=>
+      `<button type="button" class="btn-secondary" data-dept="${dept}" aria-pressed="${dept===selected}">${dept}</button>`).join('')}</div>`;
+  }
+
+  function blacklistForm() {
+    return `<details class="quest-edit"><summary>Добавить в ЧС</summary>
+      <form class="quest-editor" data-action="add-blacklist">
+        ${field('Ник','nickname','','required maxlength="80"')}
+        ${field('Номер аккаунта','account_number','','maxlength="30"')}
+        ${field('Причина','warnings','','required maxlength="180"')}
+        ${save('Добавить')}
+      </form>
+    </details>`;
+  }
+
+  function seniors() {
+    const selected=selectedDepartment();
+    const rows=(values.get('rankings')||[]).filter(row=>row.department===selected);
+    const staff=ranked(rows.filter(row=>row.track==='senior'));
+    const blacklist=rows.filter(row=>row.track==='blacklist');
+    const editable=seniorEditor(selected);
+    const visibleBlacklist=editable||selected===me().department;
+    return departmentButtons(selected)+
+      (staff.length?table(['#','Сотрудник','Баллы','Выговоры','Доказательства',...(editable?['Действия']:[])],
+       staff.map((row,index)=>`<tr><td class="quest-muted">${index+1}</td><td class="who">${h(row.nickname)}</td>
+        <td class="quest-score">${fmt(row.balance)}</td><td>${punishment(row.warnings)}</td><td>${proof(row.proof)}</td>
+        ${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):empty('Сотрудников в этом департаменте пока нет.'))+
+      (visibleBlacklist?`<section class="quest-blacklist"><div class="quest-section-title"><h3>Чёрный список старшего состава</h3></div>
+      ${blacklist.length?table(['Сотрудник','Причина',...(editable?['Действия']:[])],blacklist.map(row=>
+        `<tr><td class="who">${h(row.nickname)}</td><td class="reason">${h(row.warnings||row.note||'—')}</td>${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):
+        empty('Чёрный список пуст.')}
+      ${editable?blacklistForm():''}</section>`:'');
+  }
+
+  function thaw(row) {
+    if(!row.freeze)return '—';
+    if(row.thawed)return '<span class="quest-tag quest-tag-clear">Разморожено</span>';
+    if(row.registered)return '<a class="text-link" href="frozen-points.html">В реестре ↗</a>';
+    if(!row.editable)return '<span class="quest-muted">Заморожено</span>';
+    return `<label class="quest-thaw"><input type="checkbox" data-thaw="${h(row.id)}"> Разморожено</label>`;
+  }
+
+  function chiefWorkForm() {
+    const rows=leadership();
+    if(!rows.length)return '';
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    return `<details class="quest-edit quest-work-form"><summary>Добавить начисление</summary>
+      <form class="quest-editor" data-action="chief-work">
+        <label class="field">Шеф<select required name="member_id">${rows.map(row=>`<option value="${h(row.id)}">${h(row.department)} · ${h(row.nickname)}</option>`).join('')}</select></label>
+        ${field('Дата','event_date',today,`type="date" max="${today}" required`)}
+        ${field('Баллы','amount','','type="number" step="0.01" min="0.01" max="100000" required')}
+        ${field('Причина','description','','required maxlength="500" placeholder="Отчёт, допзадание или РП-ситуация"')}
+        ${save('Начислить')}
+      </form></details>`;
+  }
+
+  function log(view) {
+    const work=view==='chief-work';
+    const current=filters.get(view)||{department:'all',query:'',page:1};
+    const query=current.query.trim().toLocaleLowerCase('ru');
+    const rows=(values.get(view)||[]).filter(row=>(current.department==='all'||current.department===row.department)
+      &&(!query||[row.nickname,row.description,row.date_text,niceDate(row.event_date)].some(text=>String(text||'').toLocaleLowerCase('ru').includes(query))))
+      .sort((a,b)=>timeKey(b).localeCompare(timeKey(a)));
+    const size=25,pages=Math.max(1,Math.ceil(rows.length/size));
+    current.page=Math.min(pages,current.page);
+    filters.set(view,current);
+    const slice=rows.slice((current.page-1)*size,current.page*size);
+    const body=slice.map(row=>`<tr class="${row.thawed&&row.freeze?'quest-thawed-row':''}"><td><span class="tiny-tag">${h(row.department||'—')}</span></td>
+      <td class="who">${h(row.nickname||'—')}</td>${work?'':`<td>${score(row.before_points)}</td>`}
+      <td class="quest-score">${score(row.amount)}</td>${work?'':`<td>${score(row.after_points)}</td>`}
+      <td class="reason">${h(row.description||'—')}</td>
+      <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}</td>${work?'':`<td>${thaw(row)}</td>`}</tr>`);
+    return `${work?chiefWorkForm():''}
+      <div class="quest-log-tools">
+        <label class="field">Департамент<select data-log-dept><option value="all">Все PD</option>
+          ${departments.map(dept=>`<option ${current.department===dept?'selected':''}>${dept}</option>`).join('')}</select></label>
+        <label class="field">Поиск<input type="search" data-log-query maxlength="100" value="${h(current.query)}" placeholder="Ник, причина или дата"></label>
+      </div>
+      <div data-log-results>${body.length?table(['PD',work?'Шеф':'Сотрудник',...(work?['Баллы']:['До обмена','Обмен','После обмена']),
+         work?'Причина':'Операция',work?'Дата / период':'Дата',...(work?[]:['Разморозка'])],body,'quest-log-table'):empty('Записей пока нет.')}
+        ${pages>1?`<div class="pager"><span>Записей: ${rows.length}</span><button type="button" data-page="-1" ${current.page===1?'disabled':''} aria-label="Назад">‹</button><span>${current.page} / ${pages}</span>
+        <button type="button" data-page="1" ${current.page===pages?'disabled':''} aria-label="Вперёд">›</button></div>`:''}</div>`;
+  }
+
+  function render(view,resultsOnly=false) {
+    const output=panel(view);
+    const html=view==='shop'?exchange(values.get('rewards')||[]):view==='chiefs'?chiefs():view==='seniors'?seniors():log(view);
+    if(resultsOnly){
+      const template=document.createElement('template');
+      template.innerHTML=html;
+      output.querySelector('[data-log-results]').replaceWith(template.content.querySelector('[data-log-results]'));
+    }else output.innerHTML=html;
+  }
+
+  async function change(control,write,resourcesToRefresh) {
+    if(control.disabled)return;
+    const view=active;
+    control.disabled=true;
+    announce('Сохраняем…');
+    try{
+      await write();
+    }catch(error){
+      if(control.type==='checkbox')control.checked=false;
+      control.disabled=false;
+      announce(error.message,true);
+      return;
+    }
+    resourcesToRefresh.forEach(resource=>values.delete(resource));
+    announce('Сохранено');
+    await load(active);
+    if(view!==active)control.disabled=false;
+  }
+
+  document.querySelector('.content-area').addEventListener('click',event=>{
+    if(event.target.closest('[data-reload]'))load(active);
+    const dept=event.target.closest('[data-dept]');
+    if(dept){seniorDept=dept.dataset.dept;render('seniors');panel('seniors').querySelector('[aria-pressed="true"]')?.focus();}
+    const pager=event.target.closest('[data-page]');
+    if(pager){filters.get(active).page+=Number(pager.dataset.page);render(active,true);}
+  });
+
+  document.querySelector('.content-area').addEventListener('input',event=>{
+    const input=event.target;
+    if(!input.matches('[data-log-query]'))return;
+    Object.assign(filters.get(active),{query:input.value,page:1});
+    render(active,true);
+  });
+
+  document.querySelector('.content-area').addEventListener('change',event=>{
+    const control=event.target;
+    if(control.matches('[data-log-dept]')){
+      Object.assign(filters.get(active),{department:control.value,page:1});
+      render(active,true);
+    }
+    if(control.matches('[data-thaw]')&&control.checked)
+      change(control,()=>auth(base+'exchange/'+encodeURIComponent(control.dataset.thaw)+'/thaw-marker','POST'),[active]);
+  });
+
+  document.querySelector('.content-area').addEventListener('submit',event=>{
+    const form=event.target;
+    const action=form.dataset.action;
+    if(!action)return;
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(form));
+    const id=form.dataset.id;
+    const member=(values.get('rankings')||[]).find(row=>row.id===id);
+    const submit=event.submitter||form.querySelector('button');
+    if(action==='member'){
+      change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',data),['rankings']);
+    }else if(action==='adjust'&&member){
+      change(submit,()=>auth(base+'adjust','POST',{...data,department:member.department,track:member.track,nickname:member.nickname}),['rankings']);
+    }else if(action==='add-blacklist'){
+      change(submit,()=>auth(base+'members','POST',{...data,department:selectedDepartment(),track:'blacklist'}),['rankings']);
+    }else if(action==='remove-blacklist'){
+      change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',{remove_from_blacklist:true}),['rankings']);
+    }else if(action==='chief-work'){
+      const payload=JSON.stringify(data);
+      if(form.dataset.payload!==payload){
+        form.dataset.payload=payload;
+        form.dataset.recordId=crypto.randomUUID();
+      }
+      change(submit,()=>auth(base+'chief-work','POST',{...data,id:form.dataset.recordId}),['rankings','chief-work']);
+    }
+  });
+
+  return {load,refreshView:view=>{if(panel(view)&&values.has(resources[view]||view))render(view);},
+    reward:id=>(values.get('rewards')||[]).find(row=>row.id===id)};
+};
