@@ -17,6 +17,7 @@
     leadership: url('pd_portal_leadership', {select: 'slot,nickname,avatar_url,vk_url,forum_url,gender'}),
     leadershipOrder: url('pd_leadership_order', {select: 'slots,version', id: 'eq.1'}),
     chiefs: url('rpc/pd_public_chiefs'),
+    staffOnline: url('rpc/pd_public_staff_online'),
     chiefTerms: url('pd_chief_term_snapshot',{select:'entries,updated_at',id:'eq.1'}),
     thefts: url('pd_theft_snapshot', {select: 'payload', id: 'eq.1'}),
     exams: url('rpc/pd_public_exams'),
@@ -156,6 +157,14 @@
       const data = await read(urls.chiefs, signal);
       if (data?.ok !== true || !Array.isArray(data.items)) throw new Error('Не удалось получить список шефов');
       return data;
+    },
+    async staffOnline(signal) {
+      const result = await read(urls.staffOnline, signal);
+      const isCount = value => value === null || (Number.isInteger(value) && value >= 0);
+      if (!isCount(result?.count) || !Array.isArray(result.hours) || result.hours.length !== 24 ||
+        !Array.isArray(result.days) || result.days.length !== 30 || !result.hours.every(isCount) || !result.days.every(isCount))
+        throw new Error('Не удалось загрузить онлайн сотрудников');
+      return result;
     },
     async chiefTerms(signal) {
       const [snapshot] = await readRows(urls.chiefTerms,signal);
