@@ -198,7 +198,6 @@ h1 { font-size: clamp(29px,3.8vw,57px); }
 .task:nth-child(3n+3) { border-left-color: #78d6c3; }
 .task:hover { transform: translateY(-2px); border-color: #5689a9; }
 .task-top,.task footer,.case-buttons { display: flex; align-items: center; gap: 7px; }
-.task-top img { width: 40px; height: 33px; object-fit: contain; mix-blend-mode: screen; }
 .task-top .reroll { margin-left: auto; padding: 2px 7px; }
 .task-info { flex: 1; }
 .task-info h3 { font-size: 14px; }
@@ -496,28 +495,26 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
   bottom: -34px;
   right: -9px;
   background: var(--task-art) center / contain no-repeat;
-  opacity: .11;
+  opacity: .17;
   mix-blend-mode: screen;
   transition: transform .4s var(--motion-ease),opacity .3s ease;
 }
-.task[data-task-art="patrol"] { --task-art: url('battle-pass-assets/patrol.webp'); }
-.task[data-task-art="detention"] { --task-art: url('battle-pass-assets/detention.webp'); }
-.task[data-task-art="assignment"] { --task-art: url('battle-pass-assets/assignment.webp'); }
+.task[data-task-art="patrol"] { --task-art: url('battle-pass-assets/patrol-transparent.webp'); }
+.task[data-task-art="detention"] { --task-art: url('battle-pass-assets/detention-transparent.webp'); }
+.task[data-task-art="assignment"] { --task-art: url('battle-pass-assets/assignment-transparent.webp'); }
 .task:hover {
   transform: translateY(-4px);
   border-color: color-mix(in srgb,var(--task-glow) 51%,transparent);
   box-shadow: 0 0 26px -9px color-mix(in srgb,var(--task-glow) 62%,transparent),var(--glow-shadow);
 }
-.task:hover::before { transform: translate(-8px,-5px) rotate(-5deg) scale(1.1); opacity: .22; }
-.task.approved::before { opacity: .07; }
+.task:hover::before { transform: translate(-8px,-5px) rotate(-5deg) scale(1.1); opacity: .29; }
+.task.approved::before { opacity: .11; }
 .task-top { flex-wrap: wrap; }
 .task-info p { white-space: pre-line; overflow-wrap: anywhere; }
-.task-top img { width: 35px; height: 28px; }
 .task-difficulty {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 5px;
+  padding: 5px 9px;
   border: 1px solid color-mix(in srgb,var(--difficulty) 45%,transparent);
   border-radius: 7px;
   background: color-mix(in srgb,var(--difficulty) 13%,#151826);
@@ -528,14 +525,9 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
   text-transform: uppercase;
   white-space: nowrap;
 }
-.task-difficulty > span {
-  width: 20px;
-  height: 20px;
-  background: url('battle-pass-assets/icons/task-difficulty.webp') var(--difficulty-position) center/300% 100% no-repeat;
-}
-.task-difficulty-easy { --difficulty: #8af0b2; --difficulty-position: 0%; }
-.task-difficulty-medium { --difficulty: #ffdd82; --difficulty-position: 50%; }
-.task-difficulty-hard { --difficulty: #ffa0a7; --difficulty-position: 100%; }
+.task-difficulty-easy { --difficulty: #8af0b2; }
+.task-difficulty-medium { --difficulty: #ffdd82; }
+.task-difficulty-hard { --difficulty: #ffa0a7; }
 .task-info h3 { font-size: 15px; }
 .task footer { border-top-color: #bcb2e51a; }
 @keyframes quest-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
