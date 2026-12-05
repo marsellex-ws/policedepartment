@@ -118,7 +118,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .pd-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pd-admin-grid .pd-admin-card h3{font-size:16px}
 .pd-edit-avatar{display:flex;gap:12px;align-items:center;margin:8px 0}.pd-edit-avatar img{width:58px;height:58px;object-fit:cover;border-radius:12px;border:1px solid #46789e;background:#0a1e30}.pd-edit-avatar span{color:#aac8de;font-size:11px}
 .pd-admin-form{display:grid;gap:10px}.pd-admin-form label{font-size:11px;color:#abc9dc;font-weight:750}.pd-admin-form input,.pd-admin-form select{width:100%;background:#06192a;color:#fff;border:1px solid #355c7e;border-radius:9px;padding:10px}
-.pd-admin-form .pd-admin-btn{margin-top:6px}.pd-empty{font-size:12px;color:#95b4cd;line-height:1.7;padding:12px 4px}
+#bpTaskCreate{margin:0 0 20px}.pd-admin-form .pd-admin-btn{margin-top:6px}.pd-empty{font-size:12px;color:#95b4cd;line-height:1.7;padding:12px 4px}
 .roster .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.roster .person{min-width:0}.roster .person strong{white-space:normal}.chief-card-row{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 11px;border:1px solid #294b6688;border-radius:11px;background:#0c243795}.chief-card-row img{width:47px;height:47px;border:1px solid #4e7296;border-radius:10px;object-fit:cover}.chief-card-row div{min-width:0;flex:1}.chief-card-row strong{display:block;font-size:12px}.chief-card-row small{display:block;color:#9ebfd5;font-size:10px;margin-top:3px}.chief-card-row b{font-size:11px;color:#7bc2ff}
 @media(max-width:900px){.pd-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.pd-admin-layout,.pd-admin-grid{grid-template-columns:1fr}.pd-admin-section{scroll-margin-top:75px}.pd-admin-heading{align-items:flex-start}.pd-admin-heading h2{font-size:26px}.pd-admin-tabs button{flex:1;padding:10px 7px;font-size:11px}.pd-admin-grid{gap:11px}}
@@ -531,7 +531,29 @@ header.header a.brand.pd-unified-brand strong{
   </template>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
   <section id="pdAdminBattlePass" class="pd-admin-card hidden" aria-label="Боевой пропуск">
-    <div class="pd-admin-card-head"><h3>Задания боевого пропуска</h3><button class="pd-admin-btn pd-admin-ghost" id="bpReviewRefresh" type="button">Обновить</button></div>
+    <form id="bpTaskCreate" class="pd-admin-subcard pd-admin-form">
+      <h3>Добавить задание</h3>
+      <label>Название <input name="title" maxlength="120" required></label>
+      <label>Условия <textarea name="details" maxlength="1200" rows="3" required></textarea></label>
+      <div class="pd-admin-grid">
+        <label>Сложность
+          <select name="difficulty"><option>Лёгкое</option><option>Среднее</option><option>Сложное</option></select>
+        </label>
+        <label>Награда, XP <input type="number" name="xp" min="1" max="10000" step="1" required></label>
+        <label>Иллюстрация
+          <select name="art"><option value="assignment">Поручение</option><option value="patrol">Патруль</option><option value="detention">Задержание</option></select>
+        </label>
+      </div>
+      <label>Где появится
+        <select name="mode">
+          <option value="daily">Ежедневные задания (с ближайших 06:00 МСК)</option>
+          <option value="reserve">Резерв для перевыбора</option>
+        </select>
+      </label>
+      <div class="bonus-tools"><button class="pd-admin-btn pd-admin-primary" type="submit">Добавить задание</button></div>
+      <p class="pd-hint" id="bpTaskStatus" role="status"></p>
+    </form>
+    <div class="pd-admin-card-head"><h3>Заявки на проверку</h3><button class="pd-admin-btn pd-admin-ghost" id="bpReviewRefresh" type="button">Обновить</button></div>
     <p id="bpReviewStatus" role="status"></p>
     <div id="bpReviewList"></div>
   </section>
@@ -807,7 +829,7 @@ restore();
 
 <script src="role-manager.js?v=admin-parity-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
-<script src="battle-pass-admin.js?v=1"></script>
+<script src="battle-pass-admin.js?v=task-catalog-1"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>
 <script src="personnel-files.js?v=20261130"></script>

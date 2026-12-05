@@ -9,6 +9,41 @@
   let request;
   let records=[];
   let loading=false;
+  const createForm=document.getElementById('bpTaskCreate');
+  const createStatus=document.getElementById('bpTaskStatus');
+  let pendingTask;
+  let creatingTask=false;
+
+  createForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!request||creatingTask)return;
+    const data=Object.fromEntries(new FormData(createForm));
+    data.title=data.title.trim();
+    data.details=data.details.trim();
+    data.xp=Number(data.xp);
+    if(!data.title||!data.details){
+      createStatus.textContent='Укажите название и условия задания.';
+      return;
+    }
+    const signature=JSON.stringify(data);
+    if(pendingTask?.signature!==signature)pendingTask={signature,id:crypto.randomUUID()};
+    const fields=createForm.querySelectorAll('input,textarea,select');
+    creatingTask=true;
+    for(const field of fields)field.disabled=true;
+    createStatus.textContent='Сохраняем задание…';
+    try{
+      await request('/api/portal/battle-pass/create-task','POST',{...data,request:pendingTask.id});
+      createForm.reset();
+      pendingTask=null;
+      createStatus.textContent=data.mode==='daily'
+        ?'Задание добавлено в ежедневную ротацию.'
+        :'Задание добавлено в резерв.';
+    }catch(error){createStatus.textContent=error.message;}
+    finally{
+      creatingTask=false;
+      for(const field of fields)field.disabled=false;
+    }
+  });
 
   function evidence(value){
     try{
