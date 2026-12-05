@@ -25,6 +25,7 @@
     ['Топ сотрудников','employees.html'],
     ['Квесты для старшего состава [8-10]','#quests'],
     ['Бонусы','bonuses.html'],
+    ['Боевой пропуск','battle-pass.html'],
     ['Личный кабинет','entrance.html']
   ];
   let toastTimer;
