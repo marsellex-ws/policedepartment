@@ -13,6 +13,13 @@
   const empty = message => `<p class="empty">${escape(message)}</p>`;
   const token = () => window.PoliceSession?.get();
   const statusText = {pending:'На проверке',approved:'Выполнено',rejected:'Отклонено',available:'Доступно',done:'Получено',locked:'Закрыто',premium:'Премиум'};
+  const taskDifficulties = new Map([
+    ['лёгкое',['easy','Лёгкое']],
+    ['легкое',['easy','Лёгкое']],
+    ['обычное',['easy','Лёгкое']],
+    ['среднее',['medium','Среднее']],
+    ['сложное',['hard','Сложное']]
+  ]);
   const ranges = [1,26,51,76];
   const pendingOpens = new Map();
   let activeView;
@@ -113,6 +120,13 @@
     premium.disabled=Boolean(profile?.premium);
   }
 
+  function difficultyBadge(value){
+    const difficulty=taskDifficulties.get(String(value??'').trim().toLowerCase());
+    return difficulty
+      ?`<span class="task-difficulty task-difficulty-${difficulty[0]}"><span aria-hidden="true"></span>${difficulty[1]}</span>`
+      :pill('available',value);
+  }
+
   function drawTasks(){
     const {tasks,profile}=dashboard;
     $('task-list').innerHTML=tasks.length?tasks.map((task,index)=>{
@@ -121,7 +135,8 @@
       return `<article class="task task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
         data-task-art="${illustration}" style="--task-order:${index%7}">
         <div class="task-top">${artwork(illustration)}
-        ${task.status?pill(task.status):pill('available',task.difficulty)}
+        ${difficultyBadge(task.difficulty)}
+        ${task.status?pill(task.status):''}
         ${profile&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
           title="Заменить задание" aria-label="Заменить задание: ${escape(task.title)}">↻</button>`:''}</div>
         <div class="task-info"><h3>${escape(task.title)}</h3><p class="muted">${escape(task.details)}</p>
