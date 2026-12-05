@@ -7,12 +7,12 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=1">
+  <link rel="stylesheet" href="battle-pass.css?v=live-1">
   <link rel="preload" href="battle-pass-assets/season-hero.webp" as="image">
   <script src="site-session.js" defer></script>
-  <script src="public-data.js?v=quest-workspace-2" defer></script>
+  <script src="public-data.js?v=battle-pass-live-1" defer></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
-  <script src="battle-pass.js?v=1" defer></script>
+  <script src="battle-pass.js?v=live-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -28,7 +28,7 @@
         <a href="#ranking" data-pass-nav="ranking">Рейтинг</a>
       </nav>
       <div class="header-end">
-        <span class="preview-label">Предпросмотр сезона</span>
+        <span class="season-counter" id="season-counter" hidden></span><span class="wallet" id="wallet" hidden></span>
         <div class="pd-header-user-slot" data-police-user-slot></div>
       </div>
     </div>
@@ -38,38 +38,37 @@
       <div class="hero-atmosphere" aria-hidden="true"></div>
       <div class="shell hero-content">
         <h1 id="pass-title">БОЕВОЙ ПРОПУСК <span>ДЛЯ POLICE DEPARTMENT</span></h1>
-        <div class="hero-progress">
-          <div class="progress-label">
-            <span class="season-label">Сезон 1</span>
-            <strong>Уровень 17</strong>
-            <span class="xp-label">900 / 1 075 XP</span>
-          </div>
-          <progress value="900" max="1075" aria-label="Опыт до следующего уровня">900 из 1075 XP</progress>
-        </div>
       </div>
     </section>
     <div class="shell pass-content" id="pass-content" tabindex="-1">
+      <section class="panel season-card" id="season-card" aria-label="Прогресс сезона" hidden>
+        <div class="player-progress">
+          <img class="player-avatar" id="player-avatar" src="png_police_site/profile.png" alt="" width="68" height="68">
+          <div class="hero-progress">
+            <p class="season-label" id="season-title"></p>
+            <h2 id="player-title">Твой прогресс</h2>
+            <div class="progress-label"><strong id="player-level"></strong><span class="xp-label" id="player-xp"></span></div>
+            <progress id="pass-progress" value="0" max="1" aria-label="Опыт до следующего уровня"></progress>
+            <p class="muted" id="player-completed"></p>
+          </div>
+        </div>
+        <aside class="premium-card"><h3>Премиум-доступ</h3><p class="muted">Вторая ветка наград до конца сезона.</p>
+          <button type="button" class="button gold" id="premium-button"></button>
+        </aside>
+      </section>
+      <div class="page-message" id="page-message" role="status" hidden></div>
+      <button class="button" id="retry-load" type="button" hidden>Повторить загрузку</button>
       <nav class="pass-tabs" id="pass-tabs" aria-label="Разделы пропуска">
         <a href="#tasks" data-pass-view="tasks" aria-current="true">Задания</a>
         <a href="#rewards" data-pass-view="rewards">Награды</a>
         <a href="#inventory" data-pass-view="inventory">Инвентарь</a>
       </nav>
       <section id="tasks-panel" data-panel="tasks" aria-labelledby="tasks-title">
-        <div class="operations">
-          <article class="panel task-panel">
-            <header><h2 id="tasks-title">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></header>
-            <div class="task-list" id="task-list"></div>
-          </article>
-          <aside class="panel next-reward" aria-labelledby="next-title">
-            <h2 id="next-title">Ближайшая награда</h2>
-            <div class="medal"><img src="battle-pass-assets/shield.webp" width="176" height="176" alt="Серебряный полицейский жетон"></div>
-            <strong>Уровень 18</strong>
-            <ol class="mini-track" aria-label="Ближайшие уровни">
-              <li>16</li><li aria-current="step">17</li><li class="upcoming">18</li><li>19</li>
-            </ol>
-            <a class="button" href="#rewards">Все награды</a>
-          </aside>
-        </div>
+        <header class="section-head section-outside">
+          <div><h2 id="tasks-title">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
+          <span class="status" id="reroll-info"></span>
+        </header>
+        <div class="task-list" id="task-list"></div>
       </section>
       <section class="panel screen" id="rewards-panel" data-panel="rewards" aria-labelledby="rewards-title" hidden>
         <header class="section-head">
@@ -100,7 +99,7 @@
       </section>
       <section id="ranking-panel" data-panel="ranking" aria-labelledby="ranking-title" hidden>
         <header class="section-head section-outside"><h2 id="ranking-title">Рейтинг сезона</h2>
-          <label class="field">Сезон<select id="ranking-season"><option value="current">Текущий сезон</option><option value="past">Прошлые сезоны</option></select></label>
+          <label class="field">Сезон<select id="ranking-season"></select></label>
         </header>
         <div class="podium" id="podium"></div>
         <article class="panel screen">
@@ -113,6 +112,7 @@
         </article>
       </section>
     </div>
+    <p class="pass-toast" id="pass-toast" role="status" hidden></p>
   </main>
   <footer class="pass-footer"><div class="shell footer-layout">
     <a href="index.html">На главную</a><a href="handbook.html">Справочник</a><a href="bonuses.html">Бонусы</a>
@@ -120,7 +120,7 @@
   <dialog id="detail-dialog" aria-labelledby="detail-title">
     <form method="dialog" class="dialog-close"><button type="submit" class="button" aria-label="Закрыть">×</button></form>
     <h2 id="detail-title"></h2>
-    <div id="detail-body"></div>
+    <div id="detail-body"></div><p class="dialog-status" id="detail-status" role="status"></p>
   </dialog>
 </body>
 </html>
