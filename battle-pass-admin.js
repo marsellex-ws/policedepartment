@@ -11,12 +11,101 @@
   let loading=false;
   const createForm=document.getElementById('bpTaskCreate');
   const createStatus=document.getElementById('bpTaskStatus');
+  const taskCatalog=document.getElementById('bpTaskCatalog');
+  const taskList=document.getElementById('bpTaskList');
+  const taskCount=document.getElementById('bpTaskCount');
+  const taskStatus=document.getElementById('bpTaskCatalogStatus');
+  const taskReload=document.getElementById('bpTaskReload');
+  const editCancel=document.getElementById('bpTaskCancel');
+  const taskMode=document.getElementById('bpTaskMode');
+  const taskHeading=document.getElementById('bpTaskHeading');
+  const taskSave=document.getElementById('bpTaskSave');
+  const modeName={base:'Ежедневное · основное',daily:'Ежедневное · ротация',reserve:'Резерв'};
+  const difficultyName=value=>value==='Обычное'||value==='Легкое'?'Лёгкое':value;
   let pendingTask;
-  let creatingTask=false;
+  let editingTask;
+  let tasks=[];
+  let taskRead;
+  let savingTask=false;
+
+  function setEditor(row){
+    editingTask=row;
+    pendingTask=null;
+    createForm.reset();
+    taskHeading.textContent=row?'Редактировать задание':'Добавить задание';
+    taskSave.textContent=row?'Сохранить изменения':'Добавить задание';
+    editCancel.hidden=!row;
+    taskMode.hidden=Boolean(row);
+    createStatus.textContent='';
+    if(!row)return;
+    for(const field of ['title','details','difficulty','xp','art']){
+      createForm.elements.namedItem(field).value=field==='difficulty'?difficultyName(row[field]):row[field];
+    }
+    createForm.elements.namedItem('title').focus();
+  }
+
+  function refreshTasks(){
+    taskRead??=loadTasks().finally(()=>{taskRead=null;});
+    return taskRead;
+  }
+
+  async function refreshAfterWrite(){
+    if(taskRead)await taskRead;
+    await refreshTasks();
+  }
+
+  async function loadTasks(){
+    taskReload.disabled=true;
+    taskStatus.textContent='Загружаем задания…';
+    try{
+      tasks=(await window.PolicePublicData.battlePassCatalog()).items;
+      taskCount.textContent=String(tasks.length);
+      const groups=new Map();
+      for(const row of tasks){
+        if(!groups.has(row.season))groups.set(row.season,[]);
+        groups.get(row.season).push(row);
+      }
+      taskList.innerHTML=tasks.length?[...groups].map(([season,rows])=>`
+        <section><h5>${escape(season)}</h5>
+        ${rows.map(row=>`<article class="pd-admin-card">
+          <h4>${escape(row.title)}</h4><p>${escape(row.details)}</p>
+          <p class="pd-hint">${escape(difficultyName(row.difficulty))} · ${escape(row.xp)} XP · ${escape(modeName[row.mode])}</p>
+          <div class="bonus-tools">
+            <button type="button" class="pd-admin-btn pd-admin-ghost" data-task-action="edit" data-task-id="${escape(row.id)}" aria-label="Редактировать: ${escape(row.title)}">Редактировать</button>
+            <button type="button" class="pd-admin-btn pd-admin-danger" data-task-action="delete" data-task-id="${escape(row.id)}" aria-label="Удалить: ${escape(row.title)}">Удалить</button>
+          </div></article>`).join('')}</section>`).join(''):'<p>Заданий пока нет.</p>';
+      taskStatus.textContent='';
+    }catch(error){taskStatus.textContent=error.message;}
+    finally{taskReload.disabled=false;}
+  }
+
+  taskCatalog.addEventListener('toggle',()=>{if(taskCatalog.open)refreshTasks();});
+  taskReload.addEventListener('click',refreshTasks);
+  editCancel.addEventListener('click',()=>{if(!savingTask)setEditor(null);});
+
+  taskList.addEventListener('click',async event=>{
+    const button=event.target.closest('button[data-task-action]');
+    if(!button||!request||taskRead||savingTask)return;
+    const row=tasks.find(task=>task.id===Number(button.dataset.taskId));
+    if(!row)return;
+    if(button.dataset.taskAction==='edit'){
+      setEditor(row);
+      return;
+    }
+    if(!window.confirm(`Удалить задание «${row.title}»?`))return;
+    savingTask=true;
+    try{
+      await request('/api/portal/battle-pass/delete-task','POST',{id:row.id,revision:row.revision});
+      if(editingTask?.id===row.id)setEditor(null);
+      await refreshAfterWrite();
+      if(!taskStatus.textContent)taskStatus.textContent='Задание удалено.';
+    }catch(error){taskStatus.textContent=error.message;}
+    finally{savingTask=false;}
+  });
 
   createForm.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!request||creatingTask)return;
+    if(!request||savingTask)return;
     const data=Object.fromEntries(new FormData(createForm));
     data.title=data.title.trim();
     data.details=data.details.trim();
@@ -25,22 +114,29 @@
       createStatus.textContent='Укажите название и условия задания.';
       return;
     }
-    const signature=JSON.stringify(data);
-    if(pendingTask?.signature!==signature)pendingTask={signature,id:crypto.randomUUID()};
+    const editing=editingTask;
+    if(editing){
+      delete data.mode;
+      Object.assign(data,{id:editing.id,revision:editing.revision});
+    }else{
+      const signature=JSON.stringify(data);
+      if(pendingTask?.signature!==signature)pendingTask={signature,id:crypto.randomUUID()};
+      data.request=pendingTask.id;
+    }
     const fields=createForm.querySelectorAll('input,textarea,select');
-    creatingTask=true;
+    savingTask=true;
     for(const field of fields)field.disabled=true;
     createStatus.textContent='Сохраняем задание…';
     try{
-      await request('/api/portal/battle-pass/create-task','POST',{...data,request:pendingTask.id});
-      createForm.reset();
-      pendingTask=null;
-      createStatus.textContent=data.mode==='daily'
+      await request('/api/portal/battle-pass/'+(editing?'update-task':'create-task'),'POST',data);
+      setEditor(null);
+      createStatus.textContent=editing?'Изменения сохранены.':data.mode==='daily'
         ?'Задание добавлено в ежедневную ротацию.'
         :'Задание добавлено в резерв.';
+      if(taskCatalog.open)await refreshAfterWrite();
     }catch(error){createStatus.textContent=error.message;}
     finally{
-      creatingTask=false;
+      savingTask=false;
       for(const field of fields)field.disabled=false;
     }
   });

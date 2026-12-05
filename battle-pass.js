@@ -123,7 +123,7 @@
   function difficultyBadge(value){
     const difficulty=taskDifficulties.get(String(value??'').trim().toLowerCase());
     return difficulty
-      ?`<span class="task-difficulty task-difficulty-${difficulty[0]}"><span aria-hidden="true"></span>${difficulty[1]}</span>`
+      ?`<span class="task-difficulty task-difficulty-${difficulty[0]}">${difficulty[1]}</span>`
       :pill('available',value);
   }
 
@@ -134,7 +134,7 @@
       const illustration=artworkNames.has(task.art)?task.art:'shield';
       return `<article class="task task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
         data-task-art="${illustration}" style="--task-order:${index%7}">
-        <div class="task-top">${artwork(illustration)}
+        <div class="task-top">
         ${difficultyBadge(task.difficulty)}
         ${task.status?pill(task.status):''}
         ${profile&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
