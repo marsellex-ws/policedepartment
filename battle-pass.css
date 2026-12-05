@@ -514,9 +514,10 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
 .task-difficulty {
   display: inline-flex;
   align-items: center;
-  padding: 5px 9px;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
   border: 1px solid color-mix(in srgb,var(--difficulty) 45%,transparent);
-  border-radius: 7px;
+  border-radius: 999px;
   background: color-mix(in srgb,var(--difficulty) 13%,#151826);
   color: var(--difficulty);
   font-size: 10px;
@@ -525,9 +526,21 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
   text-transform: uppercase;
   white-space: nowrap;
 }
-.task-difficulty-easy { --difficulty: #8af0b2; }
-.task-difficulty-medium { --difficulty: #ffdd82; }
-.task-difficulty-hard { --difficulty: #ffa0a7; }
+.task-difficulty::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 1px;
+  border: 1px solid color-mix(in srgb,var(--difficulty) 42%,transparent);
+  border-radius: 50%;
+  background: url('battle-pass-assets/icons/task-difficulty.webp') var(--difficulty-position) center/300% 100% no-repeat content-box,
+    color-mix(in srgb,var(--difficulty) 10%,#151826);
+}
+.task-difficulty-easy { --difficulty: #8af0b2; --difficulty-position: 0%; }
+.task-difficulty-medium { --difficulty: #ffdd82; --difficulty-position: 50%; }
+.task-difficulty-hard { --difficulty: #ffa0a7; --difficulty-position: 100%; }
 .task-info h3 { font-size: 15px; }
 .task footer { border-top-color: #bcb2e51a; }
 @keyframes quest-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
