@@ -514,7 +514,10 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
 .task-info h3 { font-size: 15px; }
 .task footer { border-top-color: #bcb2e51a; }
 @keyframes quest-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
-@keyframes quest-idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes quest-idle {
+  0%,100% { box-shadow: 0 0 20px -10px #67d8f624,var(--glow-shadow); }
+  50% { box-shadow: 0 0 27px -8px #67d8f64d,var(--glow-shadow); }
+}
 @keyframes quest-sweep { from { transform: translateX(0) skewX(-23deg); } to { transform: translateX(410%) skewX(-23deg); } }
 @keyframes quest-toast-in { from { opacity:0; transform:translate(12px,8px); } to { opacity:1; transform:none; } }
 
