@@ -7,12 +7,13 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=live-1">
+  <link rel="stylesheet" href="battle-pass.css?v=polish-1">
   <link rel="preload" href="battle-pass-assets/season-hero.webp" as="image">
+  <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js" defer></script>
   <script src="public-data.js?v=battle-pass-live-1" defer></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
-  <script src="battle-pass.js?v=live-1" defer></script>
+  <script src="battle-pass.js?v=polish-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -23,12 +24,12 @@
         <span><strong>POLICE DEPARTMENT</strong><small>PLATINUM</small></span>
       </a>
       <nav class="main-nav" aria-label="Боевой пропуск">
-        <a href="#tasks" data-pass-nav="pass" aria-current="true">Пропуск</a>
-        <a href="#cases" data-pass-nav="cases">Кейсы</a>
-        <a href="#ranking" data-pass-nav="ranking">Рейтинг</a>
+        <a href="#tasks" data-pass-nav="pass" data-pass-icon="shield" aria-current="true">Пропуск</a>
+        <a href="#cases" data-pass-nav="cases" data-pass-icon="crate">Кейсы</a>
+        <a href="#ranking" data-pass-nav="ranking" data-pass-icon="trophy">Рейтинг</a>
       </nav>
       <div class="header-end">
-        <span class="season-counter" id="season-counter" hidden></span><span class="wallet" id="wallet" hidden></span>
+        <span class="season-counter" id="season-counter" data-pass-icon="clock" hidden></span><span class="wallet" id="wallet" data-pass-icon="coins" hidden></span>
         <div class="pd-header-user-slot" data-police-user-slot></div>
       </div>
     </div>
@@ -47,33 +48,33 @@
           <div class="hero-progress">
             <p class="season-label" id="season-title"></p>
             <h2 id="player-title">Твой прогресс</h2>
-            <div class="progress-label"><strong id="player-level"></strong><span class="xp-label" id="player-xp"></span></div>
+            <div class="progress-label"><strong id="player-level" data-pass-icon="rank"></strong><span class="xp-label" id="player-xp" data-pass-icon="xp"></span></div>
             <progress id="pass-progress" value="0" max="1" aria-label="Опыт до следующего уровня"></progress>
             <p class="muted" id="player-completed"></p>
           </div>
         </div>
-        <aside class="premium-card"><h3>Премиум-доступ</h3><p class="muted">Вторая ветка наград до конца сезона.</p>
+        <aside class="premium-card"><h3 data-pass-icon="crown">Премиум-доступ</h3><p class="muted">Вторая ветка наград до конца сезона.</p>
           <button type="button" class="button gold" id="premium-button"></button>
         </aside>
       </section>
       <div class="page-message" id="page-message" role="status" hidden></div>
       <button class="button" id="retry-load" type="button" hidden>Повторить загрузку</button>
       <nav class="pass-tabs" id="pass-tabs" aria-label="Разделы пропуска">
-        <a href="#tasks" data-pass-view="tasks" aria-current="true">Задания</a>
-        <a href="#rewards" data-pass-view="rewards">Награды</a>
-        <a href="#inventory" data-pass-view="inventory">Инвентарь</a>
+        <a href="#tasks" data-pass-view="tasks" data-pass-icon="checklist" aria-current="true">Задания</a>
+        <a href="#rewards" data-pass-view="rewards" data-pass-icon="medal">Награды</a>
+        <a href="#inventory" data-pass-view="inventory" data-pass-icon="inventory">Инвентарь</a>
       </nav>
       <section id="tasks-panel" data-panel="tasks" aria-labelledby="tasks-title">
         <header class="section-head section-outside">
-          <div><h2 id="tasks-title">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
-          <span class="status" id="reroll-info"></span>
+          <div><h2 id="tasks-title" data-pass-icon="checklist">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
+          <span class="status" id="reroll-info" data-pass-icon="clock"></span>
         </header>
         <div class="task-list" id="task-list"></div>
       </section>
       <section class="panel screen" id="rewards-panel" data-panel="rewards" aria-labelledby="rewards-title" hidden>
         <header class="section-head">
-          <h2 id="rewards-title">Награды сезона</h2>
-          <button type="button" class="button" id="jump-level">К моему уровню</button>
+          <h2 id="rewards-title" data-pass-icon="medal">Награды сезона</h2>
+          <button type="button" class="button" id="jump-level" data-pass-icon="rank">К моему уровню</button>
         </header>
         <div class="filter-row">
           <div class="segmented" id="level-ranges" aria-label="Диапазоны уровней"></div>
@@ -82,28 +83,28 @@
         <div id="reward-tracks"></div>
       </section>
       <section class="panel screen" id="inventory-panel" data-panel="inventory" aria-labelledby="inventory-title" hidden>
-        <header class="section-head"><h2 id="inventory-title">Инвентарь наград</h2>
+        <header class="section-head"><h2 id="inventory-title" data-pass-icon="inventory">Инвентарь наград</h2>
           <div class="segmented" id="inventory-filters" aria-label="Статус награды"></div>
         </header>
         <div class="item-list" id="inventory-list"></div>
       </section>
       <section id="cases-panel" data-panel="cases" aria-labelledby="cases-title" hidden>
-        <header class="section-head section-outside"><h2 id="cases-title">Кейсы сезона</h2></header>
+        <header class="section-head section-outside"><h2 id="cases-title" data-pass-icon="crate">Кейсы сезона</h2></header>
         <div class="case-grid" id="case-grid"></div>
         <article class="panel screen case-history">
-          <header class="section-head"><h3>История открытий</h3>
+          <header class="section-head"><h3 data-pass-icon="archive">История открытий</h3>
             <div class="segmented" id="case-filters" aria-label="Статус открытия"></div>
           </header>
           <div class="item-list" id="case-history"></div>
         </article>
       </section>
       <section id="ranking-panel" data-panel="ranking" aria-labelledby="ranking-title" hidden>
-        <header class="section-head section-outside"><h2 id="ranking-title">Рейтинг сезона</h2>
+        <header class="section-head section-outside"><h2 id="ranking-title" data-pass-icon="trophy">Рейтинг сезона</h2>
           <label class="field">Сезон<select id="ranking-season"></select></label>
         </header>
         <div class="podium" id="podium"></div>
         <article class="panel screen">
-          <header class="section-head"><h3>Участники</h3>
+          <header class="section-head"><h3 data-pass-icon="rank">Участники</h3>
             <label class="field">Поиск по нику<input type="search" id="ranking-search" placeholder="Найти участника" autocomplete="off"></label>
           </header>
           <div class="ranking-scroll" tabindex="0" role="region" aria-label="Таблица рейтинга">

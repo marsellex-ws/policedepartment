@@ -121,7 +121,7 @@
           title="Заменить задание" aria-label="Заменить задание: ${escape(task.title)}">↻</button>`:''}</div>
         <div class="task-info"><h3>${escape(task.title)}</h3><p class="muted">${escape(task.details)}</p>
           ${task.note?`<p class="muted">${escape(task.note)}</p>`:''}</div>
-        <footer><strong class="xp-award">+${number.format(task.xp)} XP</strong>
+        <footer><strong class="xp-award" data-pass-icon="xp">+${number.format(task.xp)} XP</strong>
           ${canSubmit?(profile?`<button class="button" type="button" data-action="submit" data-id="${task.slot}">Прикрепить</button>`:signIn):''}</footer>
       </article>`;
     }).join(''):empty('Задания появятся с началом сезона.');
@@ -146,14 +146,14 @@
       const cards=all.filter(reward=>reward.level>=range&&reward.level<range+25&&(!onlyAvailable||rewardState(reward)==='available'));
       const available=all.filter(reward=>rewardState(reward)==='available').length;
       return `<section class="track ${track}">
-        <div class="track-label"><h3>${title}</h3><p class="muted">Доступно: ${available}</p>
+        <div class="track-label"><h3 data-pass-icon="${track==='premium'?'crown':'medal'}">${title}</h3><p class="muted">Доступно: ${available}</p>
           <a class="button" href="#inventory">В инвентарь</a></div>
         ${cards.length?`<div class="track-scroll" tabindex="0" role="region" aria-label="${title}">
           ${cards.map(reward=>{
             const state=rewardState(reward);
             return `<article class="level-card${reward.level===dashboard.profile?.level?' current':''}" data-level="${reward.level}">
               <strong>Уровень ${reward.level}</strong>${artwork(reward.level%10===0?(track==='base'?'shield':'medal'):'cash')}
-              <small>${money(reward.coins)}</small>${state==='available'?rewardButton(reward):pill(state)}
+              <small data-pass-icon="coins">${money(reward.coins)}</small>${state==='available'?rewardButton(reward):pill(state)}
             </article>`;
           }).join('')}</div>`:empty('Доступных наград в этом диапазоне нет.')}
       </section>`;
@@ -181,7 +181,7 @@
     $('case-grid').innerHTML=dashboard.cases.length?dashboard.cases.map(entry=>`<article class="panel case-card">${artwork(entry.art)}
       <h3>${escape(entry.title)}</h3>
       <div class="case-buttons"><button class="button" type="button" data-action="case-detail" data-id="${entry.id}">Содержимое</button>
-      <button class="button gold" type="button" data-action="open" data-id="${entry.id}">${money(entry.cost)}</button></div>
+      <button class="button gold" type="button" data-action="open" data-pass-icon="coins" data-id="${entry.id}">${money(entry.cost)}</button></div>
       </article>`).join(''):empty('Кейсы появятся с началом сезона.');
     if(!dashboard.profile){
       $('case-history').innerHTML=signIn;
