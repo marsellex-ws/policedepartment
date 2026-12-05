@@ -264,7 +264,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=site-versions-20261202"></script>
+  <script src="public-data.js?v=battle-pass-live-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -319,6 +319,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="cases" role="tab" aria-controls="pdAdminCases" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#gift"/></svg></span><span class="pd-admin-sidebar-label"><span>Кейсы</span></span></button>
     <button type="button" data-pd-tab="reward-queue" role="tab" aria-controls="pdAdminRewardQueue" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача призов</span></span></button>
     <button type="button" data-pd-tab="quests" role="tab" aria-controls="pdAdminQuests" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Квесты и баллы</span></span></button>
+    <button type="button" data-pd-tab="battle-pass" role="tab" aria-controls="pdAdminBattlePass" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><img src="battle-pass-assets/shield.webp" width="23" height="23" alt=""></span><span class="pd-admin-sidebar-label"><span>Боевой пропуск</span></span></button>
     <button type="button" data-pd-tab="personnel" role="tab" aria-controls="pdAdminPersonnel" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>Личные дела сотрудников</span></span></button>
   </nav>
   <div class="pd-admin-content">
@@ -529,6 +530,11 @@ header.header a.brand.pd-unified-brand strong{
     </div>
   </template>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
+  <section id="pdAdminBattlePass" class="pd-admin-card hidden" aria-label="Боевой пропуск">
+    <div class="pd-admin-card-head"><h3>Задания боевого пропуска</h3><button class="pd-admin-btn pd-admin-ghost" id="bpReviewRefresh" type="button">Обновить</button></div>
+    <p id="bpReviewStatus" role="status"></p>
+    <div id="bpReviewList"></div>
+  </section>
   <section id="pdAdminPersonnel" class="pd-admin-card hidden" aria-label="Личные дела сотрудников">
     <div class="pd-admin-card-head"><h3>Личные дела сотрудников</h3></div>
     <details class="personnel-rules">
@@ -801,6 +807,7 @@ restore();
 
 <script src="role-manager.js?v=admin-parity-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
+<script src="battle-pass-admin.js?v=1"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>
 <script src="personnel-files.js?v=20261130"></script>
@@ -824,7 +831,7 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','personnel'];
+const adminTabs=['users','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -1118,6 +1125,7 @@ function setTab(tab){
  $('pdAdminCases').classList.toggle('hidden',tab!=='cases');
  $('pdAdminRewardQueue').classList.toggle('hidden',tab!=='reward-queue');
  $('pdAdminQuests').classList.toggle('hidden',tab!=='quests');
+ $('pdAdminBattlePass').classList.toggle('hidden',tab!=='battle-pass');
  $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
@@ -1136,6 +1144,7 @@ function setTab(tab){
  if(tab==='news')window.PoliceNewsAdmin?.init(req);
  if(tab==='site-versions')window.PoliceSiteVersionsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
+ if(tab==='battle-pass')window.PoliceBattlePassAdmin?.init(req);
  if(tab==='personnel')window.PolicePersonnelAdmin?.init(req);
  if(tab==='cases'||tab==='reward-queue')window.PoliceBonusAdmin?.init(tab,req);
  if(tab==='range')window.PoliceRangeAdmin?.init();

@@ -91,6 +91,9 @@
     protectedRead: (resource,filters = {}) => callRpc('pd_portal_read',{
       p_session_token:requireSession(),p_resource:resource,p_filters:filters
     }),
+    battlePass: (view,season,token=window.PoliceSession?.get()) => callRpc('pd_battle_pass_read',{
+      p_view:view,p_season:season||null,...(token?{p_token:token}:{})
+    }),
     questWorkspace: resource => callRpc('pd_quest_workspace',{
       p_resource:resource,...(['jobs','rewards'].includes(resource)?{}:{p_session_token:requireSession()})
     }),

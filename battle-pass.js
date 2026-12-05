@@ -1,191 +1,415 @@
 (() => {
   'use strict';
 
-  // These examples are isolated from the signed-in profile and the rewards system.
-  const currentLevel = 17;
-  const tasks = [
-    {art:'patrol', title:'Завершить патруль', points:450, status:'available',
-      details:'Проведи патруль по своему департаменту и приложи подтверждение завершённой работы.'},
-    {art:'detention', title:'Оформить задержания', points:700, status:'pending',
-      details:'Оформи три задержания и приложи подтверждения.'},
-    {art:'assignment', title:'Выполнить задание департамента', points:550, status:'done',
-      details:'Выполни поручение руководства департамента.'}
-  ];
-  const inventory = [
-    {art:'cash', title:'Игровая валюта', description:'Уровень 17 · Базовая', status:'available'},
-    {art:'base-case', title:'Базовый кейс', description:'Уровень 15 · Базовая', status:'pending'},
-    {art:'shield', title:'Серебряный жетон', description:'Уровень 12 · Базовая', status:'done'}
-  ];
-  const cases = [
-    {art:'base-case', title:'Базовый кейс', description:'Награда за уровни пропуска',
-      contents:['Игровая валюта','Серебряный жетон','Опыт пропуска']},
-    {art:'premium-case', title:'Премиум-кейс', description:'Награда премиум-ветки',
-      contents:['Игровая валюта','Золотая медаль','Опыт пропуска']}
-  ];
-  const caseHistory = [
-    {art:'cash', title:'Игровая валюта', description:'Базовый кейс', status:'done'},
-    {art:'medal', title:'Золотая медаль', description:'Премиум-кейс', status:'pending'}
-  ];
-  const leaders = [
-    {name:'Алекс Морган', level:20, xp:12730, tasks:7, branch:'Базовая'},
-    {name:'Рэй Харпер', level:19, xp:11540, tasks:7, branch:'Премиум'},
-    {name:'Крис Ривз', level:18, xp:10200, tasks:6, branch:'Базовая'},
-    {name:'Сэм Кларк', level:17, xp:9250, tasks:5, branch:'Базовая'},
-    {name:'Тейлор Брукс', level:16, xp:8120, tasks:5, branch:'Базовая'}
-  ];
-
   const $ = id => document.getElementById(id);
   const number = new Intl.NumberFormat('ru-RU');
+  const shortDate = new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short'});
   const views = ['tasks','rewards','inventory','cases','ranking'];
-  const itemStates = {available:'Доступно', pending:'Ожидает выдачи', done:'Получено', unchosen:'Не выбран', converted:'Обменян'};
-  const ranges = ['1–25','26–50','51–75','76–100'];
-  let range = '1–25';
-  let inventoryFilter = 'all';
-  let caseFilter = 'all';
+  const artworkNames = new Set(['patrol','detention','assignment','shield','medal','cash','base-case','premium-case']);
+  const root = 'https://police-api-b2y4.onrender.com/api/portal/battle-pass/';
+  const signIn = '<a class="button" href="entrance.html#login">Войти в профиль</a>';
+  const escape = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const money = value => number.format(value)+' монет';
+  const empty = message => `<p class="empty">${escape(message)}</p>`;
+  const token = () => window.PoliceSession?.get();
+  const statusText = {pending:'На проверке',approved:'Выполнено',rejected:'Отклонено',available:'Доступно',done:'Получено',locked:'Закрыто',premium:'Премиум'};
+  const ranges = [1,26,51,76];
+  const pendingOpens = new Map();
+  let activeView;
+  let dashboard;
+  let rankRows=[];
+  let rankRequest=0;
+  let range=1;
+  let inventoryFilter='all';
+  let caseFilter='all';
+  let loading=false;
+  let saving=false;
+  let toastTimer;
+  let transitionReload=0;
 
-  function artwork(name) {
-    return `<img src="battle-pass-assets/${name}.webp" alt="" width="90" height="90" loading="lazy">`;
+  function artwork(name){
+    const src=artworkNames.has(name)?name:'shield';
+    return `<img src="battle-pass-assets/${src}.webp" alt="" width="90" height="90" loading="lazy">`;
   }
 
-  function statePill(key, label = itemStates[key]) {
-    return `<span class="status ${key}">${label}</span>`;
+  function pill(state,label=statusText[state]){
+    return `<span class="status ${escape(state)}">${escape(label)}</span>`;
   }
 
-  function options(container, values, active, onChange) {
-    $(container).replaceChildren(...values.map(([key,label]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.setAttribute('aria-pressed', String(key === active));
-      button.addEventListener('click', () => {
-        for (const item of button.parentElement.children) item.setAttribute('aria-pressed', String(item === button));
+  function options(container,values,selected,onChange){
+    $(container).replaceChildren(...values.map(([key,label])=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label;
+      button.setAttribute('aria-pressed',String(key===selected));
+      button.addEventListener('click',()=>{
+        for(const item of button.parentElement.children)item.setAttribute('aria-pressed',String(item===button));
         onChange(key);
       });
       return button;
     }));
   }
 
-  function items(container, rows, filter) {
-    const visible = rows.filter(row => filter === 'all' || row.status === filter);
-    $(container).innerHTML = visible.length ? visible.map(row => `<div class="item-row">${artwork(row.art)}
-      <div class="item-info"><strong>${row.title}</strong><br><small>${row.description}</small></div>
-      ${statePill(row.status)}</div>`).join('') : '<p class="empty">В этом разделе пока пусто.</p>';
+  function message(text,retry=false){
+    $('page-message').textContent=text;
+    $('page-message').hidden=!text;
+    $('retry-load').hidden=!retry;
   }
 
-  function dialog(title, body) {
-    $('detail-title').textContent = title;
-    $('detail-body').innerHTML = body;
-    $('detail-dialog').showModal();
+  function announce(text){
+    clearTimeout(toastTimer);
+    $('pass-toast').textContent=text;
+    $('pass-toast').hidden=false;
+    toastTimer=setTimeout(()=>{$('pass-toast').hidden=true;},4200);
   }
 
-  function drawTasks() {
-    $('task-list').innerHTML = tasks.map((task, index) => {
-      const action = task.status === 'available' ?
-        `<button class="button" type="button" data-task="${index}">Открыть</button>` :
-        statePill(task.status, task.status === 'pending' ? 'На проверке' : 'Выполнено');
-      return `<article class="task">${artwork(task.art)}
-        <div class="task-info"><strong>${task.title}</strong><small>+${task.points} XP</small></div>
-        ${action}</article>`;
-    }).join('');
+  function duration(until){
+    const minutes=Math.max(0,Math.ceil((Date.parse(until)-Date.now())/60000));
+    if(minutes>=1440)return `${Math.floor(minutes/1440)} д ${Math.floor((minutes%1440)/60)} ч`;
+    if(minutes>=60)return `${Math.floor(minutes/60)} ч ${minutes%60} мин`;
+    return `${minutes} мин`;
   }
 
-  function drawRewards() {
-    const start = Number(range.split('–')[0]);
-    const levels = Array.from({length:25}, (_,i) => start+i);
-    const onlyAvailable = $('available-only').checked;
-    $('reward-tracks').innerHTML = [['base','Базовая ветка'],['premium','Премиум-ветка']].map(([track,title]) => {
-      const cards = levels.filter(level => !onlyAvailable || (track === 'base' && level === currentLevel));
-      return `<section class="track ${track}"><h3>${title}</h3>
-        ${cards.length ? `<div class="track-scroll" tabindex="0" role="region" aria-label="${title}">
-          ${cards.map(level => {
-            const special = level === 18 || level % 5 === 0;
-            const key = track === 'premium' ? 'premium' : level > currentLevel ? 'locked' : level === currentLevel ? 'available' : 'done';
-            const image = special ? (track === 'premium' ? 'medal' : 'shield') : 'cash';
-            const name = special ? (track === 'premium' ? 'Медаль' : 'Жетон') : 'Валюта';
-            return `<article class="level-card${level === currentLevel ? ' current' : ''}" data-level="${level}">
-              <strong>Уровень ${level}</strong>${artwork(image)}<small>${name}</small>
-              ${statePill(key, key === 'locked' ? 'Закрыто' : key === 'premium' ? 'Премиум' : itemStates[key])}
+  function tick(){
+    const season=dashboard?.season;
+    const player=dashboard?.profile;
+    if(!season)return;
+    $('season-counter').textContent='До конца · '+duration(season.ends_at);
+    const mayReroll=!player?.reroll_at||Date.parse(player.reroll_at)<=Date.now();
+    $('reroll-info').hidden=!player;
+    $('reroll-info').textContent=mayReroll?'Перевыбор доступен':'Перевыбор через '+duration(player.reroll_at);
+    for(const button of document.querySelectorAll('[data-action="reroll"]'))button.disabled=!mayReroll||saving;
+    const next=Math.min(Date.parse(dashboard.refresh_at),Date.parse(season.ends_at));
+    if(Date.now()>=next&&transitionReload!==next&&!saving){
+      transitionReload=next;
+      refresh();
+    }
+  }
+
+  function drawProfile(){
+    const {season,profile}=dashboard;
+    $('season-card').hidden=!season;
+    $('season-counter').hidden=!season;
+    $('wallet').hidden=!season||!profile;
+    if(!season)return;
+    $('wallet').textContent=profile?money(profile.coins):'';
+    $('season-title').textContent=season.title;
+    $('player-title').textContent=profile?.nickname||'Твой боевой пропуск';
+    const avatar=$('player-avatar');
+    avatar.src=profile?.avatar_url||'png_police_site/profile.png';
+    $('player-level').textContent=profile?`Уровень ${profile.level}`:'Войди, чтобы начать сезон';
+    const full=profile?.level>=season.max_level;
+    const xp=profile?(full?season.xp_per_level:profile.xp%season.xp_per_level):0;
+    $('player-xp').textContent=profile?(full?'Максимальный уровень':`${number.format(xp)} / ${number.format(season.xp_per_level)} XP`):'';
+    $('pass-progress').max=season.xp_per_level;
+    $('pass-progress').value=xp;
+    $('pass-progress').hidden=!profile;
+    $('player-completed').textContent=profile?`Заданий выполнено: ${profile.completed}`:'';
+    const premium=$('premium-button');
+    premium.dataset.action='premium';
+    premium.textContent=profile?.premium?'Премиум открыт':money(season.premium_cost)+' · открыть';
+    premium.disabled=Boolean(profile?.premium);
+  }
+
+  function drawTasks(){
+    const {tasks,profile}=dashboard;
+    $('task-list').innerHTML=tasks.length?tasks.map(task=>{
+      const canSubmit=!task.status||task.status==='rejected';
+      return `<article class="task"><div class="task-top">${artwork(task.art)}
+        ${task.status?pill(task.status):pill('available',task.difficulty)}
+        ${profile&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
+          title="Заменить задание" aria-label="Заменить задание: ${escape(task.title)}">↻</button>`:''}</div>
+        <div class="task-info"><h3>${escape(task.title)}</h3><p class="muted">${escape(task.details)}</p>
+          ${task.note?`<p class="muted">${escape(task.note)}</p>`:''}</div>
+        <footer><strong class="xp-award">+${number.format(task.xp)} XP</strong>
+          ${canSubmit?(profile?`<button class="button" type="button" data-action="submit" data-id="${task.slot}">Прикрепить</button>`:signIn):''}</footer>
+      </article>`;
+    }).join(''):empty('Задания появятся с началом сезона.');
+  }
+
+  function rewardState(reward){
+    const profile=dashboard.profile;
+    if(reward.claimed_at)return 'done';
+    if(reward.track==='premium'&&!profile?.premium)return 'premium';
+    return profile&&reward.level<=profile.level?'available':'locked';
+  }
+
+  function rewardButton(reward){
+    return `<button class="button" type="button" data-action="claim" data-id="${reward.id}">Забрать</button>`;
+  }
+
+  function drawRewards(){
+    const onlyAvailable=$('available-only').checked;
+    $('jump-level').disabled=!dashboard.profile;
+    $('reward-tracks').innerHTML=[['base','Базовая'],['premium','Премиум']].map(([track,title])=>{
+      const all=dashboard.rewards.filter(reward=>reward.track===track);
+      const cards=all.filter(reward=>reward.level>=range&&reward.level<range+25&&(!onlyAvailable||rewardState(reward)==='available'));
+      const available=all.filter(reward=>rewardState(reward)==='available').length;
+      return `<section class="track ${track}">
+        <div class="track-label"><h3>${title}</h3><p class="muted">Доступно: ${available}</p>
+          <a class="button" href="#inventory">В инвентарь</a></div>
+        ${cards.length?`<div class="track-scroll" tabindex="0" role="region" aria-label="${title}">
+          ${cards.map(reward=>{
+            const state=rewardState(reward);
+            return `<article class="level-card${reward.level===dashboard.profile?.level?' current':''}" data-level="${reward.level}">
+              <strong>Уровень ${reward.level}</strong>${artwork(reward.level%10===0?(track==='base'?'shield':'medal'):'cash')}
+              <small>${money(reward.coins)}</small>${state==='available'?rewardButton(reward):pill(state)}
             </article>`;
-          }).join('')}</div>` : '<p class="empty">Доступных наград в этом диапазоне нет.</p>'}
+          }).join('')}</div>`:empty('Доступных наград в этом диапазоне нет.')}
       </section>`;
     }).join('');
   }
 
-  function drawRanking() {
-    const active = $('ranking-season').value === 'current';
-    const query = $('ranking-search').value.trim().toLocaleLowerCase('ru');
-    $('podium').innerHTML = active ? leaders.slice(0,3).map((person,i) =>
-      `<article class="panel podium-card">${artwork(i === 0 ? 'medal' : 'shield')}
-        <strong>${i+1} · ${person.name}</strong><p>Уровень ${person.level} · ${number.format(person.xp)} XP</p></article>`
-    ).join('') : '';
-    const rows = active ? leaders.map((person,i) => ({...person, place:i+1}))
-      .filter(person => person.name.toLocaleLowerCase('ru').includes(query)) : [];
-    $('ranking-list').innerHTML = rows.length ? rows.map(person =>
-      `<tr><td>${person.place}</td><th scope="row">${person.name}</th><td>${person.level}</td><td>${number.format(person.xp)}</td>
-        <td>${person.tasks}</td><td>${person.branch}</td></tr>`).join('') :
-      `<tr><td colspan="6" class="empty">${active ? 'Участники не найдены.' : 'Архив сезонов пока пуст.'}</td></tr>`;
+  function drawInventory(){
+    if(!dashboard.profile){
+      $('inventory-list').innerHTML=signIn;
+      return;
+    }
+    const items=dashboard.rewards.filter(reward=>{
+      const state=rewardState(reward);
+      return ['done','available'].includes(state)&&(inventoryFilter==='all'||state===inventoryFilter);
+    });
+    $('inventory-list').innerHTML=items.length?items.map(reward=>{
+      const state=rewardState(reward);
+      return `<article class="item-row">${artwork('cash')}<div class="item-info">
+        <strong>${money(reward.coins)}</strong><br><small>Уровень ${reward.level} · ${reward.track==='base'?'Базовая':'Премиум'}</small>
+        </div>${state==='available'?rewardButton(reward):pill(state)}</article>`;
+    }).join(''):empty('В этом разделе пока пусто.');
   }
 
-  function navigate() {
-    const hash = location.hash.slice(1);
-    const view = views.includes(hash) ? hash : 'tasks';
-    const section = ['cases','ranking'].includes(view) ? view : 'pass';
-    $('pass-tabs').hidden = section !== 'pass';
-    for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== view;
-    for (const link of document.querySelectorAll('[data-pass-nav], [data-pass-view]')) {
-      const current = link.dataset.passNav ? link.dataset.passNav === section : link.dataset.passView === view;
-      if (current) link.setAttribute('aria-current','true');
-      else link.removeAttribute('aria-current');
+  function drawCases(){
+    $('case-grid').innerHTML=dashboard.cases.length?dashboard.cases.map(entry=>`<article class="panel case-card">${artwork(entry.art)}
+      <h3>${escape(entry.title)}</h3>
+      <div class="case-buttons"><button class="button" type="button" data-action="case-detail" data-id="${entry.id}">Содержимое</button>
+      <button class="button gold" type="button" data-action="open" data-id="${entry.id}">${money(entry.cost)}</button></div>
+      </article>`).join(''):empty('Кейсы появятся с началом сезона.');
+    if(!dashboard.profile){
+      $('case-history').innerHTML=signIn;
+      return;
+    }
+    const history=dashboard.openings.filter(row=>caseFilter==='all'||Boolean(row.choice)===(caseFilter==='done'));
+    $('case-history').innerHTML=history.length?history.map(row=>{
+      const entry=dashboard.cases.find(item=>item.id===row.case_id);
+      const choice=row.choice==='xp'?number.format(row.xp)+' XP':money(row.coins);
+      return `<article class="item-row">${artwork(entry?.art||'base-case')}<div class="item-info">
+        <strong>${escape(row.choice?choice:'Выбери награду')}</strong>
+        <br><small>${escape(entry?.title||'Кейс')} · ${shortDate.format(new Date(row.opened_at))}</small></div>
+        ${row.choice?pill('done'):`<button class="button" type="button" data-action="choose" data-id="${escape(row.id)}">Выбрать</button>`}
+        </article>`;
+    }).join(''):empty('В этом разделе пока нет открытий.');
+  }
+
+  function drawRanking(){
+    const query=$('ranking-search').value.trim().toLocaleLowerCase('ru');
+    $('podium').innerHTML=rankRows.slice(0,3).map((person,index)=>`<article class="panel podium-card">
+      ${artwork(index===0?'medal':'shield')}<strong>${person.place} · ${escape(person.nickname)}</strong>
+      <p>Уровень ${person.level} · ${number.format(person.xp)} XP</p></article>`).join('');
+    const rows=rankRows.filter(person=>person.nickname.toLocaleLowerCase('ru').includes(query));
+    $('ranking-list').innerHTML=rows.length?rows.map(person=>`<tr${person.mine?' class="my-place"':''}>
+      <td>${person.place}</td><th scope="row">${escape(person.nickname)}${person.mine?' <small>Ты</small>':''}</th>
+      <td>${person.level}</td><td>${number.format(person.xp)}</td><td>${person.completed}</td>
+      <td>${person.premium?'Премиум':'Базовая'}</td></tr>`).join(''):
+      `<tr><td colspan="6" class="empty">${query?'Участники не найдены.':'Рейтинг пока пуст.'}</td></tr>`;
+  }
+
+  async function loadRanking(){
+    if(!dashboard)return;
+    const request=++rankRequest;
+    const season=Number($('ranking-season').value)||null;
+    $('podium').replaceChildren();
+    $('ranking-list').innerHTML='<tr><td colspan="6">Загружаем рейтинг…</td></tr>';
+    try{
+      const data=await window.PolicePublicData.battlePass('ranking',season);
+      if(request!==rankRequest)return;
+      rankRows=data.items;
+      drawRanking();
+    }catch(error){
+      if(request===rankRequest)$('ranking-list').innerHTML=`<tr><td colspan="6">${escape(error.message)}</td></tr>`;
     }
   }
 
-  const drawRanges = () => options('level-ranges',ranges.map(label => [label,label]),range,value => {
-    range = value;
-    drawRewards();
+  function navigate(){
+    const hash=location.hash.slice(1);
+    const view=views.includes(hash)?hash:'tasks';
+    const section=['cases','ranking'].includes(view)?view:'pass';
+    activeView=view;
+    $('pass-tabs').hidden=section!=='pass';
+    $('season-card').classList.toggle('on-pass',section==='pass');
+    for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==view;
+    for(const link of document.querySelectorAll('[data-pass-nav], [data-pass-view]')){
+      const current=link.dataset.passNav?link.dataset.passNav===section:link.dataset.passView===view;
+      if(current)link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    if(view==='ranking')loadRanking();
+  }
+
+  async function refresh(){
+    if(loading)return false;
+    loading=true;
+    if(!dashboard)message('Загружаем сезон…');
+    try{
+      const session=token();
+      let data;
+      try{data=await window.PolicePublicData.battlePass('dashboard');}
+      catch(error){
+        if(error.status!==401||!session)throw error;
+        if(token()===session)window.PoliceSession.clear();
+        data=await window.PolicePublicData.battlePass('dashboard',null,null);
+      }
+      dashboard=data;
+      message(data.season?'':'Активного сезона пока нет.');
+      const selected=$('ranking-season').value;
+      $('ranking-season').replaceChildren(...data.seasons.map(season=>{
+        const option=document.createElement('option');
+        option.value=String(season.id);
+        option.textContent=season.title+(season.id===data.season?.id?' · текущий':'');
+        return option;
+      }));
+      if(data.seasons.some(season=>String(season.id)===selected))$('ranking-season').value=selected;
+      drawProfile();
+      drawTasks();
+      drawRewards();
+      drawInventory();
+      drawCases();
+      tick();
+      if(activeView==='ranking')loadRanking();
+      return true;
+    }catch(error){
+      message(error.message,true);
+      return false;
+    }finally{loading=false;}
+  }
+
+  function dialog(title,body,submit){
+    $('detail-title').textContent=title;
+    $('detail-status').textContent='';
+    $('detail-body').innerHTML=body;
+    const form=$('detail-body').querySelector('form');
+    if(form&&submit)form.addEventListener('submit',event=>{
+      event.preventDefault();
+      submit(new FormData(form),event.submitter);
+    });
+    $('detail-dialog').showModal();
+  }
+
+  async function write(action,input,button){
+    const session=token();
+    if(!session||saving||!dashboard?.season)return;
+    saving=true;
+    if(button)button.disabled=true;
+    const status=$('detail-status');
+    status.textContent='Сохраняем…';
+    try{
+      const response=await fetch(root+action,{method:'POST',
+        headers:{Authorization:'Bearer '+session,'Content-Type':'application/json'},
+        body:JSON.stringify({season:dashboard.season.id,...input}),signal:AbortSignal.timeout(25000)});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)throw Error(result.error||'Не удалось сохранить');
+      if(action==='open')pendingOpens.delete(input.id);
+      if($('detail-dialog').open)$('detail-dialog').close();
+      announce(action==='submit'?'Задание отправлено на проверку':'Готово');
+      await refresh();
+    }catch(error){
+      if($('detail-dialog').open)status.textContent=error.message;
+      else announce(error.message);
+    }finally{
+      saving=false;
+      if(button?.isConnected)button.disabled=false;
+      tick();
+    }
+  }
+
+  function confirmAction(title,text,label,callback){
+    dialog(title,`<form class="action-form"><p>${escape(text)}</p><button class="button gold" type="submit">${escape(label)}</button></form>`,
+      (_,button)=>callback(button));
+  }
+
+  document.querySelector('main').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-action]');
+    if(!button||!dashboard||saving)return;
+    const action=button.dataset.action;
+    const id=Number(button.dataset.id);
+    if(action==='case-detail'){
+      const entry=dashboard.cases.find(row=>row.id===id);
+      if(entry)dialog(entry.title,`<p class="muted">После открытия можно выбрать одну награду.</p>
+        <ul><li>${number.format(entry.min_coins)}–${money(entry.max_coins)} пропуска</li>
+        <li>${number.format(entry.min_xp)}–${number.format(entry.max_xp)} XP</li></ul>`);
+      return;
+    }
+    if(!dashboard.profile){
+      dialog('Войди в профиль',signIn);
+      return;
+    }
+    if(action==='submit'||action==='reroll'){
+      const task=dashboard.tasks.find(row=>row.slot===id);
+      if(!task)return;
+      const item={slot:id,day:dashboard.day,task:task.task_id};
+      if(action==='reroll'){
+        confirmAction(task.title,'Замена доступна раз в три часа.','Заменить',submit=>write(action,item,submit));
+      }else{
+        dialog(task.title,`<form class="action-form">
+          <p class="muted">${escape(task.details)}</p>
+          <label class="field">Ссылка на доказательства<input type="url" required name="evidence" placeholder="https://…" maxlength="1500" autocomplete="off"></label>
+          <button type="submit" class="button">Отправить на проверку</button>
+        </form>`,(data,submit)=>write(action,{...item,evidence:data.get('evidence')},submit));
+      }
+    }else if(action==='claim'){
+      write(action,{id},button);
+    }else if(action==='premium'){
+      confirmAction('Премиум-доступ',`Стоимость — ${money(dashboard.season.premium_cost)} боевого пропуска.`,'Открыть ветку',
+        submit=>write(action,{},submit));
+    }else if(action==='open'){
+      const entry=dashboard.cases.find(row=>row.id===id);
+      if(!entry)return;
+      confirmAction(entry.title,`Стоимость открытия — ${money(entry.cost)} боевого пропуска.`,'Открыть кейс',submit=>{
+        if(!pendingOpens.has(id))pendingOpens.set(id,crypto.randomUUID());
+        write(action,{id,request:pendingOpens.get(id)},submit);
+      });
+    }else if(action==='choose'){
+      const row=dashboard.openings.find(item=>item.id===button.dataset.id);
+      if(!row||row.choice)return;
+      dialog('Выбери награду',`<form class="action-form">
+        <label><input type="radio" name="choice" value="coins" required> ${money(row.coins)}</label>
+        <label><input type="radio" name="choice" value="xp" required> ${number.format(row.xp)} XP</label>
+        <button type="submit" class="button">Забрать</button></form>`,(data,submit)=>write(action,{id:row.id,choice:data.get('choice')},submit));
+    }
   });
 
-  drawTasks();
-  drawRanges();
-  drawRewards();
-  drawRanking();
-  $('case-grid').innerHTML = cases.map((entry,i) => `<article class="panel case-card">${artwork(entry.art)}
-    <h3>${entry.title}</h3><p class="muted">${entry.description}</p>
-    <button class="button" type="button" data-case="${i}">Посмотреть содержимое</button></article>`).join('');
-  items('inventory-list',inventory,inventoryFilter);
-  items('case-history',caseHistory,caseFilter);
-
-  options('inventory-filters',[['all','Все'],['available','Доступны'],['pending','Ожидают'],['done','Получены']],inventoryFilter,value => {
-    inventoryFilter = value;
-    items('inventory-list',inventory,inventoryFilter);
+  function selectRange(start){
+    range=start;
+    options('level-ranges',ranges.map(value=>[value,`${value}–${value+24}`]),range,selectRange);
+    if(dashboard)drawRewards();
+  }
+  selectRange(range);
+  options('inventory-filters',[['all','Все'],['available','Доступны'],['done','Получены']],inventoryFilter,value=>{
+    inventoryFilter=value;
+    if(dashboard)drawInventory();
   });
-  options('case-filters',[['all','Все'],['unchosen','Не выбраны'],['pending','Ожидают'],['done','Выданы'],['converted','Обменяны']],caseFilter,value => {
-    caseFilter = value;
-    items('case-history',caseHistory,caseFilter);
+  options('case-filters',[['all','Все'],['unclaimed','Не выбраны'],['done','Получены']],caseFilter,value=>{
+    caseFilter=value;
+    if(dashboard)drawCases();
   });
-  $('available-only').addEventListener('change',drawRewards);
-  $('jump-level').addEventListener('click',() => {
-    range = '1–25';
-    drawRanges();
-    drawRewards();
-    for (const track of document.querySelectorAll('.track-scroll')) {
-      const card = track.querySelector(`[data-level="${currentLevel}"]`);
-      if (card) track.scrollLeft = card.offsetLeft - track.firstElementChild.offsetLeft;
+  $('available-only').addEventListener('change',()=>{if(dashboard)drawRewards();});
+  $('jump-level').addEventListener('click',()=>{
+    if(!dashboard?.profile)return;
+    const level=dashboard.profile.level;
+    $('available-only').checked=false;
+    selectRange(1+25*Math.floor((level-1)/25));
+    for(const track of document.querySelectorAll('.track-scroll')){
+      const card=track.querySelector(`[data-level="${level}"]`);
+      if(card)track.scrollLeft=card.offsetLeft-track.firstElementChild.offsetLeft;
     }
   });
   $('ranking-search').addEventListener('input',drawRanking);
-  $('ranking-season').addEventListener('change',drawRanking);
-  $('task-list').addEventListener('click',event => {
-    const button = event.target.closest('[data-task]');
-    if (!button) return;
-    const task = tasks[Number(button.dataset.task)];
-    dialog(task.title,`<p class="muted">${task.details}</p><p class="muted">+${task.points} XP · Пример задания</p>`);
-  });
-  $('case-grid').addEventListener('click',event => {
-    const button = event.target.closest('[data-case]');
-    if (!button) return;
-    const entry = cases[Number(button.dataset.case)];
-    dialog(entry.title,`<ul>${entry.contents.map(value => '<li>'+value+'</li>').join('')}</ul>`);
-  });
+  $('ranking-season').addEventListener('change',loadRanking);
+  $('retry-load').addEventListener('click',refresh);
   window.addEventListener('hashchange',navigate);
+  window.addEventListener('pd-session-changed',()=>{if(!loading){dashboard=null;refresh();}});
+  window.addEventListener('storage',event=>{
+    if(event.key==='pd_site_token'&&!loading){dashboard=null;refresh();}
+  });
+  setInterval(tick,15000);
   navigate();
+  refresh();
 })();
