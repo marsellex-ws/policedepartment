@@ -7,13 +7,14 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=polish-1">
+  <link rel="stylesheet" href="battle-pass.css?v=quest-style-1">
   <link rel="preload" href="battle-pass-assets/season-hero.webp" as="image">
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js" defer></script>
-  <script src="public-data.js?v=battle-pass-live-1" defer></script>
+  <script src="public-data.js?v=battle-pass-presence-1" defer></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
-  <script src="battle-pass.js?v=polish-1" defer></script>
+  <script src="battle-pass-chrome.js?v=1" defer></script>
+  <script src="battle-pass.js?v=quest-style-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -42,9 +43,10 @@
       </div>
     </section>
     <div class="shell pass-content" id="pass-content" tabindex="-1">
+      <aside class="pass-sidebar" id="pass-sidebar" aria-label="Профиль и онлайн">
       <section class="panel season-card" id="season-card" aria-label="Прогресс сезона" hidden>
         <div class="player-progress">
-          <img class="player-avatar" id="player-avatar" src="png_police_site/profile.png" alt="" width="68" height="68">
+          <a class="pass-avatar-link" href="profile.html" aria-label="Открыть профиль"><img class="player-avatar" id="player-avatar" src="png_police_site/profile.png" alt="" width="68" height="68"></a>
           <div class="hero-progress">
             <p class="season-label" id="season-title"></p>
             <h2 id="player-title">Твой прогресс</h2>
@@ -57,6 +59,21 @@
           <button type="button" class="button gold" id="premium-button"></button>
         </aside>
       </section>
+        <section class="panel online-panel" aria-labelledby="pass-online-title">
+          <div class="online-head"><h2 id="pass-online-title">Онлайн в пропуске</h2><span class="online-count" id="pass-online-count" hidden></span></div>
+          <p class="muted" id="pass-online-status" role="status">Войди через сайт полиции, чтобы увидеть участников.</p>
+          <ul class="online-list" id="pass-online-list" aria-label="Активные участники"></ul>
+        </section>
+      </aside>
+      <div class="pass-workbench">
+      <header class="panel pass-toolbar">
+        <h2 data-pass-icon="shield">Кабинет сотрудника</h2>
+        <div class="toolbar-actions">
+          <span class="status timer" data-pass-icon="clock" id="daily-timer" hidden></span>
+          <button type="button" class="button" id="sidebar-toggle" data-pass-icon="rank" aria-controls="pass-sidebar" aria-expanded="true">Скрыть профиль</button>
+          <button type="button" class="button" id="sound-toggle" aria-pressed="false">Звук</button>
+        </div>
+      </header>
       <div class="page-message" id="page-message" role="status" hidden></div>
       <button class="button" id="retry-load" type="button" hidden>Повторить загрузку</button>
       <nav class="pass-tabs" id="pass-tabs" aria-label="Разделы пропуска">
@@ -112,6 +129,7 @@
           </div>
         </article>
       </section>
+      </div>
     </div>
     <p class="pass-toast" id="pass-toast" role="status" hidden></p>
   </main>

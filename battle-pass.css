@@ -174,7 +174,6 @@ h1 { font-size: clamp(29px,3.8vw,57px); }
   background: radial-gradient(ellipse at 2% 5%,#123b4e 0,transparent 58%),linear-gradient(125deg,#0d1b29,#0c1524 65%,#102b36);
   box-shadow: 0 17px 38px #0006;
 }
-.season-card:not(.on-pass) { display:none; }
 .player-progress { display: flex; min-width: 0; gap: 17px; }
 .player-avatar { width: clamp(47px,7vw,72px); height: clamp(47px,7vw,72px); object-fit: cover; border: 1px solid #426980; border-radius: 12px; background: #091422; flex: none; }
 .hero-progress { width: min(100%,520px); min-width: 0; }
@@ -275,4 +274,313 @@ h1 { font-size: clamp(29px,3.8vw,57px); }
   .season-counter[data-pass-icon] { display: none; }
   .main-nav a[data-pass-icon], .pass-tabs a[data-pass-icon] { --pass-icon-size: 15px; gap: 5px; }
   .wallet { --pass-icon-size: 13px; gap: 3px; }
+}
+
+/* Police Quest visual language, applied to the live pass. */
+:root {
+  --bg: #090c15;
+  --panel: #101520;
+  --line: #ffffff19;
+  --muted: #a4afc2;
+  --text: #f0eef9;
+  --blue: #73e5fb;
+  --pink: #ff82c5;
+  --pink-hover: #ff4ba7;
+  --violet: #c782f4;
+  --glow-shadow: 0 14px 34px #0006;
+  --motion-ease: cubic-bezier(.22,.68,0,1);
+}
+body {
+  isolation: isolate;
+  background: #090c15;
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+}
+body::before {
+  background: url('battle-pass-assets/season-hero.webp') 72% center / cover no-repeat;
+  filter: blur(15px) brightness(.42) saturate(.8);
+  transform: scale(1.05);
+}
+body::after {
+  z-index: -1;
+  background: radial-gradient(ellipse at 9% 12%,#9e317e24,transparent 58%),
+    radial-gradient(ellipse at 91% 18%,#10787922,transparent 55%),
+    linear-gradient(#0a0a14aa,#0a0b14f0 90%);
+}
+.pass-header { background: #0c0f19ed; border-color: #e5c4ff15; }
+.main-nav a[aria-current]::after {
+  background: linear-gradient(90deg,var(--pink),var(--blue));
+  box-shadow: 0 0 10px #ed7ab86e;
+}
+.pass-header .pd-role-login { display: none; }
+.season-hero {
+  border-color: #9c76b042;
+  background-position: 70% 54%;
+}
+.season-hero::before {
+  background: linear-gradient(90deg,#090b18f5,#0b0e1e28 72%),
+    linear-gradient(0deg,#0d0e19b3,transparent 50%);
+}
+.hero-atmosphere {
+  background-image: radial-gradient(circle,#f09bce85 1px,transparent 1.5px);
+  opacity: .46;
+}
+.hero-content { min-height: 193px; }
+.season-hero h1 {
+  color: #b6ecff;
+  text-shadow: 0 7px 28px #03020e,0 0 30px #4cdafa32;
+}
+.season-hero h1 span { color: #ff94c7; }
+
+.pass-content {
+  --sidebar-width: 230px;
+  width: min(1350px,calc(100% - 48px));
+  display: grid;
+  align-items: start;
+  grid-template-columns: var(--sidebar-width) minmax(0,1fr);
+  column-gap: 16px;
+  margin-top: -22px;
+  transition: grid-template-columns .34s var(--motion-ease),column-gap .34s var(--motion-ease);
+}
+.pass-content.sidebar-hidden { --sidebar-width: 0px; column-gap: 0; }
+.pass-sidebar {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 14px;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .25s ease,visibility .25s;
+}
+.sidebar-hidden .pass-sidebar { opacity: 0; visibility: hidden; overflow: clip; }
+.pass-workbench { min-width: 0; }
+
+.panel, .task, .item-row, .premium-card {
+  position: relative;
+  background: linear-gradient(151deg,#171b29ed,#10131eef 73%);
+  border: 1px solid var(--line);
+  box-shadow: var(--glow-shadow);
+  transition: background .28s var(--motion-ease),box-shadow .3s var(--motion-ease),
+    border-color .3s ease, transform .3s var(--motion-ease);
+}
+.panel:hover, .item-row:hover {
+  border-color: #79e6f34d;
+  box-shadow: 0 0 24px -8px #5fe0f955,var(--glow-shadow);
+}
+.pass-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 11px 14px;
+  min-height: 53px;
+  margin-bottom: 12px;
+  border-top-color: #98e9fb65;
+}
+.pass-toolbar h2 { font-size: 15px; }
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.toolbar-actions .button { font-size: 11px; padding: 6px 8px; }
+.timer { font-variant-numeric: tabular-nums; background: #262135; color: #e0c3f6; }
+.toolbar-actions .timer { --pass-icon-size: 15px; }
+.pass-tabs {
+  gap: 6px;
+  margin: 0 0 14px;
+  border: 0;
+  padding: 0;
+}
+.pass-tabs a {
+  min-width: 0;
+  background: #171828;
+  color: #c3bdd5;
+  border-color: #f2b5fe1d;
+  padding: 9px 14px;
+  transform-origin: center bottom;
+}
+.pass-tabs a[aria-current] {
+  background: #4a2143bb;
+  border-color: #eb6db79a;
+  color: #ffe4f9;
+  box-shadow: 0 7px 23px -11px #ed65bbad,inset 0 1px #ffbefd19;
+}
+.pass-tabs a:hover { background: #36223d; color: #fff0fb; }
+
+.season-card {
+  grid-template-columns: minmax(0,1fr);
+  justify-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 15px;
+  border-left-color: #e170b36b;
+  background: radial-gradient(ellipse at 10% 1%,#57274790,transparent 59%),#141524;
+}
+.player-progress { display: grid; justify-items: center; text-align: center; gap: 10px; }
+.player-avatar {
+  margin: auto;
+  width: 68px;
+  height: 68px;
+  background: #1d2032;
+  border-color: #ffabe07d;
+  box-shadow: 0 0 0 4px #ff7bca11,0 0 21px #ff7bca32;
+  transition: transform .3s var(--motion-ease),box-shadow .3s ease;
+}
+.pass-avatar-link:hover .player-avatar {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 0 4px #ff7bca25,0 0 26px #ff7bca51;
+}
+.season-label { color: #e3b4d2; }
+.player-progress h2 { font-size: 20px; }
+.progress-label { font-size: 12px; }
+.xp-label { font-size: 11px; margin-left: auto; }
+progress { height: 7px; background: #252438; }
+progress::-webkit-progress-bar { background: #252438; }
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg,#f36dbd,#b277ff,#62e8f8);
+  transition: width .4s var(--motion-ease);
+}
+progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,#62e8f8); }
+.premium-card { padding: 10px; border-color: #f1c47b3d; background: linear-gradient(120deg,#382c25b8,#221d2a); }
+.premium-card .muted { margin-bottom: 4px; }
+
+.online-panel {
+  padding: 12px 14px;
+  border-bottom-color: #77f2ed51;
+  background: radial-gradient(ellipse at 32% 100%,#123b4e82,transparent 72%),#121625;
+}
+.online-head { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.online-head h2 { font-size: 14px; }
+.online-count { color: #a1ffe1; background: #19493c; border-radius: 20px; min-width: 23px; padding: 2px 6px; text-align: center; font-size: 11px; }
+.online-list { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; scrollbar-color: #416077 transparent; }
+.online-list:not(:empty) { margin-top: 9px; }
+.online-person { display: flex; align-items: center; gap: 7px; padding: 4px 5px; border-radius: 7px; transition: background .24s,color .24s; min-width: 0; }
+.online-person:hover { background: #22736a45; color: #e2fffa; }
+.online-person img { border-radius: 7px; object-fit: cover; border: 1px solid #5cc6d785; transition: transform .25s var(--motion-ease); background: #121b2c; flex: none; }
+.online-person:hover img { transform: scale(1.08); }
+.online-person > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.online-person small { color: #76e4c3; }
+.online-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #5ce5a9; margin-left: auto; box-shadow: 0 0 10px #58efc69a; }
+
+.task-list { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; }
+.task {
+  grid-column: span 2;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 148px;
+  --task-glow: #e574cf;
+  border-inline-start: 1px solid color-mix(in srgb,var(--task-glow) 43%,transparent);
+  background: linear-gradient(140deg,color-mix(in srgb,var(--task-glow) 8%,#131825),#101322 75%);
+  animation: quest-card-in .37s var(--motion-ease) backwards;
+  animation-delay: calc(var(--task-order,0) * 31ms);
+}
+.task.task-wide { grid-column: span 6; min-height: 128px; }
+.task.task-medium { grid-column: span 4; }
+.task.task-half { grid-column: span 3; }
+.task:nth-child(3n+2) { --task-glow: #6cf5ed; border-inline-start-color: #6cf5ed59; }
+.task:nth-child(3n+3) { --task-glow: #b88aff; border-inline-start-color: #b88aff59; }
+.task.approved { --task-glow: #78e5ae; background: #101921e7; border-color: #78e5ae2b; }
+.task.pending { --task-glow: #eec275; border-color: #eec27542; }
+.task.rejected { --task-glow: #fb879c; border-color: #fb879c49; }
+.task::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  width: 150px;
+  height: 150px;
+  bottom: -34px;
+  right: -9px;
+  background: var(--task-art) center / contain no-repeat;
+  opacity: .11;
+  mix-blend-mode: screen;
+  transition: transform .4s var(--motion-ease),opacity .3s ease;
+}
+.task[data-task-art="patrol"] { --task-art: url('battle-pass-assets/patrol.webp'); }
+.task[data-task-art="detention"] { --task-art: url('battle-pass-assets/detention.webp'); }
+.task[data-task-art="assignment"] { --task-art: url('battle-pass-assets/assignment.webp'); }
+.task:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb,var(--task-glow) 51%,transparent);
+  box-shadow: 0 0 26px -9px color-mix(in srgb,var(--task-glow) 62%,transparent),var(--glow-shadow);
+}
+.task:hover::before { transform: translate(-8px,-5px) rotate(-5deg) scale(1.1); opacity: .22; }
+.task.approved::before { opacity: .07; }
+.task-top img { width: 35px; height: 28px; }
+.task-info h3 { font-size: 15px; }
+.task footer { border-top-color: #bcb2e51a; }
+@keyframes quest-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+@keyframes quest-idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes quest-sweep { from { transform: translateX(0) skewX(-23deg); } to { transform: translateX(410%) skewX(-23deg); } }
+@keyframes quest-toast-in { from { opacity:0; transform:translate(12px,8px); } to { opacity:1; transform:none; } }
+
+.button {
+  position: relative;
+  overflow: clip;
+  background: #1a2e47;
+  border-color: #86c3ff4f;
+  color: #b8dcff;
+  transition: background .2s,border-color .2s,color .2s,transform .25s var(--motion-ease);
+}
+.button:hover:not(:disabled) { transform: translateY(-1px); }
+.button::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 -75%;
+  width: 57%;
+  background: linear-gradient(90deg,transparent,#ffffff39,transparent);
+  transform: skewX(-23deg);
+}
+.button:hover:not(:disabled)::after { animation: quest-sweep .65s ease; }
+.button.gold { color: #ffe0a6; border-color: #edbe676f; background: #6d4d244f; }
+.button.gold:hover { background: #6d4d247a;color:#fff4d8; }
+.case-card img,.podium-card img { transition: transform .35s var(--motion-ease),filter .3s ease; }
+.case-card:hover img,.podium-card:hover img { transform: scale(1.06); filter: drop-shadow(0 0 12px #9f78fa64); }
+.pass-toast:not([hidden]) { left: auto; right: 18px; transform: none; animation: quest-toast-in .25s var(--motion-ease); }
+dialog[open] { background: linear-gradient(147deg,#262136,#14182a); border-color: #ca88cb73; box-shadow: var(--glow-shadow); animation: quest-card-in .24s var(--motion-ease); }
+dialog::backdrop { background: #070811c9; backdrop-filter: blur(6px); }
+.level-card { background:#151826; border-color:#97abec31; }
+.level-card.current { border-color:#d994f7; box-shadow:0 0 14px #b358ca4d; }
+.level-card:hover { border-color:#81e7fa62; }
+.pass-toolbar,.season-card,.online-panel { animation: quest-idle 6s ease-in-out infinite; }
+.season-card { animation-delay: .6s; }
+.online-panel { animation-delay: 1.3s; }
+.case-history .item-row.just-opened { animation: quest-case-in .68s var(--motion-ease) both; }
+@keyframes quest-case-in {
+  0% { opacity: .65; transform: scale(.95); box-shadow: 0 0 32px #cf91fa98; }
+  100% { opacity: 1; transform: scale(1); box-shadow: var(--glow-shadow); }
+}
+
+@media (max-width: 950px) {
+  .pass-content { --sidebar-width: 200px; width: calc(100% - 32px); gap: 11px; }
+  .pass-content.sidebar-hidden { --sidebar-width: 0px; gap: 0; }
+  .task-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .task { grid-column: auto!important; }
+  .task.task-wide { grid-column: span 2!important; }
+}
+@media (max-width: 720px) {
+  .pass-content,.pass-content.sidebar-hidden { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .pass-sidebar { position: static; }
+  .sidebar-hidden .pass-sidebar { display: none; }
+  .pass-toolbar,.season-card,.online-panel { animation: none; }
+  .hero-content { min-height: 168px; }
+  .pass-tabs a { flex: 1; padding-inline: 5px; }
+}
+@media (max-width: 520px) {
+  .pass-content { width: calc(100% - 22px); }
+  .task-list { grid-template-columns: minmax(0,1fr); }
+  .task.task-wide { grid-column: auto!important; }
+  .task { min-height: 126px; }
+  .panel,.task { border-radius: 11px; }
+  .toolbar-actions { width: 100%; }
+  .toolbar-actions .timer { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation: none !important; transition: none !important; }
+  .task:hover,.button:hover,.pass-avatar-link:hover .player-avatar,.case-card:hover img,.podium-card:hover img { transform: none; }
 }

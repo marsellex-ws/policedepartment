@@ -7,7 +7,7 @@
   const views = ['tasks','rewards','inventory','cases','ranking'];
   const artworkNames = new Set(['patrol','detention','assignment','shield','medal','cash','base-case','premium-case']);
   const root = 'https://police-api-b2y4.onrender.com/api/portal/battle-pass/';
-  const signIn = '<a class="button" href="entrance.html#login">Войти в профиль</a>';
+  const signIn = '<a class="button" href="index.html">На сайт полиции</a>';
   const escape = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const money = value => number.format(value)+' монет';
   const empty = message => `<p class="empty">${escape(message)}</p>`;
@@ -25,7 +25,9 @@
   let loading=false;
   let saving=false;
   let toastTimer;
+  let justOpened;
   let transitionReload=0;
+  const taskLayouts=['wide','medium','narrow','half','half','narrow','medium'];
 
   function artwork(name){
     const src=artworkNames.has(name)?name:'shield';
@@ -97,7 +99,7 @@
     $('player-title').textContent=profile?.nickname||'Твой боевой пропуск';
     const avatar=$('player-avatar');
     avatar.src=profile?.avatar_url||'png_police_site/profile.png';
-    $('player-level').textContent=profile?`Уровень ${profile.level}`:'Войди, чтобы начать сезон';
+    $('player-level').textContent=profile?`Уровень ${profile.level}`:'Войди через сайт полиции';
     const full=profile?.level>=season.max_level;
     const xp=profile?(full?season.xp_per_level:profile.xp%season.xp_per_level):0;
     $('player-xp').textContent=profile?(full?'Максимальный уровень':`${number.format(xp)} / ${number.format(season.xp_per_level)} XP`):'';
@@ -113,9 +115,12 @@
 
   function drawTasks(){
     const {tasks,profile}=dashboard;
-    $('task-list').innerHTML=tasks.length?tasks.map(task=>{
+    $('task-list').innerHTML=tasks.length?tasks.map((task,index)=>{
       const canSubmit=!task.status||task.status==='rejected';
-      return `<article class="task"><div class="task-top">${artwork(task.art)}
+      const illustration=artworkNames.has(task.art)?task.art:'shield';
+      return `<article class="task task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
+        data-task-art="${illustration}" style="--task-order:${index%7}">
+        <div class="task-top">${artwork(illustration)}
         ${task.status?pill(task.status):pill('available',task.difficulty)}
         ${profile&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
           title="Заменить задание" aria-label="Заменить задание: ${escape(task.title)}">↻</button>`:''}</div>
@@ -191,7 +196,7 @@
     $('case-history').innerHTML=history.length?history.map(row=>{
       const entry=dashboard.cases.find(item=>item.id===row.case_id);
       const choice=row.choice==='xp'?number.format(row.xp)+' XP':money(row.coins);
-      return `<article class="item-row">${artwork(entry?.art||'base-case')}<div class="item-info">
+      return `<article class="item-row${row.id===justOpened?' just-opened':''}">${artwork(entry?.art||'base-case')}<div class="item-info">
         <strong>${escape(row.choice?choice:'Выбери награду')}</strong>
         <br><small>${escape(entry?.title||'Кейс')} · ${shortDate.format(new Date(row.opened_at))}</small></div>
         ${row.choice?pill('done'):`<button class="button" type="button" data-action="choose" data-id="${escape(row.id)}">Выбрать</button>`}
@@ -234,7 +239,6 @@
     const section=['cases','ranking'].includes(view)?view:'pass';
     activeView=view;
     $('pass-tabs').hidden=section!=='pass';
-    $('season-card').classList.toggle('on-pass',section==='pass');
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==view;
     for(const link of document.querySelectorAll('[data-pass-nav], [data-pass-view]')){
       const current=link.dataset.passNav?link.dataset.passNav===section:link.dataset.passView===view;
@@ -247,17 +251,21 @@
   async function refresh(){
     if(loading)return false;
     loading=true;
+    let session=token();
     if(!dashboard)message('Загружаем сезон…');
     try{
-      const session=token();
       let data;
       try{data=await window.PolicePublicData.battlePass('dashboard');}
       catch(error){
         if(error.status!==401||!session)throw error;
-        if(token()===session)window.PoliceSession.clear();
+        if(token()!==session)return false;
+        window.PoliceSession.clear();
+        session=null;
         data=await window.PolicePublicData.battlePass('dashboard',null,null);
       }
+      if(token()!==session)return false;
       dashboard=data;
+      document.dispatchEvent(new CustomEvent('pd-bp-clock',{detail:data.season?data.refresh_at:null}));
       message(data.season?'':'Активного сезона пока нет.');
       const selected=$('ranking-season').value;
       $('ranking-season').replaceChildren(...data.seasons.map(season=>{
@@ -278,7 +286,10 @@
     }catch(error){
       message(error.message,true);
       return false;
-    }finally{loading=false;}
+    }finally{
+      loading=false;
+      if(token()!==session){dashboard=null;refresh();}
+    }
   }
 
   function dialog(title,body,submit){
@@ -306,9 +317,13 @@
         body:JSON.stringify({season:dashboard.season.id,...input}),signal:AbortSignal.timeout(25000)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.ok)throw Error(result.error||'Не удалось сохранить');
-      if(action==='open')pendingOpens.delete(input.id);
+      if(action==='open'){
+        justOpened=input.request;
+        pendingOpens.delete(input.id);
+      }
       if($('detail-dialog').open)$('detail-dialog').close();
       announce(action==='submit'?'Задание отправлено на проверку':'Готово');
+      document.dispatchEvent(new Event('pd-bp-confirmed'));
       await refresh();
     }catch(error){
       if($('detail-dialog').open)status.textContent=error.message;
@@ -338,7 +353,7 @@
       return;
     }
     if(!dashboard.profile){
-      dialog('Войди в профиль',signIn);
+      dialog('Вход через сайт полиции',signIn);
       return;
     }
     if(action==='submit'||action==='reroll'){
@@ -409,7 +424,7 @@
   window.addEventListener('storage',event=>{
     if(event.key==='pd_site_token'&&!loading){dashboard=null;refresh();}
   });
-  setInterval(tick,15000);
+  setInterval(tick,1000);
   navigate();
   refresh();
 })();
