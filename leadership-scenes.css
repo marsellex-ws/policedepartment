@@ -1,0 +1,3 @@
+[data-slot="leader_lspd"] { --scene: url('leadership_police/06_leader_lspd_station.webp'); }
+[data-slot="leader_sfpd"] { --scene: url('leadership_police/07_leader_sfpd_station.webp'); }
+[data-slot="leader_lvpd"] { --scene: url('leadership_police/08_leader_lvpd_station.webp'); }
