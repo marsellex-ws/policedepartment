@@ -97,9 +97,22 @@
     battlePass: (view,season,token=window.PoliceSession?.get()) => callRpc('pd_battle_pass_read',{
       p_view:view,p_season:season||null,...(token?{p_token:token}:{})
     }),
-    questWorkspace: resource => callRpc('pd_quest_workspace',{
-      p_resource:resource,...(['jobs','rewards'].includes(resource)?{}:{p_session_token:requireSession()})
-    }),
+    async questWorkspace(resource) {
+      const body = {p_resource:resource};
+      if (['jobs','rewards'].includes(resource)) return callRpc('pd_quest_workspace',body);
+      if (!['rankings','senior-exchange'].includes(resource))
+        return callRpc('pd_quest_workspace',{...body,p_session_token:requireSession()});
+      const token = window.PoliceSession?.get();
+      if (token) {
+        try {
+          return await callRpc('pd_quest_workspace',{...body,p_session_token:token});
+        } catch (error) {
+          if (error.status !== 401) throw error;
+          // Expired sessions can still read the guest projection.
+        }
+      }
+      return callRpc('pd_quest_workspace',body);
+    },
     urls,
     prefetch: (address, fetcher) => read(address, AbortSignal.timeout(8000), fetcher),
     async binder(signal) {
