@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060d19"><meta name="description" content="Лучшие сотрудники Police Department: рейтинги угонов, ликвидаций, КПЗ, штрафов, баллов и активности."><title>Лучшие сотрудники</title><link rel="icon" href="pd_favicon.png?v=20261107"><link rel="preload" href="employees_assets/police-action.webp" as="image"><link rel="stylesheet" href="employees.css?v=20261126"><script src="api-fetch-retry.js?v=render-wakeup-20261107"></script><script src="site-session.js"></script><script src="public-data.js?v=catalog-20261201"></script>
-  <script src="page-ready.js?v=supabase-20261126"></script><script src="role-ui.js?v=direct-20261128" defer></script><script src="employees.js?v=thefts-20261126" defer></script></head><body><div class="city-backdrop" aria-hidden="true"></div><header class="site-header">
+  <script src="page-ready.js?v=supabase-20261126"></script><script src="role-ui.js?v=direct-20261128" defer></script><script src="employees.js?v=thefts-20261126" defer></script><link rel="stylesheet" href="page-titles.css?v=1">
+</head><body><div class="city-backdrop" aria-hidden="true"></div><header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><strong>POLICE DEPARTMENT</strong></a>
     <div class="right-tools"><div class="pd-header-user-slot" data-police-user-slot></div></div>
   </div>
 </header>
-<main class="wrap employees-main"><div class="title-row"><h1>АКТИВНОСТЬ <span>СОТРУДНИКОВ</span></h1><a class="back" href="index.html">← На главную</a></div>
+<main class="wrap employees-main"><div class="title-row"><h1 class="pd-page-title pd-page-title--center"><span class="pd-page-title__part">АКТИВНОСТЬ</span> <span class="pd-page-title__part pd-page-title__part--pink">СОТРУДНИКОВ</span></h1><a class="back" href="index.html">← На главную</a></div>
 <section class="leaderboard" aria-label="Рейтинги сотрудников"><div class="category-nav" role="group" aria-label="Показатель рейтинга" id="categories"></div>
 <div class="toolbar"><div class="theft-controls" id="theftControls"><div class="period-switch" role="group" aria-label="Период рейтинга"><button type="button" data-period="day" aria-pressed="false">24 часа</button><button type="button" data-period="week" aria-pressed="true">7 дней</button><button type="button" data-period="month" aria-pressed="false">30 дней</button></div><button type="button" id="refreshThefts" aria-label="Обновить рейтинг">↻ Обновить</button></div><label class="department-filter" id="departmentFilter" hidden>Департамент<select id="department"><option value="all">Все департаменты</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label><span id="dataBadge" hidden>Демонстрационные данные</span><p class="theft-status" id="theftStatus" role="status" aria-live="polite"></p></div>
 <div class="theft-summary" id="theftSummary" hidden></div>

@@ -1,0 +1,58 @@
+/* The registry title supplies the shared typography and gradients. */
+:is(h1,h2).pd-page-title.pd-page-title {
+  --pd-title-blue: linear-gradient(145deg,#f8fdff,#9cd7ff 52%,#4399dc);
+  --pd-title-pink: linear-gradient(145deg,#fff2f6,#ffb4c3 52%,#ef7091);
+  --pd-title-mixed: linear-gradient(145deg,#f8fdff,#82c8f7 42%,#ffb4c3 72%,#ef7091);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px clamp(14px,3vw,40px);
+  min-width: 0;
+  max-width: 100%;
+  font-family: Inter,"Segoe UI",Arial,sans-serif;
+  font-size: clamp(34px,6.3vw,84px);
+  font-weight: 950;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pd-page-title.pd-page-title--center { justify-content: center; text-align: center; }
+.pd-page-title.pd-page-title--stacked { flex-direction: column; align-items: flex-start; }
+.pd-page-title.pd-page-title--stacked.pd-page-title--center { align-items: center; }
+
+.pd-page-title > .pd-page-title__part {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  color: #b6e2fc;
+  filter: drop-shadow(0 6px 15px #01091666);
+}
+.pd-page-title > .pd-page-title__part--pink { color: #ffc1d0; }
+
+:is(h1,h2).pd-page-title.pd-page-title--single { display: block; width: fit-content; color: #b6e2fc; }
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .pd-page-title > .pd-page-title__part,
+  :is(h1,h2).pd-page-title.pd-page-title--single {
+    background: var(--pd-title-blue);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pd-page-title > .pd-page-title__part--pink { background-image: var(--pd-title-pink); }
+  :is(h1,h2).pd-page-title.pd-page-title--single { background-image: var(--pd-title-mixed); }
+}
+
+.pd-admin-heading:has(.pd-page-title) { flex-wrap: wrap; }
+:is(.pd-admin-heading,.personal-identity):has(.pd-page-title) > div { min-width: 0; }
+
+@media (max-width:760px) {
+  :is(h1,h2).pd-page-title.pd-page-title { font-size: clamp(31px,8.2vw,55px); }
+}

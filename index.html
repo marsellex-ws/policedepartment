@@ -238,7 +238,7 @@ header.top a.brand.pd-unified-brand small {
     mask-image:radial-gradient(circle 88px at var(--dot-x) var(--dot-y),#000 14%,#0009 50%,transparent 100%);
   }
 }
-.hero-copy{width:min(100%,780px);max-width:none}
+.hero-copy{width:min(100%,970px);max-width:none}
 .hero-copy .hero-greeting{
   max-width:100%;
   margin:0;
@@ -250,19 +250,6 @@ header.top a.brand.pd-unified-brand small {
   overflow-wrap:anywhere;
 }
 .hero-greeting-name{color:#e4f2ff;font-weight:800}
-.hero .hero-title{
-  font-size:clamp(29px,4.5vw,66px);
-  line-height:1.1;
-  letter-spacing:-.035em;
-  margin:13px 0 0;
-  text-shadow:none;
-  filter:drop-shadow(0 6px 16px #020b18ce);
-}
-.hero-title .hero-title-blue{color:#75bbff;background:none}
-.hero-title .hero-title-red{color:#ff748b;background:none}
-@media(max-width:620px){
-  .hero .hero-title{font-size:clamp(23px,7vw,39px)}
-}
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
 <link rel="stylesheet" href="home-employee-ranks.css?v=stat-art-20261204">
@@ -281,6 +268,7 @@ header.top a.brand.pd-unified-brand small {
   <script src="role-ui.js?v=direct-20261128"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
+<link rel="stylesheet" href="page-titles.css?v=1">
 </head>
 <body>
 <!-- Самодостаточный набор иконок: не требует библиотек -->
@@ -321,14 +309,14 @@ header.top a.brand.pd-unified-brand small {
   <div class="shell hero-content">
     <div class="hero-copy">
       <p class="hero-greeting"><span id="heroGreeting">Здравствуйте</span><span class="hero-greeting-name" id="heroGreetingName"></span> <span aria-hidden="true">😎</span></p>
-      <h1 class="hero-title" id="heroTitle"><span class="hero-title-blue">НА СТРАЖЕ ПОРЯДКА</span> <span class="hero-title-red">ШТАТА PLATINUM</span></h1>
+      <h1 class="pd-page-title pd-page-title--stacked" id="heroTitle"><span class="pd-page-title__part">НА СТРАЖЕ ПОРЯДКА</span> <span class="pd-page-title__part pd-page-title__part--pink">ШТАТА PLATINUM</span></h1>
     </div>
     <div class="hero-shine">LSPD · SFPD · LVPD<b>POLICE DEPARTMENT</b></div>
   </div>
 </section>
 
 <section id="pdAdminSection" class="shell pd-admin-section hidden" aria-labelledby="pdAdminTitle">
-  <div class="pd-admin-heading"><div><div class="pd-eyebrow">POLICE DEPARTMENT · ADMINISTRATION</div><h2 id="pdAdminTitle">Панель управления</h2></div><button id="pdAdminClose" class="pd-admin-btn pd-admin-ghost" type="button">← На главную</button></div>
+  <div class="pd-admin-heading"><div><div class="pd-eyebrow">POLICE DEPARTMENT · ADMINISTRATION</div><h2 id="pdAdminTitle" class="pd-page-title"><span class="pd-page-title__part">Панель</span> <span class="pd-page-title__part pd-page-title__part--pink">управления</span></h2></div><button id="pdAdminClose" class="pd-admin-btn pd-admin-ghost" type="button">← На главную</button></div>
   <nav class="pd-admin-tabs" aria-label="Разделы админки" role="tablist">
     <button type="button" class="selected" data-pd-tab="users" role="tab" aria-controls="pdAdminUsers" aria-selected="true">Пользователи</button>
     <button type="button" data-pd-tab="chiefs" role="tab" aria-controls="pdAdminChiefs" aria-selected="false">Активность шефов</button>
