@@ -274,7 +274,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=manage-tasks-1"></script>
+  <script src="public-data.js?v=registration-approval-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -318,6 +318,7 @@ header.header a.brand.pd-unified-brand strong{
   <div class="pd-admin-workspace">
   <nav class="pd-admin-sidebar" aria-label="Разделы админки" role="tablist" aria-orientation="vertical">
     <button type="button" data-pd-tab="users" role="tab" aria-controls="pdAdminUsers" aria-selected="true"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#users"/></svg></span><span class="pd-admin-sidebar-label"><span>Пользователи</span></span></button>
+    <button type="button" data-pd-tab="registrations" role="tab" aria-controls="pdAdminRegistrations" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m4-8v6m-3-3h6"/></svg></span><span class="pd-admin-sidebar-label"><span>Заявки на регистрацию</span></span></button>
     <button type="button" data-pd-tab="leadership" role="tab" aria-controls="pdAdminLeadership" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#shield"/></svg></span><span class="pd-admin-sidebar-label"><span>Руководство полиции</span></span></button>
     <button type="button" data-pd-tab="handbook" role="tab" aria-controls="pdAdminHandbook" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Справочник</span></span></button>
     <button type="button" data-pd-tab="binder" role="tab" aria-controls="pdAdminBinder" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="pd-admin-sidebar-label"><span>Главная</span></span></button>
@@ -335,6 +336,21 @@ header.header a.brand.pd-unified-brand strong{
   <div class="pd-admin-content">
   <div class="pd-admin-heading"><div><div class="pd-eyebrow">POLICE DEPARTMENT · ADMINISTRATION</div><h2 id="pdAdminTitle">Панель управления</h2></div><button id="pdAdminClose" class="pd-admin-btn pd-admin-ghost" type="button">← На главную</button></div>
   <div id="pdAdminError" class="pd-admin-error" role="alert"></div>
+  <section id="pdAdminRegistrations" class="pd-admin-card hidden" aria-label="Заявки на регистрацию">
+    <div class="pd-admin-card-head"><h3>Заявки на регистрацию</h3><button id="pdRegistrationReload" class="pd-admin-btn pd-admin-ghost" type="button">Обновить</button></div>
+    <div class="bonus-tools">
+      <label>Статус <select id="pdRegistrationStatus">
+        <option value="pending">На рассмотрении</option><option value="approved">Одобрены</option><option value="rejected">Отклонены</option>
+      </select></label>
+    </div>
+    <p id="pdRegistrationMessage" class="pd-hint" role="status"></p>
+    <div id="pdRegistrationList"></div>
+    <div id="pdRegistrationPages" class="bonus-tools" hidden>
+      <button id="pdRegistrationPrev" class="pd-admin-btn pd-admin-ghost" type="button">Назад</button>
+      <span id="pdRegistrationPage"></span>
+      <button id="pdRegistrationNext" class="pd-admin-btn pd-admin-ghost" type="button">Далее</button>
+    </div>
+  </section>
   <div id="pdAdminUsers" class="pd-admin-layout">
     <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
     <section class="pd-admin-card"><div class="pd-admin-card-head"><h3>Управление профилем</h3></div><div id="pdUserEmpty" class="pd-empty">Выберите пользователя из списка.</div>
@@ -849,6 +865,7 @@ restore();
 <script src="role-manager.js?v=admin-parity-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-admin.js?v=manage-tasks-1"></script>
+<script src="registration-admin.js?v=1"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>
 <script src="personnel-files.js?v=20261130"></script>
@@ -872,7 +889,7 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel'];
+const adminTabs=['users','registrations','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -1155,6 +1172,7 @@ function setTab(tab){
    b.tabIndex=active?0:-1;
  });
  $('pdAdminUsers').classList.toggle('hidden',tab!=='users');
+ $('pdAdminRegistrations').classList.toggle('hidden',tab!=='registrations');
  $('pdAdminLeadership').classList.toggle('hidden',tab!=='leadership');
  $('pdAdminRoles').classList.toggle('hidden',tab!=='roles');
  $('pdAdminHandbook').classList.toggle('hidden',tab!=='handbook');
@@ -1176,6 +1194,7 @@ function setTab(tab){
    if(!leadershipLayout)loadLeadership().catch(e=>error(e.message));
    window.PoliceChiefVkAdmin?.init(req,adminUser.role);
  }
+ if(tab==='registrations')window.PoliceRegistrationAdmin?.init(req,()=>{usersReady=false;});
  if(tab==='roles')window.PoliceRoleManager?.init();
  if(tab==='handbook')window.PoliceHandbookAdmin?.init(req);
  if(tab==='binder'){

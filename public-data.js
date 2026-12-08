@@ -91,6 +91,7 @@
     protectedRead: (resource,filters = {}) => callRpc('pd_portal_read',{
       p_session_token:requireSession(),p_resource:resource,p_filters:filters
     }),
+    registrations: (status,offset) => callRpc('pd_registration_list',{p_token:requireSession(),p_status:status,p_offset:offset}),
     battlePassCatalog: () => callRpc('pd_battle_pass_catalog',{p_token:requireSession()}),
     battlePassOnline: token => callRpc('pd_battle_pass_online',{p_token:requireSession(token)}),
     battlePass: (view,season,token=window.PoliceSession?.get()) => callRpc('pd_battle_pass_read',{
