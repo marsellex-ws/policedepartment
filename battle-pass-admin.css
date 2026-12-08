@@ -1,0 +1,52 @@
+#pdAdminBattlePass .bp-admin-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+#pdAdminBattlePass .bp-admin-tools > form { margin: 0; align-content: start; }
+#pdAdminBattlePass .bp-admin-period { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:8px; }
+#bpTaskList {
+  max-height: min(660px,72vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 12px;
+  padding: 2px 6px 6px 2px;
+  scrollbar-color: #42627c #071521;
+}
+#bpTaskList .bp-admin-grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:10px; }
+#bpTaskList .bp-admin-grid > article { margin:0; }
+#pdAdminBattlePass .bp-task-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #675175;
+  border-radius: 12px;
+  background: linear-gradient(140deg,#211b2e,#101322 75%);
+  color: #edf2ff;
+}
+#pdAdminBattlePass .bp-task-card h3 { margin:0 0 5px; font-size:15px; overflow-wrap:anywhere; }
+#pdAdminBattlePass .bp-task-card p { margin: 3px 0; white-space: pre-line; overflow-wrap: anywhere; }
+#pdAdminBattlePass .bp-task-card .task-info .muted { color:#b5c3da; font-size:13px; }
+#pdAdminBattlePass .bp-task-card footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  border-top:1px solid #bcb2e530;
+  padding-top:8px;
+}
+#pdAdminBattlePass .bp-task-card .xp-award { color:#9cefc1; }
+#pdAdminBattlePass .bp-task-card .bonus-tools { margin-top:0; }
+#pdAdminBattlePass .bp-task-card .task-meta { color:#c2b6ce; font-size:11px; }
+#pdAdminBattlePass .bp-task-card .pd-admin-btn { margin:0; }
+#pdAdminBattlePass .bp-task-card .bp-preview-action { pointer-events:none; align-self:center; font-size:11px; color:#d5e7fc; }
+#pdAdminBattlePass .bp-task-card[data-disabled="true"] { border-color:#4b5465; }
+@media (max-width:950px) { #bpTaskList .bp-admin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:630px) { #bpTaskList .bp-admin-grid { grid-template-columns:minmax(0,1fr); } }

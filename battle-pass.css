@@ -485,23 +485,6 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
 .task.approved { --task-glow: #78e5ae; background: #101921e7; border-color: #78e5ae2b; }
 .task.pending { --task-glow: #eec275; border-color: #eec27542; }
 .task.rejected { --task-glow: #fb879c; border-color: #fb879c49; }
-.task::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
-  width: 150px;
-  height: 150px;
-  bottom: -34px;
-  right: -9px;
-  background: var(--task-art) center / contain no-repeat;
-  opacity: .17;
-  mix-blend-mode: screen;
-  transition: transform .4s var(--motion-ease),opacity .3s ease;
-}
-.task[data-task-art="patrol"] { --task-art: url('battle-pass-assets/patrol-transparent.webp'); }
-.task[data-task-art="detention"] { --task-art: url('battle-pass-assets/detention-transparent.webp'); }
-.task[data-task-art="assignment"] { --task-art: url('battle-pass-assets/assignment-transparent.webp'); }
 .task:hover {
   transform: translateY(-4px);
   border-color: color-mix(in srgb,var(--task-glow) 51%,transparent);
@@ -511,36 +494,6 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#f36dbd,#b277ff,
 .task.approved::before { opacity: .11; }
 .task-top { flex-wrap: wrap; }
 .task-info p { white-space: pre-line; overflow-wrap: anywhere; }
-.task-difficulty {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px 3px 4px;
-  border: 1px solid color-mix(in srgb,var(--difficulty) 45%,transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb,var(--difficulty) 13%,#151826);
-  color: var(--difficulty);
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.task-difficulty::before {
-  content: "";
-  flex: none;
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  padding: 1px;
-  border: 1px solid color-mix(in srgb,var(--difficulty) 42%,transparent);
-  border-radius: 50%;
-  background: url('battle-pass-assets/icons/task-difficulty.webp') var(--difficulty-position) center/300% 100% no-repeat content-box,
-    color-mix(in srgb,var(--difficulty) 10%,#151826);
-}
-.task-difficulty-easy { --difficulty: #8af0b2; --difficulty-position: 0%; }
-.task-difficulty-medium { --difficulty: #ffdd82; --difficulty-position: 50%; }
-.task-difficulty-hard { --difficulty: #ffa0a7; --difficulty-position: 100%; }
 .task-info h3 { font-size: 15px; }
 .task footer { border-top-color: #bcb2e51a; }
 @keyframes quest-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }

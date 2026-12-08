@@ -7,14 +7,16 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=rounded-difficulty-1">
+  <link rel="stylesheet" href="battle-pass.css?v=task-controls-1">
+  <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
   <link rel="preload" href="battle-pass-assets/season-hero.webp" as="image">
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js" defer></script>
   <script src="public-data.js?v=battle-pass-presence-1" defer></script>
   <script src="role-ui.js?v=direct-20261128" defer></script>
   <script src="battle-pass-chrome.js?v=1" defer></script>
-  <script src="battle-pass.js?v=manage-tasks-1" defer></script>
+  <script src="battle-pass-task-card.js?v=1" defer></script>
+  <script src="battle-pass.js?v=task-controls-1" defer></script>
 <link rel="stylesheet" href="page-titles.css?v=1">
 </head>
 <body>
@@ -87,6 +89,7 @@
           <div><h2 id="tasks-title" data-pass-icon="checklist">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
           <span class="status" id="reroll-info" data-pass-icon="clock"></span>
         </header>
+        <p id="task-window-status" class="page-message" role="status" hidden></p>
         <div class="task-list" id="task-list"></div>
       </section>
       <section class="panel screen" id="rewards-panel" data-panel="rewards" aria-labelledby="rewards-title" hidden>
