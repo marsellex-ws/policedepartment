@@ -48,7 +48,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   async function load(view) {
     active=view;
     if(!panel(view))return;
-    if(view!=='shop'&&!window.PoliceSession?.get()){
+    if(['chief-work','leader-exchange'].includes(view)&&!window.PoliceSession?.get()){
       panel(view).innerHTML='<p class="empty-state"><a href="entrance.html#login">Войдите</a>, чтобы открыть раздел.</p>';
       return;
     }
