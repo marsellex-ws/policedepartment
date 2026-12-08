@@ -283,6 +283,8 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 <link rel="stylesheet" href="site-versions-admin.css?v=20261202">
 <link rel="stylesheet" href="page-titles.css?v=1">
+<link rel="stylesheet" href="battle-pass-task-card.css?v=1">
+<link rel="stylesheet" href="battle-pass-admin.css?v=1">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -558,6 +560,28 @@ header.header a.brand.pd-unified-brand strong{
   </template>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
   <section id="pdAdminBattlePass" class="pd-admin-card hidden" aria-label="Боевой пропуск">
+    <div class="bp-admin-tools">
+      <form id="bpSeasonWindow" class="pd-admin-subcard pd-admin-form">
+        <h3>Период приёма заданий</h3>
+        <div class="bp-admin-period">
+          <label>Начало (МСК) <input name="starts_at" type="datetime-local"></label>
+          <label>Окончание (МСК) <input name="ends_at" type="datetime-local"></label>
+        </div>
+        <p class="pd-hint">Пустая дата снимает ограничение с этой стороны.</p>
+        <div class="bonus-tools"><button class="pd-admin-btn pd-admin-primary" type="submit" disabled>Сохранить период</button></div>
+        <p class="pd-hint" id="bpWindowStatus" role="status"></p>
+      </form>
+      <form id="bpXpAdjust" class="pd-admin-subcard pd-admin-form">
+        <h3>Изменить опыт игрока</h3>
+        <label>Логин игрока <input name="login" maxlength="32" autocomplete="off" required></label>
+        <div class="bp-admin-period">
+          <label>Действие <select name="direction"><option value="1">Добавить XP</option><option value="-1">Уменьшить XP</option></select></label>
+          <label>Количество XP <input type="number" name="xp" min="1" max="100000" step="1" required></label>
+        </div>
+        <div class="bonus-tools"><button class="pd-admin-btn pd-admin-primary" type="submit">Применить XP</button></div>
+        <p class="pd-hint" id="bpXpStatus" role="status"></p>
+      </form>
+    </div>
     <form id="bpTaskCreate" class="pd-admin-subcard pd-admin-form">
       <h3 id="bpTaskHeading">Добавить задание</h3>
       <label>Название <input name="title" maxlength="120" required></label>
@@ -573,21 +597,27 @@ header.header a.brand.pd-unified-brand strong{
       </div>
       <label id="bpTaskMode">Где появится
         <select name="mode">
-          <option value="daily">Ежедневные задания (с ближайших 06:00 МСК)</option>
+          <option value="daily">Ежедневные задания</option>
           <option value="reserve">Резерв для перевыбора</option>
         </select>
       </label>
+      <div class="bp-admin-period">
+        <label>Активно с (МСК) <input name="active_from" type="datetime-local"></label>
+        <label>Активно до (МСК) <input name="active_until" type="datetime-local"></label>
+      </div>
+      <h4>Предпросмотр задания</h4>
+      <div id="bpTaskPreview"></div>
       <div class="bonus-tools">
         <button class="pd-admin-btn pd-admin-primary" id="bpTaskSave" type="submit">Добавить задание</button>
         <button class="pd-admin-btn pd-admin-ghost" id="bpTaskCancel" type="button" hidden>Отменить</button>
       </div>
       <p class="pd-hint" id="bpTaskStatus" role="status"></p>
     </form>
-    <details id="bpTaskCatalog" class="pd-admin-subcard">
+    <details id="bpTaskCatalog" class="pd-admin-subcard" open>
       <summary>Все задания <span id="bpTaskCount"></span></summary>
       <div class="bonus-tools"><button class="pd-admin-btn pd-admin-ghost" id="bpTaskReload" type="button">Обновить список</button></div>
       <p class="pd-hint" id="bpTaskCatalogStatus" role="status"></p>
-      <div id="bpTaskList"></div>
+      <div id="bpTaskList" role="region" aria-label="Каталог заданий" tabindex="0"></div>
     </details>
     <div class="pd-admin-card-head"><h3>Заявки на проверку</h3><button class="pd-admin-btn pd-admin-ghost" id="bpReviewRefresh" type="button">Обновить</button></div>
     <p id="bpReviewStatus" role="status"></p>
@@ -865,7 +895,8 @@ restore();
 
 <script src="role-manager.js?v=admin-parity-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
-<script src="battle-pass-admin.js?v=manage-tasks-1"></script>
+<script src="battle-pass-task-card.js?v=1"></script>
+<script src="battle-pass-admin.js?v=task-controls-1"></script>
 <script src="registration-admin.js?v=1"></script>
 <script src="quests-admin.js?v=admin-20261127"></script>
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>

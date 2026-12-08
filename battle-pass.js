@@ -13,13 +13,8 @@
   const empty = message => `<p class="empty">${escape(message)}</p>`;
   const token = () => window.PoliceSession?.get();
   const statusText = {pending:'На проверке',approved:'Выполнено',rejected:'Отклонено',available:'Доступно',done:'Получено',locked:'Закрыто',premium:'Премиум'};
-  const taskDifficulties = new Map([
-    ['лёгкое',['easy','Лёгкое']],
-    ['легкое',['easy','Лёгкое']],
-    ['обычное',['easy','Лёгкое']],
-    ['среднее',['medium','Среднее']],
-    ['сложное',['hard','Сложное']]
-  ]);
+  const taskCard=window.PoliceBattlePassTaskCard;
+  const taskTime=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const ranges = [1,26,51,76];
   const pendingOpens = new Map();
   let activeView;
@@ -34,6 +29,7 @@
   let toastTimer;
   let justOpened;
   let transitionReload=0;
+  const tasksOpen=()=>!(Date.now()<Date.parse(dashboard?.season?.tasks_from)||Date.now()>=Date.parse(dashboard?.season?.tasks_until));
   const taskLayouts=['wide','medium','narrow','half','half','narrow','medium'];
 
   function artwork(name){
@@ -85,10 +81,10 @@
     if(!season)return;
     $('season-counter').textContent='До конца · '+duration(season.ends_at);
     const mayReroll=!player?.reroll_at||Date.parse(player.reroll_at)<=Date.now();
-    $('reroll-info').hidden=!player;
+    $('reroll-info').hidden=!player||!tasksOpen();
     $('reroll-info').textContent=mayReroll?'Перевыбор доступен':'Перевыбор через '+duration(player.reroll_at);
-    for(const button of document.querySelectorAll('[data-action="reroll"]'))button.disabled=!mayReroll||saving;
-    const next=Math.min(Date.parse(dashboard.refresh_at),Date.parse(season.ends_at));
+    for(const button of document.querySelectorAll('[data-action="reroll"]'))button.disabled=!mayReroll||saving||!tasksOpen();
+    const next=Math.min(Date.parse(dashboard.refresh_at),Date.parse(season.ends_at),Date.parse(dashboard.task_refresh_at)||Infinity);
     if(Date.now()>=next&&transitionReload!==next&&!saving){
       transitionReload=next;
       refresh();
@@ -120,31 +116,29 @@
     premium.disabled=Boolean(profile?.premium);
   }
 
-  function difficultyBadge(value){
-    const difficulty=taskDifficulties.get(String(value??'').trim().toLowerCase());
-    return difficulty
-      ?`<span class="task-difficulty task-difficulty-${difficulty[0]}">${difficulty[1]}</span>`
-      :pill('available',value);
-  }
-
   function drawTasks(){
-    const {tasks,profile}=dashboard;
+    const {tasks,profile,season}=dashboard;
+    const windowStatus=$('task-window-status');
+    const open=tasksOpen();
+    windowStatus.hidden=open;
+    if(!open)windowStatus.textContent=Date.now()<Date.parse(season.tasks_from)
+      ?'Приём заданий начнётся '+taskTime.format(new Date(season.tasks_from))+' МСК.'
+      :'Приём заданий завершён.';
     $('task-list').innerHTML=tasks.length?tasks.map((task,index)=>{
       const canSubmit=!task.status||task.status==='rejected';
-      const illustration=artworkNames.has(task.art)?task.art:'shield';
-      return `<article class="task task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
+      const illustration=taskCard.art(task.art);
+      return `<article class="task bp-task-card task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
         data-task-art="${illustration}" style="--task-order:${index%7}">
         <div class="task-top">
-        ${difficultyBadge(task.difficulty)}
+        ${taskCard.badge(task.difficulty)}
         ${task.status?pill(task.status):''}
-        ${profile&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
+        ${profile&&open&&!task.status?`<button type="button" class="button reroll" data-action="reroll" data-id="${task.slot}"
           title="Заменить задание" aria-label="Заменить задание: ${escape(task.title)}">↻</button>`:''}</div>
-        <div class="task-info"><h3>${escape(task.title)}</h3><p class="muted">${escape(task.details)}</p>
-          ${task.note?`<p class="muted">${escape(task.note)}</p>`:''}</div>
-        <footer><strong class="xp-award" data-pass-icon="xp">+${number.format(task.xp)} XP</strong>
-          ${canSubmit?(profile?`<button class="button" type="button" data-action="submit" data-id="${task.slot}">Прикрепить</button>`:signIn):''}</footer>
+        ${taskCard.content(task)}
+        <footer>${taskCard.xp(task.xp)}
+          ${open&&canSubmit?(profile?`<button class="button" type="button" data-action="submit" data-id="${task.slot}">Прикрепить</button>`:signIn):''}</footer>
       </article>`;
-    }).join(''):empty('Задания появятся с началом сезона.');
+    }).join(''):empty(season?'Сегодня нет доступных заданий.':'Задания появятся с началом сезона.');
   }
 
   function rewardState(reward){
@@ -372,6 +366,7 @@
       return;
     }
     if(action==='submit'||action==='reroll'){
+      if(!tasksOpen()){announce('Приём заданий закрыт');return;}
       const task=dashboard.tasks.find(row=>row.slot===id);
       if(!task)return;
       const item={slot:id,day:dashboard.day,task:task.task_id};
@@ -440,6 +435,10 @@
     if(event.key==='pd_site_token'&&!loading){dashboard=null;refresh();}
   });
   setInterval(tick,1000);
+  setInterval(()=>{
+    if(activeView==='tasks'&&!document.hidden&&!saving&&!$('detail-dialog').open&&
+      !$('task-list').contains(document.activeElement))refresh();
+  },60000);
   navigate();
   refresh();
 })();
