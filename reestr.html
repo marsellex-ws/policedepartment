@@ -213,30 +213,7 @@ header.top::before {
   text-align: center;
   padding: clamp(36px,5vw,68px) 0 15px;
 }
-.hero-title {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px clamp(14px,3vw,40px);
-  margin: 0;
-  font-size: clamp(34px,6.3vw,84px);
-  line-height: 1.08;
-  font-weight: 950;
-  letter-spacing: -.055em;
-  text-transform: uppercase;
-}
-.hero-title span {
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-  filter: drop-shadow(0 6px 15px #01091666);
-}
-.title-blue {
-  background-image: linear-gradient(145deg,#f8fdff,#9cd7ff 52%,#4399dc);
-}
-.title-red {
-  background-image: linear-gradient(145deg,#fff2f6,#ffb4c3 52%,#ef7091);
-}
+.hero .pd-page-title { margin: 0; }
 
 /* Раздел учёта */
 .main-section { padding: 8px 0 70px; }
@@ -825,7 +802,6 @@ dialog[open] { animation: appear .22s ease; }
   .headright .btn { font-size: 10px; min-height: 32px; padding: 7px 9px; }
   .user { display: none; }
   .hero { padding: 31px 0 9px; }
-  .hero-title { font-size: clamp(31px,8.2vw,55px); }
   .main-section { padding: 12px 0 55px; }
   .section-top { margin-bottom: 16px; }
   .section-top h2 { font-size: clamp(23px,6vw,30px); }
@@ -944,6 +920,7 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="public-data.js?v=catalog-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
+<link rel="stylesheet" href="page-titles.css?v=1">
 </head>
 <body>
 
@@ -969,10 +946,7 @@ header.top .headright > #manageBtn {display:none!important}
 
 <main id="top">
   <section class="wrap hero">
-    <h1 class="hero-title">
-      <span class="title-blue">РЕЕСТР</span>
-      <span class="title-red">НАКАЗАНИЙ</span>
-    </h1>
+    <h1 class="pd-page-title pd-page-title--center"><span class="pd-page-title__part">РЕЕСТР</span> <span class="pd-page-title__part pd-page-title__part--pink">НАКАЗАНИЙ</span></h1>
   </section>
 
   <section class="wrap main-section" id="registry">
