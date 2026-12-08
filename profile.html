@@ -9,7 +9,7 @@
   <link rel="icon" href="pd_favicon.png">
   <link rel="stylesheet" href="portal-docks.css?v=20261127">
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
-  <link rel="stylesheet" href="profile.css?v=catalog-20261201">
+  <link rel="stylesheet" href="profile.css?v=avatar-20261208">
   <script src="site-session.js" defer></script>
   <script src="public-data.js?v=catalog-20261201" defer></script>
   <script src="role-ui.js?v=profile-20261201" defer></script>
@@ -20,9 +20,8 @@
   <script src="bonus-notices.js?v=20261201" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
   <script src="profile-cover.js?v=20261201" defer></script>
-  <script src="profile.js?v=catalog-20261201" defer></script>
+  <script src="profile.js?v=avatar-20261208" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
-<link rel="stylesheet" href="page-titles.css?v=1">
 </head>
 <body class="personal-page">
 
@@ -41,8 +40,14 @@
       <button type="button" class="personal-button">Сменить обложку</button>
     </div>
     <section class="personal-identity" aria-label="Данные профиля">
-      <img id="personalAvatar" src="png_police_site/profile.png" alt="">
-      <div><p id="personalLogin"></p><h1 class="pd-page-title pd-page-title--single" id="personalNickname"></h1><p id="personalJoined"></p></div>
+      <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
+        <img id="personalAvatar" src="png_police_site/profile.png" alt="">
+        <span aria-hidden="true">✎</span>
+      </button>
+      <input id="personalAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div><p id="personalLogin"></p><h1 id="personalNickname"></h1><p id="personalJoined"></p>
+        <p class="personal-status" id="personalAvatarStatus" role="status"></p>
+      </div>
     </section>
     <nav class="personal-nav" aria-label="Разделы профиля"><a href="#profile">Профиль</a><a href="#settings">Настройки</a></nav>
     <div class="personal-grid">
