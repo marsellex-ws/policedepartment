@@ -917,7 +917,7 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js"></script>
-  <script src="public-data.js?v=catalog-20261201"></script>
+  <script src="public-data.js?v=punishment-authorship-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=1">
@@ -1217,6 +1217,7 @@ const statuses = {
   cancelled:'Отменено'
 };
 const state = {
+  manageable: new Set(),
   token:PoliceSession.get(),
   user:null,
   items:[],
@@ -1259,16 +1260,17 @@ const dateText = value => {
       }).format(d);
 };
 
-const canEdit = dept => !!state.user && (
+const canAdd = dept => !!state.user && (
   state.user.is_admin ||
   (Array.isArray(state.user.editable_departments) &&
    state.user.editable_departments.includes(dept))
 );
 
-const anyEdit = () => departments.some(canEdit);
+const anyAdd = () => departments.some(canAdd);
+const canManage = record => !!state.user && record.status==='active' && state.manageable.has(record.id);
 
 const humanError = error =>
-  error?.status===409 ? 'Запись уже изменена. Обнови список.' :
+  error?.status===409 ? 'Запись закрыта или изменилась. Обнови список.' :
   error?.status===403 ? 'Недостаточно прав' :
   error?.status===401 ? 'Не удалось войти' :
   'Не удалось сохранить';
@@ -1368,7 +1370,7 @@ function draw(){
   state.page = Math.min(state.page,maxPage-1);
   const start = state.page*state.pageSize;
   const shown = all.slice(start,start+state.pageSize);
-  const actions = anyEdit();
+  const actions = anyAdd() || state.manageable.size>0;
 
   $('actionHeader').classList.toggle('hidden',!actions);
 
@@ -1377,7 +1379,7 @@ function draw(){
       `<tr><td colspan="${actions?11:10}" class="empty">Данных нет</td></tr>`;
   } else {
     $('tableBody').innerHTML = shown.map((x,i)=>{
-      const write = canEdit(x.department)&&x.status==='active';
+      const write = canManage(x);
       const violation = safeLink(x.evidence_url);
       const paid = safeLink(x.redemption_proof_url);
 
@@ -1438,9 +1440,26 @@ function updateAuth(){
   $('logoutBtn').classList.toggle('hidden',!u);
   $('manageBtn').classList.toggle('hidden',!u||!['developer','admin','minister'].includes(u.role));
   $('username').textContent = u?(u.nickname||u.login):'';
-  $('addBtn').hidden = !anyEdit();
+  $('addBtn').hidden = !anyAdd();
   draw();
 }
+
+async function loadPermissions(){
+  const token = state.token;
+  if(!state.user||!token) return;
+  const revision = ++loadPermissions.revision;
+  try {
+    const response = await PolicePublicData.punishmentPermissions(token);
+    if(revision===loadPermissions.revision && token===state.token)
+      state.manageable = new Set(response.items);
+  } catch(error) {
+    if(revision!==loadPermissions.revision || token!==state.token) return;
+    state.manageable.clear();
+    if(error.status!==401) notify('Не удалось проверить права на изменение записей.',true);
+  }
+  draw();
+}
+loadPermissions.revision = 0;
 
 async function load(){
   const id = ++state.requestId;
@@ -1459,6 +1478,7 @@ async function load(){
      load.failures=0;
      state.page = 0;
     setCounts();
+    await loadPermissions();
   } catch {
     if(id!==state.requestId) return;
     notify('Не удалось обновить. Показываем последние загруженные данные.',true);
@@ -1490,6 +1510,7 @@ $('logoutBtn').onclick = async()=>{
     PoliceSession.clear();
     state.token = null;
     state.user = null;
+    state.manageable.clear();
     updateAuth();
     notify('Вы вышли');
   }
@@ -1602,10 +1623,10 @@ function fillRecord(record=null){
   const form = $('recordForm');
   const select = $('formDept');
 
-  for(const option of select.options) option.disabled = !canEdit(option.value);
+  for(const option of select.options) option.disabled = !canAdd(option.value);
 
   const dep = record?.department ||
-    (state.dept!=='ALL'&&canEdit(state.dept)?state.dept:departments.find(canEdit));
+    (state.dept!=='ALL'&&canAdd(state.dept)?state.dept:departments.find(canAdd));
 
   select.disabled = !!record;
   select.value = dep;
@@ -1631,21 +1652,21 @@ function fillRecord(record=null){
 }
 
 $('addBtn').onclick = ()=>{
-  if(anyEdit()) fillRecord();
+  if(anyAdd()) fillRecord();
 };
 
 $('tableBody').onclick = e=>{
   const edit = e.target.closest('[data-edit]');
   if(edit){
     const x = state.items.find(v=>v.id===edit.dataset.edit);
-    if(x&&canEdit(x.department)&&x.status==='active') fillRecord(x);
+    if(x&&canManage(x)) fillRecord(x);
     return;
   }
 
   const button = e.target.closest('[data-action]');
   if(!button) return;
   const x = state.items.find(v=>v.id===button.dataset.id);
-  if(!x||!canEdit(x.department)||x.status!=='active') return;
+  if(!x||!canManage(x)) return;
 
   state.action = {record:x,kind:button.dataset.action};
   $('actionError').textContent = '';
@@ -1783,11 +1804,12 @@ async function restoreUser(){
     const data = await PolicePublicData.session(state.token);
     state.user = data.user;restoreUser.failures=0;
    } catch(e) {
-     if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;}
+     if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;state.manageable.clear();}
      else {restoreUser.failures=(restoreUser.failures||0)+1;if(restoreUser.failures<=3)setTimeout(()=>{if(state.token&&!state.user)restoreUser();},2500*restoreUser.failures);}
    }
 
    updateAuth();
+   await loadPermissions();
 }
 
 updateAuth();

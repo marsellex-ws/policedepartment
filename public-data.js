@@ -230,6 +230,7 @@
       if (data?.ok !== true || !data.exam || !Array.isArray(data.questions)) throw new Error('Экзамен недоступен');
       return data;
     },
+    punishmentPermissions: token => callRpc('pd_punishment_permissions',{p_token:requireSession(token)}),
     async registry(offset = 0) {
       const address = new URL(urls.registry);
       address.searchParams.set('offset', offset);
