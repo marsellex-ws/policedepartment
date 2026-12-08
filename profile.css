@@ -20,7 +20,33 @@
   background: linear-gradient(0deg,#07132191,transparent),url("png_police_site/hero_night.webp") 65% center/cover;
 }
 .personal-identity { display: flex; align-items: flex-start; gap: 14px; padding: 0 18px 14px; margin-top: -28px; position: relative; }
-.personal-identity img { width: 85px; aspect-ratio: 1; object-fit: cover; border: 3px solid #0a1a2c; border-radius: 17px; background: #19304a; }
+.personal-identity > div { min-width: 0; }
+.personal-avatar-button {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: transparent;
+  color: #e8f4ff;
+  cursor: pointer;
+}
+.personal-avatar-button img { display: block; width: 85px; aspect-ratio: 1; object-fit: cover; border: 3px solid #0a1a2c; border-radius: inherit; background: #19304a; }
+.personal-avatar-button span {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0a1a2cde;
+}
+.personal-avatar-button:focus-visible { outline: 2px solid #a7dbff; outline-offset: 2px; }
+.personal-avatar-button:hover img { border-color: #7fbedf; }
+.personal-avatar-button:disabled { cursor: wait; opacity: .7; }
+#personalAvatarStatus { margin: 4px 0 0; font-size: 13px; }
 .personal-identity h1 { margin: 5px 0 2px; font-size: clamp(22px,4vw,36px); line-height: 1.15; overflow-wrap: anywhere; }
 #personalLogin { width: fit-content; margin: 0; padding: 4px 10px; border: 1px solid #4a81ae; border-radius: 8px; background: #122e49; color: #b9ddff; font-weight: 750; }
 #personalJoined { margin: 5px 0 0; color: #aec8de; }
@@ -50,7 +76,7 @@
   .personal-grid,.personal-grid:has(#personalSettingsNav:not([hidden])) { grid-template-columns: minmax(0,1fr); }
   .personal-settings-nav { display: flex; flex-wrap: wrap; }
   .personal-identity { padding-inline: 8px; }
-  .personal-identity img { width: 64px; }
+  .personal-avatar-button img { width: 64px; }
 }
 .personal-cover { position:relative; isolation:isolate; overflow:hidden; }
 .personal-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; }

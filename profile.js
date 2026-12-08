@@ -17,6 +17,9 @@
   const passwordForm = get('personalPassword');
   const secret = get('personalNewPassword');
   const password = secret.querySelector('input');
+  const avatarChange = get('personalAvatarChange');
+  const avatarFile = get('personalAvatarFile');
+  const avatarStatus = get('personalAvatarStatus');
   let offset = 0;
   let generation = 0;
   let token;
@@ -60,15 +63,18 @@
     if (!personal) clearPassword();
   }
 
-  function renderProfile({profile,metrics:values,reward_total}) {
-    const image = get('personalAvatar');
+  function setAvatar(image,url) {
     image.onerror = () => {
       image.onerror = null;
       image.src = 'png_police_site/profile.png';
     };
-    image.src = profile.avatar_url || 'png_police_site/profile.png';
+    image.src = url || 'png_police_site/profile.png';
+  }
+
+  function renderProfile({profile,metrics:values,reward_total}) {
+    setAvatar(get('personalAvatar'),profile.avatar_url);
     get('personalLogin').textContent = '@' + profile.login;
-    get('personalNickname').textContent = profile.nickname || profile.login;
+    get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
     get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
     window.PoliceProfileCover.set(profile.cover_url);
     vkForm.elements.vk_url.value = profile.vk_url || '';
@@ -86,6 +92,7 @@
     more.disabled = true;
     if (!append) {
       clearPassword();
+      avatarStatus.textContent = '';
       window.PoliceBonusProfile?.load();
       vkForm.reset();
       content.hidden = true;
@@ -178,6 +185,28 @@
     }
   });
   more.addEventListener('click',() => load(true));
+  avatarChange.addEventListener('click',() => avatarFile.click());
+  avatarFile.addEventListener('change',async () => {
+    const file = avatarFile.files[0];
+    avatarFile.value = '';
+    const session = window.PoliceSession.get();
+    if (!file || !session || avatarChange.disabled) return;
+    avatarChange.disabled = true;
+    avatarStatus.textContent = 'Загрузка аватара…';
+    try {
+      const base64 = await PoliceNewsCover(file);
+      if (session !== window.PoliceSession.get()) return;
+      const {avatar_url} = await PoliceProfile.send('avatar','POST',{base64});
+      if (session !== window.PoliceSession.get()) return;
+      setAvatar(get('personalAvatar'),avatar_url);
+      setAvatar(get('pdAvatar'),avatar_url);
+      avatarStatus.textContent = 'Аватар обновлён';
+    } catch (error) {
+      if (session === window.PoliceSession.get()) avatarStatus.textContent = error.message;
+    } finally {
+      avatarChange.disabled = false;
+    }
+  });
   window.addEventListener('hashchange',showView);
   window.addEventListener('pd-session-changed',() => load());
   window.addEventListener('storage',() => {
