@@ -173,6 +173,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=1">
+<link rel="stylesheet" href="leadership-scenes.css?v=1">
 </head>
 <body>
 <header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div data-police-user-slot class="pd-header-user-slot"></div></div></header>
@@ -194,9 +195,9 @@ const slots=[
  {id:'curator_sfpd',label:'Куратор SFPD',bg:'03_curator_sfpd.webp',color:'green',badge:'insignia/curator_sfpd.png'},
  {id:'curator_lvpd',label:'Куратор LVPD',bg:'04_curator_lvpd.webp',color:'green',badge:'insignia/curator_lvpd.png'},
  {id:'minister',label:'Министр внутренних дел',bg:'05_minister_briefing.webp',color:'cyan',badge:'insignia/minister.png'},
- {id:'leader_lspd',label:'Лидер LSPD',bg:'06_leader_lspd_station.webp',color:'lime',badge:'insignia/leader_lspd.png'},
- {id:'leader_sfpd',label:'Лидер SFPD',bg:'07_leader_sfpd_station.webp',color:'blue',badge:'insignia/leader_sfpd.png'},
- {id:'leader_lvpd',label:'Лидер LVPD',bg:'08_leader_lvpd_station.webp',color:'red',badge:'insignia/leader_lvpd.png'},
+ {id:'leader_lspd',label:'Лидер LSPD',color:'lime',badge:'insignia/leader_lspd.png'},
+ {id:'leader_sfpd',label:'Лидер SFPD',color:'blue',badge:'insignia/leader_sfpd.png'},
+ {id:'leader_lvpd',label:'Лидер LVPD',color:'red',badge:'insignia/leader_lvpd.png'},
  {id:'swat_deputy',label:'Заместитель SWAT',bg:'09_swat_deputy.webp',color:'purple',badge:'badge_responsible_purple.png'},
  {id:'swat_commander',label:'Командир SWAT',bg:'10_swat_commander.webp',color:'purple',badge:'insignia/swat_commander.png'},
  {id:'swat_deputy_2',label:'Заместитель SWAT II',bg:'09_swat_deputy.webp',color:'purple',badge:'badge_responsible_purple.png'},
@@ -215,7 +216,7 @@ function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]
  const links=profile(item);
  if(!links)return;
  const {nick,vk,forum}=links;
- const card=element('article','person-card');card.dataset.slot=s.id;card.style.setProperty('--scene',`url("${ASSET+s.bg}")`);
+ const card=element('article','person-card');card.dataset.slot=s.id;if(s.bg)card.style.setProperty('--scene',`url("${ASSET+s.bg}")`);
  const frame=element('div','avatar-frame');const photoFrame=element('div','avatar-photo');const photo=element('img');photo.loading='lazy';photo.decoding='async';photo.referrerPolicy='no-referrer';photo.alt='Аватар: '+nick;photo.src=httpsUrl(item.avatar_url)||'png_police_site/profile.png';photo.onerror=()=>{photo.onerror=null;photo.src='png_police_site/profile.png'};photoFrame.append(photo);frame.append(photoFrame);const ring=element('img','avatar-ring-art');ring.src=ASSET+'ring_'+s.color+'.png';ring.alt='';ring.loading='lazy';frame.append(ring);card.append(frame);
  const identity=element('div','card-identity');identity.append(element('strong','person-name',nick));const socials=element('div','social-links');socials.append(social('vk',vk,s.color,nick),social('forum',forum,s.color,nick));identity.append(socials);card.append(identity);
  const plaque=element('div','role-tag');const icon=element('img');icon.alt='';icon.src=ASSET+s.badge;icon.loading='lazy';plaque.append(icon,element('span','',title(s,item)));card.append(plaque);

@@ -75,3 +75,13 @@
   .main-panel:not([hidden]),.quest-edit[open]>*:not(summary){animation:none}
   .quest-primary-nav button:hover,.quest-chief:hover{transform:none}
 }
+
+
+.quest-chief{isolation:isolate;overflow:hidden}
+.quest-chief::before{
+  content:"";position:absolute;inset:-8px;z-index:-1;
+  background:var(--scene) center/cover no-repeat;
+  filter:blur(4px);opacity:.28;pointer-events:none
+}
+.quest-chief-identity{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.quest-chief-identity img{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover;border:1px solid #6799c1;background:#0a1c2a}

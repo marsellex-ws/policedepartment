@@ -12,6 +12,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   const filters=new Map();
   let active;
   let seniorDept;
+  let visualsRead;
 
   const panel=view=>document.getElementById(panels[view]);
   const empty=message=>`<p class="empty-state">${h(message)}</p>`;
@@ -19,6 +20,8 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   const leadership=()=> (values.get('rankings')||[]).filter(row=>row.track==='leader');
   const managing=()=>me().permissions==='all';
   const seniorEditor=dept=>managing()||(me().role==='leader'&&me().department===dept);
+  const canRecordExchange=view=>managing()||(view==='senior-exchange'&&me().role==='leader'&&departments.includes(me().department));
+  const moscowToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const selectedDepartment=()=>seniorDept||(departments.includes(me().department)?me().department:departments[0]);
   const field=(title,name,value='',attributes='')=>
     `<label class="field">${title}<input name="${name}" value="${h(value)}" ${attributes}></label>`;
@@ -53,14 +56,36 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       return;
     }
     const resource=resources[view]||view;
-    if(values.has(resource)){render(view);return;}
+    const needsRoster=view==='chief-work'||(['senior-exchange','leader-exchange'].includes(view)&&canRecordExchange(view));
+    if(values.has(resource)&&(!needsRoster||values.has('rankings'))&&(view!=='chiefs'||values.has('chief-visuals'))){
+      render(view);
+      return;
+    }
     panel(view).innerHTML='<p class="empty-state loading">Загружаем данные</p>';
     try{
-      await Promise.all([read(resource),...(view==='chief-work'?[read('rankings')]:[])]);
+      await Promise.all([read(resource),...(needsRoster?[read('rankings')]:[]),...(view==='chiefs'?[readVisuals()]:[])]);
       if(active===view)render(view);
     }catch(error){
       if(active===view)panel(view).innerHTML=`${empty(error.message)}<button class="btn-secondary" data-reload type="button">Повторить</button>`;
     }
+  }
+
+  function readVisuals(){
+    if(values.has('chief-visuals'))return Promise.resolve();
+    visualsRead??=PolicePublicData.leadership()
+      .then(rows=>values.set('chief-visuals',new Map(rows.map(row=>[row.slot,row]))))
+      .catch(()=>{})
+      .finally(()=>{visualsRead=null;});
+    return visualsRead;
+  }
+
+  function chiefAvatar(department){
+    const src=values.get('chief-visuals')?.get('leader_'+department.toLowerCase())?.avatar_url;
+    try{
+      const url=new URL(src);
+      if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;
+    }catch{}
+    return 'png_police_site/profile.png';
   }
 
   function read(resource) {
@@ -89,8 +114,9 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     if(!row.editable)return '';
     const chief=row.track==='leader',black=row.track==='blacklist';
     return `<details class="quest-edit"><summary>Редактировать</summary>
-      ${chief?'':`<p class="quest-muted">${h(row.nickname)}</p>`}
+
       <form class="quest-editor" data-action="member" data-id="${h(row.id)}">
+        ${row.track==='senior'?field('Игровой ник','nickname',row.nickname,'required minlength="3" maxlength="80"'):''}
         ${field('Номер аккаунта','account_number',row.account_number,'maxlength="30"')}
         ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
           field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
@@ -100,10 +126,10 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         ${save()}
       </form>
       ${black?`<form class="quest-editor" data-action="remove-blacklist" data-id="${h(row.id)}">
-        <button type="submit" class="btn-secondary">Снять с ЧС</button></form>`:chief?'':`
+        <button type="submit" class="btn-secondary">Снять с ЧС</button></form>`:`
         <form class="quest-editor" data-action="adjust" data-id="${h(row.id)}">
           ${field('Изменение баллов','amount','','type="number" step="0.01" min="-100000" max="100000" required')}
-          ${field('Причина','reason','','required maxlength="500"')}
+          ${chief?field('Причина','reason','','required maxlength="500"'):''}
           ${save('Изменить баллы')}
         </form>`}
     </details>`;
@@ -111,9 +137,10 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function chiefs() {
     const rows=ranked(leadership());
-    return rows.length?`<div class="quest-chief-grid">${rows.map((row,index)=>`<article class="quest-chief quest-dept-${h(row.department.toLowerCase())}">
+    return rows.length?`<div class="quest-chief-grid">${rows.map((row,index)=>`<article class="quest-chief quest-dept-${h(row.department.toLowerCase())}" data-slot="leader_${h(row.department.toLowerCase())}">
       <header><span class="quest-rank">${index+1}</span><span class="tiny-tag">${h(row.department)}</span></header>
-      <h3>${h(row.nickname)}</h3><p class="quest-chief-score">${fmt(row.balance)} <small>баллов</small></p>
+      <div class="quest-chief-identity"><img src="${h(chiefAvatar(row.department))}" width="48" height="48" alt="" loading="lazy" referrerpolicy="no-referrer"><h3>${h(row.nickname)}</h3></div>
+      <p class="quest-chief-score">${fmt(row.balance)} <small>баллов</small></p>
       <dl><div><dt>Выговоры</dt><dd>${punishment(row.reprimands)}</dd></div><div><dt>Предупреждения</dt><dd>${punishment(row.warnings)}</dd></div></dl>
       ${edit(row)}</article>`).join('')}</div>`:empty('Шефы пока не назначены.');
   }
@@ -164,7 +191,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   function chiefWorkForm() {
     const rows=leadership();
     if(!rows.length)return '';
-    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const today=moscowToday();
     return `<details class="quest-edit quest-work-form"><summary>Добавить начисление</summary>
       <form class="quest-editor" data-action="chief-work">
         <label class="field">Шеф<select required name="member_id">${rows.map(row=>`<option value="${h(row.id)}">${h(row.department)} · ${h(row.nickname)}</option>`).join('')}</select></label>
@@ -175,13 +202,34 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       </form></details>`;
   }
 
+  function exchangeForm(view){
+    if(!canRecordExchange(view))return '';
+    const track=view==='leader-exchange'?'leader':'senior';
+    const rows=(values.get('rankings')||[]).filter(row=>row.track===track&&row.id&&
+      (managing()||row.department===me().department));
+    if(!rows.length)return '';
+    const today=moscowToday();
+    return `<details class="quest-edit quest-work-form"><summary>Добавить запись обмена</summary>
+      <form class="quest-editor" data-action="exchange-entry" data-track="${track}">
+        <label class="field">${track==='leader'?'Шеф':'Сотрудник'}<select required name="member_id">
+          ${rows.map(row=>`<option value="${h(row.id)}">${h(row.department)} · ${h(row.nickname)}</option>`).join('')}</select></label>
+        ${field('Дата','event_date',today,`type="date" max="${today}" required`)}
+        ${field('Баллы до обмена','before_points','','type="number" step="0.01" min="0" max="1000000000" required')}
+        ${field('Изменение баллов (+/−)','amount','','type="number" step="0.01" min="-1000000" max="1000000" required')}
+        ${field('Операция','description','','required maxlength="500"')}
+        <p class="quest-muted">Баланс после обмена рассчитывается для записи.</p>
+        ${save('Добавить запись')}
+      </form></details>`;
+  }
+
   function log(view) {
     const work=view==='chief-work';
     const current=filters.get(view)||{department:'all',query:'',page:1};
     const query=current.query.trim().toLocaleLowerCase('ru');
     const rows=(values.get(view)||[]).filter(row=>(current.department==='all'||current.department===row.department)
       &&(!query||[row.nickname,row.description,row.date_text,niceDate(row.event_date)].some(text=>String(text||'').toLocaleLowerCase('ru').includes(query))))
-      .sort((a,b)=>timeKey(b).localeCompare(timeKey(a)));
+      .sort((a,b)=>Number(Boolean(b.manual))-Number(Boolean(a.manual))||
+        (a.manual&&b.manual?(b.created_at||'').localeCompare(a.created_at||''):timeKey(b).localeCompare(timeKey(a))));
     const size=25,pages=Math.max(1,Math.ceil(rows.length/size));
     current.page=Math.min(pages,current.page);
     filters.set(view,current);
@@ -191,7 +239,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       <td class="quest-score">${score(row.amount)}</td>${work?'':`<td>${score(row.after_points)}</td>`}
       <td class="reason">${h(row.description||'—')}</td>
       <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}</td>${work?'':`<td>${thaw(row)}</td>`}</tr>`);
-    return `${work?chiefWorkForm():''}
+    return `${work?chiefWorkForm():exchangeForm(view)}
       <div class="quest-log-tools">
         <label class="field">Департамент<select data-log-dept><option value="all">Все PD</option>
           ${departments.map(dept=>`<option ${current.department===dept?'selected':''}>${dept}</option>`).join('')}</select></label>
@@ -215,7 +263,6 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   async function change(control,write,resourcesToRefresh) {
     if(control.disabled)return;
-    const view=active;
     control.disabled=true;
     announce('Сохраняем…');
     try{
@@ -229,8 +276,14 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     resourcesToRefresh.forEach(resource=>values.delete(resource));
     announce('Сохранено');
     await load(active);
-    if(view!==active)control.disabled=false;
+    if(control.isConnected)control.disabled=false;
   }
+
+  panel('chiefs').addEventListener('error',event=>{
+    const image=event.target;
+    if(image.matches('.quest-chief-identity img')&&!image.src.endsWith('/png_police_site/profile.png'))
+      image.src='png_police_site/profile.png';
+  },true);
 
   document.querySelector('.content-area').addEventListener('click',event=>{
     if(event.target.closest('[data-reload]'))load(active);
@@ -269,21 +322,29 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     if(action==='member'){
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',data),['rankings']);
     }else if(action==='adjust'&&member){
-      change(submit,()=>auth(base+'adjust','POST',{...data,department:member.department,track:member.track,nickname:member.nickname}),['rankings']);
+      change(submit,()=>auth(base+'adjust','POST',{...data,member_id:member.id}),['rankings']);
     }else if(action==='add-blacklist'){
       change(submit,()=>auth(base+'members','POST',{...data,department:selectedDepartment(),track:'blacklist'}),['rankings']);
     }else if(action==='remove-blacklist'){
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',{remove_from_blacklist:true}),['rankings']);
-    }else if(action==='chief-work'){
+    }else if(action==='chief-work'||action==='exchange-entry'){
       const payload=JSON.stringify(data);
       if(form.dataset.payload!==payload){
         form.dataset.payload=payload;
         form.dataset.recordId=crypto.randomUUID();
       }
-      change(submit,()=>auth(base+'chief-work','POST',{...data,id:form.dataset.recordId}),['rankings','chief-work']);
+      if(action==='chief-work'){
+        change(submit,()=>auth(base+'chief-work','POST',{...data,id:form.dataset.recordId}),['rankings','chief-work']);
+      }else{
+        const view=form.dataset.track==='leader'?'leader-exchange':'senior-exchange';
+        change(submit,async()=>{
+          await auth(base+'exchange','POST',{...data,id:form.dataset.recordId,track:form.dataset.track});
+          filters.delete(view);
+        },[view]);
+      }
     }
   });
 
-  return {load,refreshView:view=>{if(panel(view)&&values.has(resources[view]||view))render(view);},
+  return {load,refreshView:view=>{if(panel(view))load(view);},
     reward:id=>(values.get('rewards')||[]).find(row=>row.id===id)};
 };
