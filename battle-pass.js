@@ -30,7 +30,6 @@
   let justOpened;
   let transitionReload=0;
   const tasksOpen=()=>!(Date.now()<Date.parse(dashboard?.season?.tasks_from)||Date.now()>=Date.parse(dashboard?.season?.tasks_until));
-  const taskLayouts=['wide','medium','narrow','half','half','narrow','medium'];
 
   function artwork(name){
     const src=artworkNames.has(name)?name:'shield';
@@ -127,7 +126,7 @@
     $('task-list').innerHTML=tasks.length?tasks.map((task,index)=>{
       const canSubmit=!task.status||task.status==='rejected';
       const illustration=taskCard.art(task.art);
-      return `<article class="task bp-task-card task-${taskLayouts[index%taskLayouts.length]} ${escape(task.status||'open')}"
+      return `<article class="task bp-task-card ${escape(task.status||'open')}"
         data-task-art="${illustration}" style="--task-order:${index%7}">
         <div class="task-top">
         ${taskCard.badge(task.difficulty)}

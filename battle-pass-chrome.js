@@ -35,7 +35,7 @@
 
   function setSound(enabled){
     sound.setAttribute('aria-pressed',String(enabled));
-    sound.textContent=enabled?'Звук включён':'Звук выключен';
+    sound.title=enabled?'Звук включён':'Звук выключен';
   }
 
   function playCue(confirmed=false){
