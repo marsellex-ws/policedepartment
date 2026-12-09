@@ -273,7 +273,7 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="home-binder.css?v=catalog-20261201">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
-  <script src="site-session.js"></script>
+  <script src="site-session.js?v=signin-1"></script>
   <script src="public-data.js?v=registration-approval-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
@@ -872,7 +872,6 @@ renderRoster('watchers');renderRank('thefts');renderStats('today');renderChiefs(
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 function clearSharedSession(){PoliceSession.clear();}
-function saveSharedSession(value,expiresAt){PoliceSession.save(value,expiresAt);}
 function readSharedSession(){return PoliceSession.get();}
 let token=readSharedSession(),user=null;
 const roles={developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'};
@@ -881,10 +880,44 @@ function render(){const on=!!user;$('openLogin').classList.toggle('hidden',on);$
  else if(!$('pdAdminOpen').classList.contains('hidden')&&$('pdAdminSection').classList.contains('hidden'))
    window.dispatchEvent(new Event('pd-admin-ready'));
 }
-async function restore(){if(!token){render();return;}try{user=(await window.PolicePublicData.admin('me')).user;restore.failures=0;}catch(e){if(e.status===401){clearSharedSession();token=null;user=null;restore.failures=0;}else{console.warn('[Police] Не удалось проверить сессию, авторизация сохранена:',e.message);restore.failures=(restore.failures||0)+1;if(restore.failures<=3)setTimeout(()=>{if(token&&!user)restore()},2500*restore.failures);}}render();}window.addEventListener('online',()=>{if(token&&!user){restore.failures=0;restore()}});
+async function restore(){
+  const session=token;
+  if(!session){render();return;}
+  try {
+    const reply=await PolicePublicData.session(session);
+    if(session!==token || session!==readSharedSession())return;
+    user=reply.user;
+    restore.failures=0;
+  } catch(e) {
+    if(session!==token || session!==readSharedSession())return;
+    if(e.status===401){
+      clearSharedSession();token=null;user=null;restore.failures=0;
+    }else{
+      console.warn('[Police] Не удалось проверить сессию, авторизация сохранена:',e.message);
+      restore.failures=(restore.failures||0)+1;
+      if(restore.failures<=3)setTimeout(()=>{if(token===session&&!user)restore()},2500*restore.failures);
+    }
+  }
+  render();
+}window.addEventListener('online',()=>{if(token&&!user){restore.failures=0;restore()}});
 $('openLogin').onclick=()=>{dialog.showModal();$('pdLoginName').focus();};
 $('pdLoginClose').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
-$('pdLoginForm').onsubmit=async e=>{e.preventDefault();$('pdLoginError').textContent='';const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;try{const x=await PolicePublicData.login($('pdLoginName').value,$('pdLoginPassword').value);token=x.session_token;saveSharedSession(token,x.expires_at);try{user=(await window.PolicePublicData.admin('me')).user;}catch(checkError){if(checkError.status===401)throw checkError;dialog.close();render();setTimeout(restore,750);return;}$('pdLoginPassword').value='';dialog.close();render();}catch(err){$('pdLoginError').textContent=err.message;}finally{btn.disabled=false;}};
+$('pdLoginForm').onsubmit=async e=>{
+  e.preventDefault();
+  $('pdLoginError').textContent='';
+  const btn=e.target.querySelector('button[type=submit]');
+  btn.disabled=true;
+  try {
+    ({token,user}=await PoliceSession.signIn($('pdLoginName').value,$('pdLoginPassword').value));
+    $('pdLoginPassword').value='';
+    dialog.close();
+    render();
+  } catch(err) {
+    $('pdLoginError').textContent=err.message;
+  } finally {
+    btn.disabled=false;
+  }
+};
 $('pdProfileToggle').onclick=()=>{const menu=$('pdProfileMenu');menu.classList.toggle('hidden');$('pdProfileToggle').setAttribute('aria-expanded',String(!menu.classList.contains('hidden')));};
 document.addEventListener('click',e=>{if(!$('pdProfile').contains(e.target)){$('pdProfileMenu').classList.add('hidden');$('pdProfileToggle').setAttribute('aria-expanded','false');}});
 $('pdLogout').onclick=async()=>{try{await PolicePublicData.logout(token);}catch{}clearSharedSession();token=null;user=null;$('pdProfileMenu').classList.add('hidden');render();};
