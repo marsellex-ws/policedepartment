@@ -139,12 +139,12 @@
     if (!session) return render();
     try {
       const reply = await PolicePublicData.session(session);
-      if (session !== token) return;
+      if (session !== token || session !== PoliceSession.get()) return;
       user = reply.user;
       window.PoliceProfile?.visit('site');
       restoreAttempts = 0;
     } catch (error) {
-      if (session !== token) return;
+      if (session !== token || session !== PoliceSession.get()) return;
       if (error.status === 401) {
         PoliceSession.clear();
         token = null;
@@ -171,12 +171,11 @@
     errorMessage.textContent = '';
     submit.disabled = true;
     try {
-      const info = await PolicePublicData.login(byId('pdLoginName').value,password.value);
-      PoliceSession.save(info.session_token,info.expires_at);
-      token = info.session_token;
+      ({token,user} = await PoliceSession.signIn(byId('pdLoginName').value,password.value));
       password.value = '';
-      await restore();
-      if (!token) throw Error('Сессия истекла. Войдите снова.');
+      restoreAttempts = 0;
+      window.PoliceProfile?.visit('site');
+      render();
       loginDialog.close();
     } catch (error) {
       errorMessage.textContent = error.message;
