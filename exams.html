@@ -25,15 +25,14 @@ header.top{height:88px;min-height:88px;position:sticky;top:0;z-index:30;backgrou
 
 /* Landing title: matching Police Department main-site display typography, without the banner image. */
 .exam-title-block{position:relative;padding:34px 0 33px;margin:0 0 24px;border-bottom:1px solid #5cadd42e}
-.exam-title-block:after{content:"";position:absolute;bottom:0;left:0;width:min(580px,100%);height:3px;background:linear-gradient(90deg,#4eaaff,transparent 47%,#ef5277 91%,transparent);opacity:.74;filter:blur(2px)}
-.exam-title-block h1{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:clamp(38px,4.7vw,70px);line-height:1.04;letter-spacing:-.055em;margin:0;font-weight:950;text-transform:uppercase;text-shadow:0 8px 30px #020b18}
-.exam-title-block h1 span{display:block;width:max-content;max-width:100%;color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.exam-title-block h1{margin:0}
+.exam-title-block:after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(580px,100%);height:3px;background:linear-gradient(90deg,#4eaaff,transparent 47%,#ef5277 91%,transparent);opacity:.74;filter:blur(2px)}
 .exam-title-blue{background-image:linear-gradient(105deg,#b8dfff,#4b9eff 65%,#d5f1ff)}
 .exam-title-red{background-image:linear-gradient(105deg,#ffd1db,#ef5277 67%,#ffb0bf)}
 .exam-loading{display:flex;justify-content:flex-end;min-height:0}
 .exam-loading:has(#loadStatus:empty){display:none}
 .exam-loading #loadStatus:not(:empty){margin:0 0 18px}
-@media(max-width:640px){.exam-title-block{padding:21px 0 24px;margin-bottom:23px}.exam-title-block h1{font-size:clamp(27px,7.3vw,40px);letter-spacing:-.055em}}
+@media(max-width:640px){.exam-title-block{padding:21px 0 24px;margin-bottom:23px}}
 
 /* Unified Police Department header: identical badge and title on every page. */
 header.header, header.top {
@@ -122,12 +121,6 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="role-ui.js?v=multiple-roles-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 <style>
-#landing .exam-title-block h1.pd-page-title.pd-page-title {
-  flex-wrap:nowrap;
-  column-gap:clamp(10px,2.4vw,36px);
-  font-size:clamp(1rem,6vw,66px);
-  white-space:nowrap;
-}
 .exam-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .exam-card { height:235px; }
 .exam-card .card-title { font-size:clamp(16px,1.8vw,22px); }
@@ -141,7 +134,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 </style>
 </head>
 <body><header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div class="headright"><div data-police-user-slot class="pd-header-user-slot"></div><button type="button" class="btn ghost hidden" id="manageBtn">⚙ Управление</button></div></div></header>
-<main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
+<main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title pd-page-title--center"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
 <button class="exam-card" data-open="private"><img src="exams_assets/private_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/private_avatar.webp" alt=""><strong class="card-title">Электронный зачёт рядового</strong></span><span class="card-bottom"><span id="count-private">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card attestation" data-open="attestation"><img src="exams_assets/attestation_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="png_police_site/exams.png" alt=""><strong class="card-title">Повышение квалификации (аттестация)</strong></span><span class="card-bottom"><span id="count-attestation">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card captain" data-open="captain"><img src="exams_assets/captain_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/captain_avatar.webp" alt=""><strong class="card-title">Экзамен капитана</strong></span><span class="card-bottom"><span id="count-captain">Подготовка</span><span class="arrow">→</span></span></span></button></div>

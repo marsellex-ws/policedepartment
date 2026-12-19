@@ -8,20 +8,21 @@
 <link rel="icon" type="image/png" href="pd_favicon.png?v=20261107">
 <link rel="preconnect" href="https://pbwgvyhchpzmgqjyqxzv.supabase.co" crossorigin>
 <link rel="stylesheet" href="quests.css?v=workspace-1">
-<link rel="stylesheet" href="quest-workspace.css?v=dept-colors-1">
+<link rel="stylesheet" href="quest-workspace.css?v=quest-layout-2">
 <link rel="stylesheet" href="leadership-scenes.css?v=1">
+<link rel="stylesheet" href="page-titles.css?v=2">
 <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script><script src="site-session.js?v=signin-1"></script>
 <script src="public-data.js?v=quest-audit-1" defer></script>
 <script src="role-ui.js?v=multiple-roles-1" defer></script>
 <script src="quests-guide.js" defer></script>
-<script src="quest-workspace.js?v=dept-colors-1" defer></script>
+<script src="quest-workspace.js?v=quest-layout-2" defer></script>
 <script src="quests.js?v=roster-edit-1" defer></script>
 </head>
 <body><a class="skip-link" href="#panel-shop">К обмену баллов</a>
 
 <header class="topbar"><div class="top-inner"><a href="index.html" class="brand pd-unified-brand" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><b>POLICE DEPARTMENT</b></span></a><div class="pd-header-user-slot" data-police-user-slot></div></div></header>
 <main class="page">
-<div class="intro-grid"> <section class="page-hero"><div class="hero-copy"><a class="back-link" href="index.html">← На главную</a><h1>Система квестов<br>для ст. состава</h1><p class="quest-hero-description">Оперативная сводка, рейтинг баллов за выполненную работу и история обменов старшего состава и шефов.</p></div></section>   <div class="status-grid">
+<div class="intro-grid"> <section class="page-hero"><div class="hero-copy"><a class="back-link" href="index.html">← На главную</a><h1 class="pd-page-title pd-page-title--stacked"><span class="pd-page-title__part">Система квестов</span> <span class="pd-page-title__part pd-page-title__part--pink">для ст. состава</span></h1><p class="quest-hero-description">Оперативная сводка, рейтинг баллов за выполненную работу и история обменов старшего состава и шефов.</p></div></section>   <div class="status-grid">
     <section class="game-panel balance-panel"><div class="balance-flare"></div><div class="balance-top"><span class="stat-label">МОЙ БАЛАНС</span><img src="quest_cyber_assets/icon_balance.png" alt=""></div><div class="balance-amount" id="balance">—</div><div class="balance-caption">БАЛЛОВ</div></section>
     <section class="game-panel stat-panel stat-dept"><div class="stat-label"><img src="quest_cyber_assets/icon_rank.png" alt="">ДЕПАРТАМЕНТ</div><div class="stat-value" id="myDept">—</div></section>
     <section class="game-panel stat-panel stat-requests"><div class="stat-label"><img src="quest_cyber_assets/icon_quests.png" alt="">ЗАЯВКИ</div><div class="stat-value" id="myRequests">—</div></section>
@@ -30,13 +31,19 @@
  <div class="dashboard">
   <aside class="sidebar" aria-label="Навигация по квестам">
    <nav class="side-nav quest-primary-nav" aria-label="Система квестов">
-    <button type="button" class="active" data-tab="shop" aria-current="page"><img class="nav-icon" src="quest_cyber_assets/icon_rewards.png" alt="">Обмен баллов</button>
-    <button type="button" data-tab="chiefs"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания шефов</button>
-    <button type="button" data-tab="seniors"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания ст. состава</button>
-    <button type="button" data-tab="senior-exchange"><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена ст. состава</button>
-    <button type="button" data-tab="balance-audit" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История изменения баллов</button>
-    <button type="button" data-tab="chief-work" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_activity.png" alt="">Учёт работы шефов</button>
-    <button type="button" data-tab="leader-exchange" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена шефов</button>
+    <div class="quest-nav-row">
+      <button type="button" class="active" data-tab="shop" aria-current="page"><img class="nav-icon" src="quest_cyber_assets/icon_rewards.png" alt="">Обмен баллов</button>
+      <button type="button" data-tab="seniors"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания ст. состава</button>
+      <button type="button" data-tab="senior-exchange"><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена ст. состава</button>
+    </div>
+    <div class="quest-nav-row">
+      <button type="button" data-tab="chiefs"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания шефов</button>
+      <button type="button" data-tab="leader-exchange" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена шефов</button>
+      <button type="button" data-tab="chief-work" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_activity.png" alt="">Учёт работы шефов</button>
+    </div>
+    <div class="quest-nav-row">
+      <button type="button" data-tab="balance-audit" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История изменения баллов</button>
+    </div>
    </nav>
    <nav class="side-nav quest-secondary-nav" aria-label="Задания и правила">
     <button type="button" data-tab="jobs">Задания</button>

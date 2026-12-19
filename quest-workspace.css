@@ -1,5 +1,7 @@
 .quest-hero-description{max-width:620px;margin:12px 0 0;color:#a8c6df;font-size:clamp(.9rem,1.4vw,1.05rem)}
-.quest-primary-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible}
+.quest-primary-nav{display:grid;gap:10px;overflow:visible}
+.quest-nav-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quest-nav-row:not(:has(button:not([hidden]))){display:none}
 .quest-primary-nav button{display:flex;align-items:center;gap:12px;min-width:0;white-space:normal;text-align:left;background:#102338;border:1px solid #284965;border-radius:12px;padding:12px 14px;min-height:60px;transition:background .22s,border-color .22s,box-shadow .22s,color .22s,transform .22s}
 .quest-primary-nav button:hover,.quest-primary-nav button.active{background:#173651;border-color:#64b8ec;box-shadow:0 6px 24px #348ad326}
 .quest-primary-nav button:hover{transform:translateY(-2px)}
@@ -46,7 +48,7 @@
 .quest-dept-badge[data-department=LSPD]{--quest-dept-color:#8aeac1;--quest-dept-fill:#123f33}
 .quest-dept-badge[data-department=SFPD]{--quest-dept-color:#a8d5ff;--quest-dept-fill:#163854}
 .quest-dept-badge[data-department=LVPD]{--quest-dept-color:#ffb2bf;--quest-dept-fill:#4a2633}
-.quest-rank-table .quest-dept-badge,.quest-dept-switch .quest-dept-badge{
+.quest-dept-badge[data-department]{
   color:var(--quest-dept-color);background:var(--quest-dept-fill);
   border-color:color-mix(in srgb,var(--quest-dept-color) 55%,transparent);
 }
@@ -71,7 +73,8 @@
 .quest-toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;max-width:calc(100% - 24px);width:max-content;margin:0;padding:10px 15px;border:1px solid #436984;border-radius:10px;background:#102739;box-shadow:0 10px 50px #0009}
 @media(max-width:950px){.quest-exchange-grid{grid-template-columns:1fr}}
 @media(max-width:680px){
-  .quest-primary-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .quest-primary-nav,.quest-nav-row{gap:8px}
+  .quest-nav-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .quest-primary-nav button{gap:7px;font-size:.78rem;padding:8px;min-height:55px}
   .quest-primary-nav .nav-icon{width:20px;height:20px}
   .quest-chief-grid{grid-template-columns:1fr}

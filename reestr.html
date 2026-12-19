@@ -673,7 +673,7 @@ dialog[open] { animation: appear .22s ease; }
   gap: 7px;
   min-width: 0;
 }
-.field.full,.form-section-label,.details { grid-column: 1/-1; }
+.field.full,.form-section-label { grid-column: 1/-1; }
 .field label {
   font-size: 11px;
   color: #a8c9de;
@@ -706,13 +706,7 @@ dialog[open] { animation: appear .22s ease; }
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.details summary {
-  font-size: 12px;
-  color: #a9cce2;
-  cursor: pointer;
-  margin-bottom: 10px;
-}
-.details .fields { padding-top: 6px; }
+.record-field-hint { color: #a9cce2; font-size: 12px; }
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -921,7 +915,7 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=quest-audit-1"></script>
+  <script src="public-data.js?v=registry-report-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=multiple-roles-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -1121,19 +1115,20 @@ header.top .headright > #manageBtn {display:none!important}
           <label for="rProofLabel">Слово на ссылке</label>
           <input id="rProofLabel" name="redemption_proof_label" maxlength="100" placeholder="Например, Оплачено">
         </div>
-        <details class="details">
-          <summary>Дополнительно</summary>
-          <div class="fields">
-            <div class="field full">
-              <label for="rReason">Примечание</label>
-              <textarea id="rReason" name="reason" maxlength="2000" placeholder="Необязательно"></textarea>
-            </div>
-            <div class="field full">
-              <label for="rEvidence">Доказательства нарушения</label>
-              <input id="rEvidence" name="evidence_url" type="url" maxlength="2000" placeholder="https://...">
-            </div>
-          </div>
-        </details>
+        <div class="field full">
+          <label for="rEvidence">Доказательства нарушения</label>
+          <input id="rEvidence" name="evidence_url" type="url" maxlength="2000" placeholder="https://..." aria-describedby="rEvidenceHint">
+          <small class="record-field-hint" id="rEvidenceHint">Ссылка на нарушение игрока или на жалобу.</small>
+        </div>
+        <div class="field full">
+          <label for="rReport">Доклад</label>
+          <input id="rReport" name="report_url" type="url" maxlength="2000" placeholder="https://..." aria-describedby="rReportHint">
+          <small class="record-field-hint" id="rReportHint">Необязательная ссылка на доклад о выдаче наказания в игре.</small>
+        </div>
+        <div class="field full">
+          <label for="rReason">Примечание</label>
+          <textarea id="rReason" name="reason" maxlength="2000" placeholder="Необязательно"></textarea>
+        </div>
       </div>
       <div id="recordError" class="error" role="alert"></div>
       <div class="actions">
@@ -1388,10 +1383,12 @@ function draw(){
     $('tableBody').innerHTML = shown.map((x,i)=>{
       const write = canManage(x);
       const violation = safeLink(x.evidence_url);
+      const report = safeLink(x.report_url);
       const paid = safeLink(x.redemption_proof_url);
 
       const evidence = `<div class="proof-links">
         ${violation?`<a class="proof" href="${esc(violation)}" target="_blank" rel="noopener noreferrer">Нарушение ↗</a>`:''}
+        ${report?`<a class="proof" href="${esc(report)}" target="_blank" rel="noopener noreferrer">Доклад ↗</a>`:''}
         ${paid?`<a class="proof" href="${esc(paid)}" target="_blank" rel="noopener noreferrer">${esc(x.redemption_proof_label||'Погашено')} ↗</a>`:''}
         ${!violation&&!paid?'—':''}
       </div>`;
@@ -1653,7 +1650,7 @@ function fillRecord(record=null){
   if(record){
     for(const key of [
       'nickname','account_number','punishment_type','article','reason',
-      'evidence_url','redemption_type','redemption_proof_url','redemption_proof_label'
+      'evidence_url','report_url','redemption_type','redemption_proof_url','redemption_proof_label'
     ]){
       const field = form.elements[key];
       if(!field) continue;
@@ -1717,8 +1714,8 @@ $('recordForm').onsubmit = async e=>{
     return;
   }
 
-  if(values.evidence_url&&!safeLink(values.evidence_url)){
-    $('recordError').textContent = 'Укажи корректную ссылку';
+  if([values.evidence_url,values.report_url].some(url=>url?.trim()&&!safeLink(url.trim()))){
+    $('recordError').textContent = 'Укажи корректную HTTPS-ссылку на нарушение или доклад';
     return;
   }
 
@@ -1731,6 +1728,7 @@ $('recordForm').onsubmit = async e=>{
     values.redemption_proof_url = values.redemption_proof_url?.trim()||null;
     values.redemption_proof_label = values.redemption_proof_label?.trim()||null;
     values.evidence_url = values.evidence_url?.trim()||null;
+    values.report_url = values.report_url?.trim()||null;
 
     const x = state.editing;
     if(x){
