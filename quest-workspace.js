@@ -288,7 +288,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     filters.set(view,current);
     const slice=rows.slice((current.page-1)*size,current.page*size);
     const editable=managing()||(view==='senior-exchange'&&me().role==='leader');
-    const body=slice.map(row=>`<tr class="${row.thawed&&row.freeze?'quest-thawed-row':''}"><td><span class="tiny-tag">${h(row.department||'—')}</span></td>
+    const body=slice.map(row=>`<tr class="${row.thawed&&row.freeze?'quest-thawed-row':''}"><td><span class="tiny-tag quest-dept-badge" data-department="${h(row.department||'')}">${h(row.department||'—')}</span></td>
       <td class="who">${h(row.nickname||'—')}</td>${work?'':`<td>${score(row.before_points)}</td>`}
       <td class="quest-score">${score(row.amount)}</td>${work?'':`<td>${score(row.after_points)}</td>`}
       <td class="reason">${h(row.description||'—')}</td>
